@@ -8,6 +8,40 @@ import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/providers/AuthProvider';
 
+const EXT_TYPES: Record<string, string> = {
+  pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+  heic: 'image/heic', heif: 'image/heif', webp: 'image/webp',
+};
+
+/** Fill a missing MIME type from the extension, and convert/shrink images to JPEG when
+ * they are not JPEG/PNG or exceed the size limit. Returns the original file if conversion fails. */
+async function prepareFile(file: File, maxSize: number): Promise<File> {
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const type = file.type || EXT_TYPES[ext] || '';
+  let f = type === file.type ? file : new File([file], file.name, { type });
+  const isImage = type.startsWith('image/');
+  const needsConvert = isImage && (!['image/jpeg', 'image/png'].includes(type) || f.size > maxSize);
+  if (!needsConvert) return f;
+  try {
+    const bitmap = await createImageBitmap(f);
+    let scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+    for (let quality = 0.85; quality >= 0.4; quality -= 0.15) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob: Blob | null = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+      if (blob && blob.size <= maxSize) {
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      }
+      scale *= 0.8;
+    }
+  } catch (e) {
+    console.warn('Image conversion failed', e);
+  }
+  return f;
+}
+
 interface DocumentUploadCardProps {
   title: string;
   description: string;
@@ -32,6 +66,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
   const { user } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+  const [lastError, setLastError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,9 +74,13 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
     if (!files || !user) return;
 
     setIsUploading(true);
+    setLastError(null);
 
     try {
-      const uploadPromises = Array.from(files).map(async (file) => {
+      const uploadPromises = Array.from(files).map(async (originalFile) => {
+        // Phone photos often arrive with a blank type, as HEIC/WebP, or larger than
+        // the size limit. Shrink/convert images to JPEG so they still go through.
+        const file = await prepareFile(originalFile, maxFileSize);
         // Validate file type
         if (!allowedTypes.includes(file.type)) {
           throw new Error(`File ${file.name} is not a valid format. Please upload ${allowedTypes.join(', ')} files.`);
@@ -84,6 +123,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
       onUploadSuccess?.();
     } catch (error: any) {
       console.error('Upload error:', error);
+      setLastError(error.message || `Failed to upload ${documentType} files`);
       toast.error(error.message || `Failed to upload ${documentType} files`);
     } finally {
       setIsUploading(false);
@@ -98,7 +138,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
       switch (type) {
         case 'application/pdf': return '.pdf';
         case 'image/jpeg': return '.jpg,.jpeg';
-        case 'image/png': return '.png';
+        case 'image/png': return '.png,.heic,.heif,.webp';
         default: return '';
       }
     }).filter(Boolean).join(',');
@@ -138,6 +178,13 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
               {isUploading ? 'Uploading...' : `Upload ${title}`}
             </Button>
           </div>
+
+          {lastError && (
+            <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              <X className="h-4 w-4 mt-0.5 shrink-0" />
+              <span>Not uploaded: {lastError} Please try again, or send a clear photo to Tavara on WhatsApp.</span>
+            </div>
+          )}
 
           {uploadedFiles.length > 0 && (
             <div className="space-y-2">
