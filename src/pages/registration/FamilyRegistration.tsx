@@ -24,6 +24,7 @@ import { useRealTimeFormSync } from '../../hooks/useRealTimeFormSync';
 import { useTavaraState } from '@/components/tav/hooks/TavaraStateContext';
 import { getStoredUTMData, clearUTMData } from '@/utils/utmTracking';
 import { useTracking } from '@/hooks/useTracking';
+import { HeardAboutTavara, saveHeardAbout, loadHeardAbout } from '@/components/registration/HeardAboutTavara';
 
 interface FamilyRegistrationProps {
   isDemo?: boolean;
@@ -67,6 +68,8 @@ const FamilyRegistration = ({ isDemo: isExternalDemo = false, onFormReady, realT
   const [caregiverType, setCaregiverType] = useState('');
   const [caregiverPreferences, setCaregiverPreferences] = useState('');
   const [additionalNotes, setAdditionalNotes] = useState('');
+  const [heardSources, setHeardSources] = useState<string[]>([]);
+  const [heardOther, setHeardOther] = useState('');
   const [preferredContactMethod, setPreferredContactMethod] = useState('');
   const [careUrgency, setCareUrgency] = useState('');
   const [matchingRequirements, setMatchingRequirements] = useState('');
@@ -158,6 +161,7 @@ const FamilyRegistration = ({ isDemo: isExternalDemo = false, onFormReady, realT
         setCaregiverType(profile.caregiver_type || '');
         setCaregiverPreferences(profile.caregiver_preferences || '');
         setAdditionalNotes(profile.additional_notes || '');
+        loadHeardAbout(profile, setHeardSources, setHeardOther);
         setPreferredContactMethod(profile.preferred_contact_method || '');
         setCareUrgency((profile as any).care_urgency || '');
         
@@ -593,6 +597,7 @@ const FamilyRegistration = ({ isDemo: isExternalDemo = false, onFormReady, realT
       });
       
       if (error) throw error;
+      await saveHeardAbout(heardSources, heardOther);
       
       // Only clear chat session data if not in edit mode
       if (!isEditMode) {
@@ -1352,6 +1357,8 @@ const FamilyRegistration = ({ isDemo: isExternalDemo = false, onFormReady, realT
               </div>
             </CardContent>
           </Card>
+
+          <HeardAboutTavara sources={heardSources} other={heardOther} onSourcesChange={setHeardSources} onOtherChange={setHeardOther} />
 
           <div className="flex justify-end gap-4">
             <Button type="button" variant="outline" onClick={() => navigate('/dashboard/family')}>

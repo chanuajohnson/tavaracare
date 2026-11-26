@@ -4727,6 +4727,8 @@ export type Database = {
           full_name: string | null
           handles_medical_equipment: boolean | null
           has_liability_insurance: boolean | null
+          heard_about_other: string | null
+          heard_about_sources: string[] | null
           hourly_rate: string | null
           id: string
           improvement_ideas: string | null
@@ -4841,6 +4843,8 @@ export type Database = {
           full_name?: string | null
           handles_medical_equipment?: boolean | null
           has_liability_insurance?: boolean | null
+          heard_about_other?: string | null
+          heard_about_sources?: string[] | null
           hourly_rate?: string | null
           id: string
           improvement_ideas?: string | null
@@ -4955,6 +4959,8 @@ export type Database = {
           full_name?: string | null
           handles_medical_equipment?: boolean | null
           has_liability_insurance?: boolean | null
+          heard_about_other?: string | null
+          heard_about_sources?: string[] | null
           hourly_rate?: string | null
           id?: string
           improvement_ideas?: string | null
@@ -7596,6 +7602,10 @@ export type Database = {
       }
       reset_user_assignments: {
         Args: { target_family_user_id: string }
+        Returns: undefined
+      }
+      set_profile_heard_about: {
+        Args: { _other: string; _sources: string[] }
         Returns: undefined
       }
       sync_admin_role_to_jwt: { Args: never; Returns: string }

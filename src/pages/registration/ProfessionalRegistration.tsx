@@ -21,6 +21,7 @@ import { setAuthFlowFlag, AUTH_FLOW_FLAGS } from "@/utils/authFlowUtils";
 import { TRINIDAD_TOBAGO_LOCATIONS } from '../../constants/locations';
 import { getStoredUTMData, clearUTMData } from '@/utils/utmTracking';
 import { useTracking } from '@/hooks/useTracking';
+import { HeardAboutTavara, saveHeardAbout, loadHeardAbout } from '@/components/registration/HeardAboutTavara';
 
 // Import standardized shift options from chat registration flows
 import { STANDARDIZED_SHIFT_OPTIONS } from '../../data/chatRegistrationFlows';
@@ -71,6 +72,8 @@ const ProfessionalRegistration = () => {
   const [emergencyContact, setEmergencyContact] = useState('');
   const [backgroundCheck, setBackgroundCheck] = useState('');
   const [additionalNotes, setAdditionalNotes] = useState(''); // Changed from additionalInfo to additionalNotes
+  const [heardSources, setHeardSources] = useState<string[]>([]);
+  const [heardOther, setHeardOther] = useState('');
   const [matchingRequirements, setMatchingRequirements] = useState('');
   const [matchingCheckboxes, setMatchingCheckboxes] = useState<string[]>([]);
   
@@ -303,6 +306,7 @@ const ProfessionalRegistration = () => {
         setEmergencyContact(profileData.emergency_contact || '');
         setBackgroundCheck(profileData.background_check ? 'yes' : '');
         setAdditionalNotes(profileData.additional_notes || '');
+        loadHeardAbout(profileData, setHeardSources, setHeardOther);
         setAvatarUrl(profileData.avatar_url || null);
         
         // Populate matching requirements
@@ -509,6 +513,7 @@ const ProfessionalRegistration = () => {
       });
       
       if (error) throw error;
+      await saveHeardAbout(heardSources, heardOther);
       
       // Get session ID from URL to clear specific flags
       const urlParams = new URLSearchParams(window.location.search);
@@ -1152,6 +1157,8 @@ const ProfessionalRegistration = () => {
               </div>
             </CardContent>
           </Card>
+
+          <HeardAboutTavara sources={heardSources} other={heardOther} onSourcesChange={setHeardSources} onOtherChange={setHeardOther} />
 
           <div className="flex justify-end gap-4">
             <Button type="button" variant="outline" onClick={() => navigate('/')}>
