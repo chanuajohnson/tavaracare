@@ -9,6 +9,7 @@ import { CheckCircle2, Circle, ArrowRight, Clock, Target, TrendingUp, BookOpen, 
 import { useEnhancedProfessionalProgress } from '@/hooks/useEnhancedProfessionalProgress';
 import { ProfessionalJourneyStageCard } from './ProfessionalJourneyStageCard';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { PRODUCTION_BASE_URL } from '@/utils/urlConstants';
 import { LeadCaptureModal } from '@/components/family/LeadCaptureModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DailyChecklist } from './DailyChecklist';
@@ -282,7 +283,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">📚 Essential Resources</p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <Button variant="outline" size="sm" className="flex-1 gap-2 justify-start" asChild>
-                  <a href="/documents/Tavara_Nurse_Handbook.pdf" target="_blank" rel="noopener noreferrer">
+                  <a href={`${PRODUCTION_BASE_URL}/documents/Tavara_Nurse_Handbook.pdf`} target="_blank" rel="noopener noreferrer">
                     <BookOpen className="h-4 w-4 text-primary" />
                     Nurse Handbook & SOP
                     <ExternalLink className="h-3 w-3 ml-auto text-muted-foreground" />
