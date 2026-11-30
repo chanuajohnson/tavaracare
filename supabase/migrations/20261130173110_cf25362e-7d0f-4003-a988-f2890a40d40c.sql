@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ALTER COLUMN professional_consent_social SET DEFAULT true;
+UPDATE public.profiles SET professional_consent_social = true WHERE role = 'professional' AND professional_consent_social = false;
