@@ -7576,6 +7576,7 @@ export type Database = {
       list_reel_caregiver_candidates: {
         Args: never
         Returns: {
+          admin_name: string
           area: string
           care_type: string
           request_ref: string

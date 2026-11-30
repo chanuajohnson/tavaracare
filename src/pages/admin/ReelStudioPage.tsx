@@ -26,7 +26,7 @@ import { download, recordReel, renderStill } from "@/lib/reel/export";
 import { buildFounderCaption, defaultFounderScript, DEFAULT_FOUNDER_STORY } from "@/lib/reel/founderStory";
 import { estimateNarrationSeconds, isVoiceoverDurationValid, pickVoiceRecordingMime, readAudioDuration, VOICEOVER_ACCEPT, VOICEOVER_MAX_BYTES, voiceoverExtension } from "@/lib/reel/voiceover";
 
-type Candidate = { request_ref: string; area: string; care_type: string };
+type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
 type SavedReel = { id: string; request_ref: string; preset: string; spec: any; is_primary: boolean; created_at: string };
 type LibraryPhoto = { id: string; scene_id: string; url: string; focus_y: number };
 
@@ -425,7 +425,7 @@ const ReelStudioPage: React.FC = () => {
                       <Select value={selectedRef} onValueChange={setSelectedRef}>
                         <SelectTrigger><SelectValue placeholder="Pick a caregiver" /></SelectTrigger>
                         <SelectContent>
-                          {caregivers.map((c) => <SelectItem key={c.request_ref} value={c.request_ref}>{c.request_ref} · {c.area} · {c.care_type}</SelectItem>)}
+                          {caregivers.map((c) => <SelectItem key={c.request_ref} value={c.request_ref}>{c.admin_name ? `${c.admin_name} · ` : ""}{c.request_ref} · {c.area} · {c.care_type}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     )}
