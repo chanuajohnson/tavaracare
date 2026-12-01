@@ -21,3 +21,10 @@
 
 - [x] Save reusable caption story and voiceover presets in Reel Studio; make caption story editable.
 - [x] Update founder story: homemaker prayer, friends and family, remote work during global crisis, oil and gas plant engineering background.
+
+## Open
+- Family reel consent default yes + reel code/name shown in admin and Reel Studio family picker
+- Admin caregiver card: "Screening" tab with saved AI summaries per question set
+- Admin caregiver card: "Reels" tab listing reels made for that caregiver/family
+- Reel Studio: generate caregiver reel from a chosen screening question set
+- Answer: what happens to tavara.care if plan downgrades
