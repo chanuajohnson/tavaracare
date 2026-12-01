@@ -151,7 +151,12 @@ export function FamilyLayerCard() {
                   <p className="text-sm text-muted-foreground">{s.what}</p>
                   {(active || s.free || isDone(s.journeyIds)) && <p className="text-sm mt-1">{s.how}</p>}
                 </div>
-                {active || s.free || isDone(s.journeyIds) ? (
+                {s.careTeamLinks && careIsRunning ? (
+                  <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                    <Button asChild size="sm" variant="outline"><Link to="/family/care-management">View care team <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
+                    <Button asChild size="sm" variant="outline"><Link to="/urgent-caregivers">View other caregivers <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
+                  </div>
+                ) : active || s.free || isDone(s.journeyIds) ? (
                   <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={isDone(s.journeyIds) ? (s.editLink ?? s.link) : s.link}>{isDone(s.journeyIds) ? "Edit" : s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
                 ) : (
                   <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0"><Lock className="h-3 w-3" /> Opens after payment</span>

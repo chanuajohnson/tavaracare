@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FileText, Phone, ShieldCheck } from "lucide-react";
@@ -17,6 +18,16 @@ const TYPE_LABEL: Record<string, string> = {
  */
 export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }) => {
   const [data, setData] = useState<Vetting | null>(null);
+  const { user } = useAuth();
+  // ID, certificates and police certificate open only once this caregiver is on the family's
+  // care team (the "check references and documents" stage), not while families are still talking.
+  const [onTeam, setOnTeam] = useState(false);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from("care_team_members").select("id", { count: "exact", head: true })
+      .eq("family_id", user.id).eq("caregiver_id", caregiverId)
+      .then(({ count }) => setOnTeam((count ?? 0) > 0));
+  }, [user?.id, caregiverId]);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +64,9 @@ export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }
           <Phone className="h-4 w-4" /> {data.phone}
         </a>
       )}
-      <div className="space-y-2">
+      {!onTeam && data.access !== "admin" ? (
+        <p className="text-sm text-emerald-900/80">ID, certificates and police certificate open when you add this caregiver to your care team, at the "Check references and documents" step.</p>
+      ) : <div className="space-y-2">
         {(data.documents ?? []).length === 0 && <p className="text-sm">No documents uploaded yet.</p>}
         {(data.documents ?? []).map((d) => (
           <div key={d.file_path} className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -61,7 +74,7 @@ export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }
             <Button size="sm" variant="outline" onClick={() => openDoc(d.file_path)}>View</Button>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 };
