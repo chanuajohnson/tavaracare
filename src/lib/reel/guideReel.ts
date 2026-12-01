@@ -17,26 +17,38 @@ export const FAMILY_GUIDE: GuideReel = {
   label: "How Tavara works for families",
   slides: [
     { kicker: "For families", title: "Arranging care at home, step by step", body: "Here is how it works on Tavara." },
-    { kicker: "Step 1", title: "Sign up as a family", body: "Search tavara.care/register" },
-    { kicker: "Step 2", title: "Tell us about your loved one", body: "Care needed, days, hours and area." },
-    { kicker: "Step 3", title: "Review available caregivers", body: "Read their experience and screening answers." },
-    { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Ask questions. Check references and documents." },
+    { kicker: "Step 1 · Free", title: "Sign up as a family", body: "Search tavara.care/register" },
+    { kicker: "Step 2 · Free", title: "Tell us about your loved one", body: "Care needed, days, hours and area. Then check your readiness." },
+    { kicker: "Step 3 · Free", title: "Browse available caregivers", body: "Anonymous profiles: experience, area and screening answers. No names or contact details yet." },
+    { kicker: "Payment milestone", title: "Before step 4, choose your support layer", body: "Pay by bank transfer. Once confirmed, caregiver contact details open." },
+    { kicker: "Our support framework", title: "Three layers. You choose.", body: "Do it yourself with our guide. Use the full app tools. Or let Tavara coordinate for you." },
+    { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Now you see their contact details. Ask questions, check references and documents." },
     { kicker: "Step 5", title: "Agree the plan together", body: "Days, hours, care rate and duties, written down." },
-    { kicker: "Step 6", title: "Onboard your caregiver", body: "Use the onboarding checklist and start with a trial shift." },
-    { kicker: "Step 7", title: "Care begins at home", body: "Shifts, medication and daily notes in one place." },
+    { kicker: "Step 6", title: "Onboard your caregiver", body: "Use the onboarding checklist and start with a trial shift. Admin help per stage is optional." },
+    { kicker: "Step 7", title: "Care begins at home", body: "Shifts, medication and daily notes in one place. Monthly billing starts when a caregiver is active on your team." },
     { kicker: "Then life happens", title: "Your caregiver needs a day off", body: "This is when a fill-in caregiver matters." },
     { kicker: "Our advice", title: "Don't wait to build your care village", body: "Add a second caregiver to your care team early." },
     { kicker: "Start today", title: "tavara.care/register", body: "Follow Tavara.Care on WhatsApp for new caregivers." },
   ],
-  caption: `How arranging care at home works on Tavara, step by step 💙
+  caption: `How arranging care at home works on Tavara, step by step 💙 No surprises on cost.
 
+Free to start:
 1. Sign up as a family
-2. Tell us about your loved one
-3. Review available caregivers and their screening answers
+2. Tell us about your loved one and check your readiness
+3. Browse available caregivers: anonymous profiles with experience, area and screening answers. No names or contact details yet.
+
+Payment milestone before step 4: choose your support layer and pay by bank transfer. Once we confirm it, caregiver contact details open.
+
+Our support framework, three layers:
+• Do it yourself, with our step-by-step guide
+• App tools: care plans, shifts, medication and daily notes
+• Tavara coordinates for you
+Optional extras: admin help for any one onboarding stage.
+
 4. Talk to caregivers yourself, check references and documents
 5. Agree days, hours, care rate and duties
 6. Onboard with the checklist and a trial shift
-7. Care begins at home, with shifts, medication and daily notes in one place
+7. Care begins at home. Monthly billing for your layer starts when a caregiver is active on your care team.
 
 Then your caregiver needs a day off. Don't wait to build your care village: add a fill-in caregiver to your care team early.
 
