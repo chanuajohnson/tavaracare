@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Lock, ArrowRight, Landmark } from "lucide-react";
+import { CheckCircle2, Clock, Lock, ArrowRight, Landmark, Info, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { FAMILY_LAYERS, DIY_GUIDE_STEPS, getLayer, activeLayer, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
+import { FAMILY_LAYERS, DIY_GUIDE_STEPS, getLayer, activeLayer, billingState, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
 
 const table = () => supabase.from("family_layer_access" as any);
 
@@ -29,6 +29,19 @@ export function FamilyLayerCard() {
     },
   });
 
+  // Care is "running" once the family has an active caregiver on their care team.
+  const { data: careIsRunning = false } = useQuery({
+    queryKey: ["family-care-running", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { count } = await supabase.from("care_team_members").select("id", { count: "exact", head: true })
+        .eq("family_id", user!.id).eq("status", "active");
+      return (count ?? 0) > 0;
+    },
+  });
+  const payRef = useRef<HTMLDivElement>(null);
+  const [justChose, setJustChose] = useState(false);
+
   const choose = useMutation({
     mutationFn: async (layer: FamilyLayerId) => {
       const { error } = row
@@ -39,9 +52,14 @@ export function FamilyLayerCard() {
     onSuccess: () => {
       toast.success("Choice saved. Send your bank transfer and we will unlock it.");
       setChoosing(false);
+      setJustChose(true);
       qc.invalidateQueries({ queryKey: familyLayerKey(user?.id) });
     },
     onError: () => toast.error("We could not save your choice. Please try again."),
+  });
+
+  useEffect(() => {
+    if (justChose && payRef.current) { payRef.current.scrollIntoView({ behavior: "smooth", block: "center" }); setJustChose(false); }
   });
 
   if (!user || isLoading) return null;
@@ -50,6 +68,7 @@ export function FamilyLayerCard() {
   const active = activeLayer(row);
   const pending = row && row.status === "requested" ? getLayer(row.layer) : null;
   const showPicker = !active && (!pending || choosing);
+  const billing = billingState(row, careIsRunning);
 
   return (
     <Card className="mt-4 border-primary/30" data-testid="family-layer-card">
@@ -87,7 +106,8 @@ export function FamilyLayerCard() {
         )}
 
         {pending && !active && !choosing && (
-          <div className="rounded-lg border bg-muted/40 p-4 space-y-2">
+          <div ref={payRef} className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 space-y-2 dark:bg-amber-950/30" data-testid="layer-next-step">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">Your next step</p>
             <p className="font-medium flex items-center gap-2"><Landmark className="h-4 w-4" /> How to pay</p>
             <ol className="list-decimal pl-5 text-sm space-y-1">
               <li>Each month, send {pending.priceTtd} by bank transfer to First Citizens Bank, Point Lisas. Name: Chanua Johnson. Account: 2991223 (Savings).</li>
@@ -101,6 +121,19 @@ export function FamilyLayerCard() {
           </div>
         )}
 
+        {billing === "setup" && (
+          <div className="rounded-lg border bg-sky-50 p-3 text-sm flex gap-2 dark:bg-sky-950/30" data-testid="billing-setup-note">
+            <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-700" />
+            <p>Care plans, shifts, medication and the other app tools are open now so you can get familiar and set up your household details early. Billing for your chosen support starts once care is running, meaning a caregiver is active on your care team.</p>
+          </div>
+        )}
+        {billing === "billing_due" && (
+          <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-sm flex gap-2 dark:bg-amber-950/30" data-testid="billing-due-note">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+            <p>Care is now running with your care team, so billing for your Tavara support applies from now. {pending ? "Follow the payment steps above." : "Choose a support option above to keep using the app tools."}</p>
+          </div>
+        )}
+
         <div>
           <p className="font-medium mb-2">Steps to arrange care</p>
           <ol className="space-y-2">
@@ -109,9 +142,9 @@ export function FamilyLayerCard() {
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{i + 1}. {s.title}</p>
                   <p className="text-sm text-muted-foreground">{s.what}</p>
-                  {active && <p className="text-sm mt-1">{s.how}</p>}
+                  {(active || s.free) && <p className="text-sm mt-1">{s.how}</p>}
                 </div>
-                {active ? (
+                {active || s.free ? (
                   <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={s.link}>{s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
                 ) : (
                   <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0"><Lock className="h-3 w-3" /> Opens after payment</span>

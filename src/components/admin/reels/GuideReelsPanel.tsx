@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { containsUnsafe } from "@/lib/reel/redact";
 import { download } from "@/lib/reel/export";
 import {
-  GUIDE_REELS, GUIDE_W, GUIDE_H, buildScreeningReel, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
+  GUIDE_REELS, GUIDE_W, GUIDE_H, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
 } from "@/lib/reel/guideReel";
 
 type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
@@ -31,6 +31,15 @@ export function GuideReelsPanel() {
     (supabase as any).rpc("list_reel_caregiver_candidates").then(({ data }: any) => setCaregivers(data ?? []));
   }, []);
 
+  const [growth, setGrowth] = useState<GrowthStats | null>(null);
+  useEffect(() => {
+    if (kind !== "growth" || growth) return;
+    (supabase as any).rpc("get_reel_growth_stats").then(({ data, error }: any) => {
+      if (error) toast.error("Could not load numbers: " + error.message);
+      setGrowth(data ?? null);
+    });
+  }, [kind, growth]);
+
   useEffect(() => {
     setSets([]); setSetChoice("all");
     if (kind !== "screening" || !ref) return;
@@ -41,12 +50,13 @@ export function GuideReelsPanel() {
   }, [kind, ref]);
 
   const reel: GuideReel | null = useMemo(() => {
+    if (kind === "growth") return growth ? buildGrowthReel(growth) : null;
     if (kind !== "screening") return GUIDE_REELS.find((r) => r.id === kind) ?? null;
     if (!ref || sets.length === 0) return null;
     const picked = setChoice === "all" ? sets : [sets[Number(setChoice)]].filter(Boolean);
     const area = caregivers.find((c) => c.request_ref === ref)?.area ?? "";
     return buildScreeningReel(ref, area, picked);
-  }, [kind, ref, sets, setChoice, caregivers]);
+  }, [kind, ref, sets, setChoice, caregivers, growth]);
 
   useEffect(() => { setCaption(reel?.caption ?? ""); }, [reel]);
 
@@ -88,6 +98,7 @@ export function GuideReelsPanel() {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {GUIDE_REELS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
+                <SelectItem value="growth">Tavara is growing (live numbers)</SelectItem>
                 <SelectItem value="screening">Caregiver screening answers</SelectItem>
               </SelectContent>
             </Select>

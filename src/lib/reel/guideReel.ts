@@ -189,3 +189,44 @@ export async function recordGuideReel(canvas: HTMLCanvasElement, reel: GuideReel
   rec.stop(); await done;
   return { blob: new Blob(chunks, { type: mime.split(";")[0] }), ext: mime.startsWith("video/mp4") ? "mp4" : "webm" };
 }
+
+export type GrowthStats = {
+  counts?: Record<string, number>;
+  regions?: { region: string; n: number }[];
+  needs?: { need: string; n: number }[];
+};
+const nice = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** "Tavara is growing" reel from aggregate, name-free counts only. */
+export function buildGrowthReel(s: GrowthStats): GuideReel {
+  const c = s.counts ?? {};
+  const fam = c.family ?? 0, pro = c.professional ?? 0, com = c.community ?? 0;
+  const regions = (s.regions ?? []).slice(0, 4).map((r) => r.region);
+  const needs = (s.needs ?? []).slice(0, 4).map((n) => nice(n.need));
+  const slides: GuideSlide[] = [
+    { kicker: "tavara.care", title: "We are growing", body: `${fam + pro + com} people and counting` },
+    { kicker: "Families", title: `${fam} families`, body: "Arranging care for someone they love." },
+    { kicker: "Care professionals", title: `${pro} caregivers`, body: "Ready to be seen by families who need them." },
+    { kicker: "Community", title: `${com} community members`, body: "Neighbours who want to help." },
+    ...(regions.length ? [{ kicker: "Where we are", title: regions.join(" · "), body: "Across Trinidad and Tobago." }] : []),
+    ...(needs.length ? [{ kicker: "What families need", title: needs.join(", "), body: "Real needs, shared anonymously." }] : []),
+    { kicker: "Caring for a parent?", title: "You don't have to do this alone", body: "Find available caregivers and run care in one place." },
+    { kicker: "A caregiver?", title: "Be seen by families", body: "One profile, many families. Build your care team." },
+    { kicker: "Want to help?", title: "Join the community", body: "Search tavara.care" },
+  ];
+  return {
+    id: "growth",
+    label: "Tavara is growing (live numbers)",
+    slides,
+    caption: `Tavara is growing 💙
+
+${fam} families, ${pro} care professionals and ${com} community members are on tavara.care.
+${regions.length ? `We are in ${regions.join(", ")}.\n` : ""}${needs.length ? `Families most often need: ${needs.join(", ").toLowerCase()}.\n` : ""}
+Caring for a parent while raising the next generation? You don't have to do this alone.
+A caregiver? Be seen by families who need you, and build a care team so you can take a day off.
+Want to help? Join the community.
+
+Search tavara.care
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+  };
+}

@@ -87,11 +87,13 @@ export interface GuideStep {
   how: string;
   link: string;
   linkLabel: string;
+  /** Open to every family, before any payment. */
+  free?: boolean;
 }
 
 export const DIY_GUIDE_STEPS: GuideStep[] = [
-  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration" },
-  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment" },
+  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration", free: true },
+  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment", free: true },
   { title: "Review available caregivers", what: "Look at caregivers who are available now.", how: "Read each profile, experience and care type.", link: "/urgent-caregivers", linkLabel: "See available caregivers" },
   { title: "Contact and talk to caregivers", what: "Speak with two or three caregivers yourself.", how: "Ask about experience, availability, care rate and the no personal phone rule during shifts.", link: "/urgent-caregivers", linkLabel: "Choose a caregiver" },
   { title: "Check references and documents", what: "Confirm ID, certificates, police certificate and references.", how: "Ask the caregiver to show originals. Call at least two references.", link: "/family/onboarding-checklist", linkLabel: "Open checklist" },
@@ -99,3 +101,13 @@ export const DIY_GUIDE_STEPS: GuideStep[] = [
   { title: "Start with a trial shift", what: "Begin with one trial shift before committing.", how: "Be present, watch how care is given, then decide together.", link: "/family/care-management", linkLabel: "Open care management" },
   { title: "Run care each day", what: "Keep shifts, medication and daily notes in one place.", how: "Use care management to plan shifts and read daily care logs.", link: "/family/care-management", linkLabel: "Open care management" },
 ];
+
+/**
+ * Billing rule: app tools are open to every family so they can set up early.
+ * Billing for the chosen layer starts once care is running, i.e. the family
+ * has an active caregiver on their care team.
+ */
+export function billingState(row: FamilyLayerRow | null | undefined, careIsRunning: boolean): "setup" | "billing_due" | "paid" {
+  if (activeLayer(row)) return "paid";
+  return careIsRunning ? "billing_due" : "setup";
+}

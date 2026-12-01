@@ -3,3 +3,4 @@
 - Family support layers live in `src/lib/family/familyLayers.ts` + `family_layer_access` table; only admins set status `active` (RLS), because access must open only after a confirmed bank transfer.
 - Professional journey step ids stay stable; display order comes from `PROFESSIONAL_STEP_ORDER` in `src/hooks/professional/stepDefinitions.ts`, because many checks key off numeric ids.
 - Guide/screening reels use `src/lib/reel/guideReel.ts` (slide engine) and the admin-only `get_reel_screening_sets` RPC, which strips names server-side; sentences failing `containsUnsafe` are dropped.
+- Family billing: app tools stay open for setup; billing for the chosen layer starts when the family has an active care team member (billingState in familyLayers.ts), because families should set up before care runs.

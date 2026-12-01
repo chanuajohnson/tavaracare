@@ -7693,6 +7693,7 @@ export type Database = {
           years_of_experience: string
         }[]
       }
+      get_reel_growth_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_reel_safe_caregiver: { Args: { ref: string }; Returns: Json }
       get_reel_safe_need: { Args: { ref: string }; Returns: Json }
       get_reel_screening_sets: {
