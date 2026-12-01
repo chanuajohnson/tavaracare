@@ -2581,6 +2581,52 @@ export type Database = {
           },
         ]
       }
+      family_caregiver_review_stages: {
+        Row: {
+          caregiver_id: string
+          confirmed_at: string | null
+          created_at: string
+          family_id: string
+          id: string
+          ready_to_engage: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          confirmed_at?: string | null
+          created_at?: string
+          family_id: string
+          id?: string
+          ready_to_engage?: boolean
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          confirmed_at?: string | null
+          created_at?: string
+          family_id?: string
+          id?: string
+          ready_to_engage?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_caregiver_review_stages_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_caregiver_review_stages_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_chat_messages: {
         Row: {
           content: string
@@ -7584,6 +7630,11 @@ export type Database = {
         Args: { booking_id: string; reason?: string }
         Returns: undefined
       }
+      caregiver_document_visible: {
+        Args: { p_access: string; p_stage: string; p_type: string }
+        Returns: boolean
+      }
+      caregiver_review_stage: { Args: { p_caregiver: string }; Returns: string }
       cleanup_expired_whatsapp_codes: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -7652,6 +7703,10 @@ export type Database = {
         }[]
       }
       ensure_reel_ref: { Args: { _profile_id: string }; Returns: string }
+      family_can_view_caregiver_document: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
       family_caregiver_access: {
         Args: { p_caregiver: string }
         Returns: string
@@ -7756,6 +7811,10 @@ export type Database = {
           status: string
           summary: string
         }[]
+      }
+      get_screening_session_by_token: {
+        Args: { p_token: string }
+        Returns: Json
       }
       get_unmatched_family_count: {
         Args: Record<PropertyKey, never>
@@ -7885,6 +7944,14 @@ export type Database = {
       }
       reset_user_assignments: {
         Args: { target_family_user_id: string }
+        Returns: undefined
+      }
+      save_screening_session_by_token: {
+        Args: { p_complete?: boolean; p_responses?: Json; p_token: string }
+        Returns: undefined
+      }
+      set_caregiver_engagement_ready: {
+        Args: { p_caregiver: string; p_ready: boolean }
         Returns: undefined
       }
       set_profile_heard_about: {
