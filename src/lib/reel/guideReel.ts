@@ -1,0 +1,191 @@
+import { containsUnsafe } from "./redact";
+// Guide reels: simple timed slides (title + body) for pinned explainer reels and
+// screening highlight reels. Pure drawing, no personal data enters here except
+// text the admin has reviewed (screening summaries arrive name-free from RPC).
+export type GuideSlide = { kicker?: string; title: string; body?: string };
+export type GuideReel = { id: string; label: string; slides: GuideSlide[]; caption: string };
+
+export const GUIDE_W = 1080;
+export const GUIDE_H = 1920;
+export const SLIDE_SECONDS = 2.6;
+export const guideDuration = (r: GuideReel) => r.slides.length * SLIDE_SECONDS;
+
+const CHANNEL = "https://whatsapp.com/channel/0029VbALSFFKgsO0yyEfAA1H";
+
+export const FAMILY_GUIDE: GuideReel = {
+  id: "family_guide",
+  label: "How Tavara works for families",
+  slides: [
+    { kicker: "For families", title: "Arranging care at home, step by step", body: "Here is how it works on Tavara." },
+    { kicker: "Step 1", title: "Sign up as a family", body: "Search tavara.care/register" },
+    { kicker: "Step 2", title: "Tell us about your loved one", body: "Care needed, days, hours and area." },
+    { kicker: "Step 3", title: "Review available caregivers", body: "Read their experience and screening answers." },
+    { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Ask questions. Check references and documents." },
+    { kicker: "Step 5", title: "Agree the plan together", body: "Days, hours, care rate and duties, written down." },
+    { kicker: "Step 6", title: "Onboard your caregiver", body: "Use the onboarding checklist and start with a trial shift." },
+    { kicker: "Step 7", title: "Care begins at home", body: "Shifts, medication and daily notes in one place." },
+    { kicker: "Then life happens", title: "Your caregiver needs a day off", body: "This is when a fill-in caregiver matters." },
+    { kicker: "Our advice", title: "Don't wait to build your care village", body: "Add a second caregiver to your care team early." },
+    { kicker: "Start today", title: "tavara.care/register", body: "Follow Tavara.Care on WhatsApp for new caregivers." },
+  ],
+  caption: `How arranging care at home works on Tavara, step by step 💙
+
+1. Sign up as a family
+2. Tell us about your loved one
+3. Review available caregivers and their screening answers
+4. Talk to caregivers yourself, check references and documents
+5. Agree days, hours, care rate and duties
+6. Onboard with the checklist and a trial shift
+7. Care begins at home, with shifts, medication and daily notes in one place
+
+Then your caregiver needs a day off. Don't wait to build your care village: add a fill-in caregiver to your care team early.
+
+Search tavara.care/register to begin.
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const CAREGIVER_GUIDE: GuideReel = {
+  id: "caregiver_guide",
+  label: "How Tavara works for caregivers",
+  slides: [
+    { kicker: "For caregivers", title: "Working with families on Tavara", body: "Here is how it works, step by step." },
+    { kicker: "Step 1", title: "Create your account", body: "Search tavara.care/caregiver" },
+    { kicker: "Step 2", title: "Complete your registration", body: "Experience, care types and specialties." },
+    { kicker: "Step 3", title: "Answer the screening questions", body: "Families read your answers." },
+    { kicker: "Step 4", title: "Set your availability", body: "Days, hours and the areas you cover." },
+    { kicker: "Step 5", title: "Upload your documents", body: "ID, certificates and police certificate." },
+    { kicker: "Step 6", title: "Add 2 references", body: "Past employers or colleagues." },
+    { kicker: "Step 7", title: "Onboard with your family", body: "Agree the plan and start with a trial shift." },
+    { kicker: "Then life happens", title: "You need a day off", body: "Someone you trust should be ready to fill in." },
+    { kicker: "Our advice", title: "Build your care team early", body: "Invite caregivers you trust to join Tavara." },
+    { kicker: "Join today", title: "tavara.care/caregiver", body: "Follow Tavara.Care on WhatsApp for new families." },
+  ],
+  caption: `Caregivers: here is how working with families on Tavara works 💪
+
+1. Create your account
+2. Complete your registration
+3. Answer the screening questions. Families read your answers
+4. Set your availability
+5. Upload your ID, certificates and police certificate
+6. Add 2 references
+7. Onboard with your family and start with a trial shift
+
+Then you need a day off. Build your care team early, so someone you trust can fill in. Invite caregivers you know to join.
+
+Search tavara.care/caregiver to begin.
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const WHAT_IS_TAVARA: GuideReel = {
+  id: "what_is_tavara",
+  label: "What is tavara.care",
+  slides: [
+    { kicker: "What is", title: "tavara.care?", body: "A care coordination platform for Trinidad and Tobago." },
+    { kicker: "For families", title: "Find caregivers who are available now", body: "Review profiles and screening answers." },
+    { kicker: "For caregivers", title: "Be seen by families who need you", body: "One profile, many families." },
+    { kicker: "Day to day", title: "Run care in one place", body: "Care plans, shifts, medication and daily notes." },
+    { kicker: "Your choice", title: "Do it yourself, or let us coordinate", body: "Support at the level your family needs." },
+    { kicker: "Start today", title: "tavara.care", body: "Follow Tavara.Care on WhatsApp." },
+  ],
+  caption: `What is tavara.care? 💙
+
+A care coordination platform for families and caregivers in Trinidad and Tobago.
+
+Families find caregivers who are available now and read their screening answers.
+Caregivers are seen by families who need them.
+Care plans, shifts, medication and daily notes live in one place.
+Do it yourself, or let Tavara coordinate with you.
+
+Search tavara.care
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, WHAT_IS_TAVARA];
+
+/** Build a screening highlight reel from name-free summaries. */
+export function buildScreeningReel(ref: string, area: string, sets: { set_title: string; summary: string }[]): GuideReel {
+  const slides: GuideSlide[] = [
+    { kicker: `Caregiver ${ref}`, title: "Available now", body: area ? `${area}` : undefined },
+    ...sets.map((s) => ({ kicker: "Screening answers", title: s.set_title, body: firstSentences(s.summary, 2) })),
+    { kicker: "Want to talk to this caregiver?", title: "tavara.care/register", body: `Quote ${ref}` },
+  ];
+  return {
+    id: `screening_${ref}`,
+    label: `Screening reel ${ref}`,
+    slides,
+    caption: `Caregiver ${ref} is available now${area ? ` in ${area}` : ""} 💙
+
+${sets.map((s) => `${s.set_title}: ${firstSentences(s.summary, 2)}`).join("\n\n")}
+
+Families: search tavara.care/register and quote ${ref}.
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+  };
+}
+
+/** First n sentences that pass the privacy check (diagnoses, phones, emails, addresses are skipped). */
+export function firstSentences(text: string, n: number): string {
+  const parts = (text || "").replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]+/g) || [text || ""];
+  return parts.map((p) => p.trim()).filter((p) => p && !containsUnsafe(p)).slice(0, n).join(" ");
+}
+
+export function slideAt(reel: GuideReel, t: number) {
+  const i = Math.min(reel.slides.length - 1, Math.max(0, Math.floor(t / SLIDE_SECONDS)));
+  return { index: i, slide: reel.slides[i], localT: (t - i * SLIDE_SECONDS) / SLIDE_SECONDS };
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(" "); const lines: string[] = []; let line = "";
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: GuideReel) {
+  const { index, slide, localT } = slideAt(reel, t);
+  const font = "Inter, system-ui, sans-serif";
+  ctx.fillStyle = index % 2 ? "#0f3d5c" : "#1b5e8a";
+  ctx.fillRect(0, 0, GUIDE_W, GUIDE_H);
+  const a = Math.min(1, localT * 5);
+  ctx.globalAlpha = a;
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  let y = 620 - (1 - a) * 40;
+  if (slide.kicker) { ctx.font = `600 52px ${font}`; ctx.fillStyle = "#f6c560"; ctx.fillText(slide.kicker, GUIDE_W / 2, y); y += 100; }
+  ctx.font = `800 92px ${font}`; ctx.fillStyle = "#ffffff";
+  for (const l of wrap(ctx, slide.title, 900)) { ctx.fillText(l, GUIDE_W / 2, y); y += 110; }
+  if (slide.body) {
+    y += 30; ctx.font = `500 54px ${font}`; ctx.fillStyle = "#dbe9f4";
+    for (const l of wrap(ctx, slide.body, 900).slice(0, 8)) { ctx.fillText(l, GUIDE_W / 2, y); y += 72; }
+  }
+  ctx.globalAlpha = 1;
+  // progress dots + brand
+  const n = reel.slides.length; const gap = 34; const x0 = GUIDE_W / 2 - ((n - 1) * gap) / 2;
+  for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x0 + i * gap, 1600, i === index ? 11 : 7, 0, Math.PI * 2); ctx.fillStyle = i <= index ? "#f6c560" : "rgba(255,255,255,0.35)"; ctx.fill(); }
+  ctx.font = `700 48px ${font}`; ctx.fillStyle = "#ffffff"; ctx.fillText("tavara.care", GUIDE_W / 2, 1680);
+}
+
+export async function recordGuideReel(canvas: HTMLCanvasElement, reel: GuideReel, onProgress?: (p: number) => void) {
+  const ctx = canvas.getContext("2d")!;
+  const stream = canvas.captureStream(30);
+  const opts = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+  const mime = opts.find((m) => MediaRecorder.isTypeSupported(m)) ?? "video/webm";
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+  const chunks: Blob[] = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise<void>((r) => (rec.onstop = () => r()));
+  const total = guideDuration(reel);
+  drawGuideFrame(ctx, 0, reel); rec.start(250);
+  const start = performance.now();
+  await new Promise<void>((resolve) => {
+    const tick = () => {
+      const t = (performance.now() - start) / 1000;
+      drawGuideFrame(ctx, Math.min(t, total - 0.01), reel); onProgress?.(Math.min(1, t / total));
+      if (t >= total) return resolve();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  rec.stop(); await done;
+  return { blob: new Blob(chunks, { type: mime.split(";")[0] }), ext: mime.startsWith("video/mp4") ? "mp4" : "webm" };
+}

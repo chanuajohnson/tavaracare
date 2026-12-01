@@ -7695,6 +7695,14 @@ export type Database = {
       }
       get_reel_safe_caregiver: { Args: { ref: string }; Returns: Json }
       get_reel_safe_need: { Args: { ref: string }; Returns: Json }
+      get_reel_screening_sets: {
+        Args: { ref: string }
+        Returns: {
+          set_title: string
+          status: string
+          summary: string
+        }[]
+      }
       get_unmatched_family_count: {
         Args: Record<PropertyKey, never>
         Returns: number

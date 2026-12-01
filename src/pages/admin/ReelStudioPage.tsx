@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { GuideReelsPanel } from "@/components/admin/reels/GuideReelsPanel";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -641,6 +642,7 @@ const ReelStudioPage: React.FC = () => {
             </div>
           </div>
         </div>
+        {isAdmin && <GuideReelsPanel />}
       </div>
 
       {voiceUrl && <audio ref={previewAudioRef} src={voiceUrl} className="hidden" />}

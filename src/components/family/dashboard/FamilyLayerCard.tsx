@@ -63,7 +63,7 @@ export function FamilyLayerCard() {
           {active
             ? "Follow the steps below. Tick through them at your own pace."
             : pending
-              ? `You chose ${pending.name} (${pending.priceTtd} / ${pending.priceUsd}). It opens as soon as we confirm your transfer.`
+              ? `You chose ${pending.name} (${pending.priceTtd} / ${pending.priceUsd} a month). It opens as soon as we confirm your transfer.`
               : "Choose how much help you want. You can arrange care yourself, or let Tavara coordinate it for you."}
         </CardDescription>
       </CardHeader>
@@ -73,7 +73,7 @@ export function FamilyLayerCard() {
             {FAMILY_LAYERS.map((l) => (
               <div key={l.id} className={`rounded-lg border p-4 flex flex-col ${row?.layer === l.id ? "border-primary bg-primary/5" : ""}`}>
                 <p className="font-semibold">{l.name}</p>
-                <p className="text-sm text-primary font-medium">{l.priceTtd} <span className="text-muted-foreground">({l.priceUsd})</span></p>
+                <p className="text-sm text-primary font-medium">{l.priceTtd} a month <span className="text-muted-foreground">({l.priceUsd})</span></p>
                 <p className="text-sm text-muted-foreground mt-1">{l.short}</p>
                 <ul className="mt-2 space-y-1 text-sm flex-1">
                   {l.includes.map((i) => <li key={i} className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />{i}</li>)}
@@ -90,7 +90,7 @@ export function FamilyLayerCard() {
           <div className="rounded-lg border bg-muted/40 p-4 space-y-2">
             <p className="font-medium flex items-center gap-2"><Landmark className="h-4 w-4" /> How to pay</p>
             <ol className="list-decimal pl-5 text-sm space-y-1">
-              <li>Send {pending.priceTtd} by bank transfer to First Citizens Bank, Point Lisas. Name: Chanua Johnson. Account: 2991223 (Savings).</li>
+              <li>Each month, send {pending.priceTtd} by bank transfer to First Citizens Bank, Point Lisas. Name: Chanua Johnson. Account: 2991223 (Savings).</li>
               <li>Use your full name as the payment reference.</li>
               <li>Send your receipt to Tavara on WhatsApp. We unlock your access, usually the same day.</li>
             </ol>
