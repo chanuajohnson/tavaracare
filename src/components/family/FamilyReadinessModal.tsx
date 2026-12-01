@@ -108,11 +108,11 @@ export const FamilyReadinessModal = ({
           </div>
           
           <DialogTitle className="text-base sm:text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent leading-tight">
-            Unlock Caregiver Matches
+            Get Set Up to Review Caregivers
           </DialogTitle>
           
           <p className="text-gray-600 text-xs sm:text-sm leading-relaxed px-1 sm:px-2">
-            Complete these steps to start finding the perfect caregiver for your loved one
+            These first steps are free. Next you review available caregivers yourself, choose a support layer, and contact the ones you like.
           </p>
         </DialogHeader>
 
@@ -257,7 +257,7 @@ export const FamilyReadinessModal = ({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-gray-800 text-xs sm:text-base truncate">Care Readiness Check</p>
-                    <p className="text-xs sm:text-sm text-gray-600 truncate">How you'd like us to pace things - Optional</p>
+                    <p className="text-xs sm:text-sm text-gray-600 truncate">Where your family is today - Optional</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-1 flex-shrink-0">
@@ -289,10 +289,10 @@ export const FamilyReadinessModal = ({
                 <div className="text-center p-2 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
                   <div className="flex items-center justify-center space-x-2 mb-2">
                     <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
-                    <p className="font-semibold text-green-700 text-xs sm:text-base">Ready to Match!</p>
+                    <p className="font-semibold text-green-700 text-xs sm:text-base">You're set up!</p>
                   </div>
                   <p className="text-xs sm:text-sm text-green-600">
-                    Finding your perfect caregiver matches now...
+                    Opening available caregivers for you to review...
                   </p>
                 </div>
               )}
@@ -303,7 +303,7 @@ export const FamilyReadinessModal = ({
         <div className="pt-2 sm:pt-4 border-t border-white/30">
           <div className="text-center">
             <p className="text-xs text-gray-500 leading-relaxed">
-              Complete the required steps to access our caregiver matching system
+              You vet and choose your caregiver. Contact details open once you choose and pay for a support layer.
             </p>
           </div>
         </div>

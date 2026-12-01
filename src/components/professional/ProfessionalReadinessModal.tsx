@@ -151,11 +151,11 @@ export const ProfessionalReadinessModal = ({
           </div>
           
           <DialogTitle className="text-2xl font-bold text-blue-600">
-            Unlock Family Matches
+            Get Ready for Families to Review You
           </DialogTitle>
           
           <DialogDescription className="text-gray-600 text-sm leading-relaxed">
-            Complete these steps to start connecting with families who need your care expertise
+            Families review your profile, documents, references and screening answers, then contact you themselves.
           </DialogDescription>
         </DialogHeader>
 
@@ -337,7 +337,7 @@ export const ProfessionalReadinessModal = ({
                 </div>
               </div>
 
-              {/* Head Nurse Screening */}
+              {/* Screening Questions */}
               <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
                 <div className="flex items-center space-x-3 flex-1 min-w-0">
                   {readinessChecks.hasScreeningPassed ? (
@@ -346,8 +346,8 @@ export const ProfessionalReadinessModal = ({
                     <Circle className="h-5 w-5 text-gray-400 flex-shrink-0" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-gray-800 text-base">Head Nurse Screening</p>
-                    <p className="text-sm text-gray-600">Interview with our Head Nurse</p>
+                    <p className="font-medium text-gray-800 text-base">Screening Questions</p>
+                    <p className="text-sm text-gray-600">Families read your answers when choosing a caregiver</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2 flex-shrink-0">
@@ -371,7 +371,7 @@ export const ProfessionalReadinessModal = ({
                     <p className="font-semibold text-green-700">All Set!</p>
                   </div>
                   <p className="text-sm text-green-600">
-                    Unlocking your family matches now...
+                    Families can now review your profile...
                   </p>
                 </div>
               )}
@@ -382,7 +382,7 @@ export const ProfessionalReadinessModal = ({
         <div className="pt-4 border-t">
           <div className="flex items-center justify-between">
             <p className="text-xs text-gray-500">
-              Complete these steps to access our family matching system
+              Submit accurate, verifiable documents. Want families to see your details right away? Add an Open profile from your dashboard.
             </p>
             <Button
               variant="ghost"
