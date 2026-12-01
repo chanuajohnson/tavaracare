@@ -245,7 +245,7 @@ export const ProfessionalScreeningPanel = () => {
   const getWhatsAppLink = (professional: ProfessionalForScreening) => {
     const phone = professional.phone_number?.replace(/\D/g, '');
     const message = encodeURIComponent(
-      `Hi ${professional.full_name}! It's the Tavara Team 💙 Your application is progressing well! Next step: a brief 15-min video call with our Head Nurse for a quick screening. Please reply with your preferred day and time this week. Looking forward to connecting!`
+      `Hi ${professional.full_name}! It's the Tavara Team 💙 You've passed screening. Your profile is now visible to families looking for care on Tavara. Families will review your details and reach out to you directly through Tavara. Keep your availability and documents up to date here: https://tavara.care/professional/profile. Know a family or caregiver who could use Tavara? Share https://tavara.care with them. 🤝`
     );
     return `https://api.whatsapp.com/send/?phone=${phone}&text=${message}`;
   };
