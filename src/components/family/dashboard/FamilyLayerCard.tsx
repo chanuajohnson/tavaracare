@@ -138,6 +138,9 @@ export function FamilyLayerCard() {
           </div>
         )}
 
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:bg-amber-950/30" data-testid="family-vetting-notice">
+          <strong>You are responsible for vetting your caregiver.</strong> Check their ID, professional certificates, police certificate and references, read their screening answers, and visit in person before care starts. Tavara does this for you only if you choose the Tavara coordinates layer.
+        </div>
         <div>
           <p className="font-medium mb-2">Steps to arrange care</p>
           <ol className="space-y-2">

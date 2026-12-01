@@ -44,9 +44,13 @@ export function OpenProfileCard() {
         <CardDescription>Let families see your contact details sooner. {openProfilePriceLabel()}.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 flex gap-2 dark:bg-amber-950/30" data-testid="caregiver-honesty-notice">
+          <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+          <p><strong>Upload only true, real documents.</strong> Families vet you themselves using your ID, certificates, police certificate, references and screening answers. Without Open profile, a family sees these once they pay to contact caregivers. With Open profile on, families see them right away.</p>
+        </div>
         <div className="rounded-lg border bg-sky-50 p-3 flex gap-2 dark:bg-sky-950/30">
           <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-700" />
-          <p>How it works today: families browse your profile anonymously. They see your experience, area and screening answers, but not your name or number. Your contact details open to a family once that family pays for their support layer. With Open profile on, families see your contact details right away, before they pay.</p>
+          <p>How it works today: families browse your profile anonymously. They see your experience, area and screening answers, but not your name or number. Your contact details and documents open to a family once that family pays to contact caregivers. With Open profile on, families see them right away, before they pay.</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div><p className="font-medium mb-1">Why it can help</p>

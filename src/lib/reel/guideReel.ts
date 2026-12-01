@@ -22,7 +22,8 @@ export const FAMILY_GUIDE: GuideReel = {
     { kicker: "Step 3 · Free", title: "Browse available caregivers", body: "Anonymous profiles: experience, area and screening answers. No names or contact details yet." },
     { kicker: "Payment milestone", title: "Before step 4, choose your support layer", body: "Pay by bank transfer. Once confirmed, caregiver contact details open." },
     { kicker: "Our support framework", title: "Three layers. You choose.", body: "Do it yourself with our guide. Use the full app tools. Or let Tavara coordinate for you." },
-    { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Now you see their contact details. Ask questions, check references and documents." },
+    { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Now you see their contact details. Ask questions and read their screening answers." },
+    { kicker: "You are responsible", title: "You vet your caregiver", body: "Check their ID, certificates, police certificate and references. Visit in person before care starts. Tavara does this only if you choose Tavara coordinates." },
     { kicker: "Step 5", title: "Agree the plan together", body: "Days, hours, care rate and duties, written down." },
     { kicker: "Step 6", title: "Onboard your caregiver", body: "Use the onboarding checklist and start with a trial shift. Admin help per stage is optional." },
     { kicker: "Step 7", title: "Care begins at home", body: "Shifts, medication and daily notes in one place. Monthly billing starts when a caregiver is active on your team." },
@@ -45,7 +46,9 @@ Our support framework, three layers:
 • Tavara coordinates for you
 Optional extras: admin help for any one onboarding stage.
 
-4. Talk to caregivers yourself, check references and documents
+4. Talk to caregivers yourself and read their screening answers
+
+You are responsible for vetting: check ID, professional certificates, police certificate and references, review their screening answers, and do an in-person visit before care starts. Tavara takes this on only if you choose the Tavara coordinates layer.
 5. Agree days, hours, care rate and duties
 6. Onboard with the checklist and a trial shift
 7. Care begins at home. Monthly billing for your layer starts when a caregiver is active on your care team.
@@ -66,8 +69,9 @@ export const CAREGIVER_GUIDE: GuideReel = {
     { kicker: "Step 3 · Free", title: "Answer the screening questions", body: "Families read your answers." },
     { kicker: "Step 4 · Free", title: "Set your availability", body: "Days, hours and the areas you cover." },
     { kicker: "Step 5 · Free", title: "Upload your documents", body: "ID, certificates and police certificate." },
+    { kicker: "Be honest", title: "Only true, real documents", body: "Families use your documents, answers and references to vet you before they contact or book you." },
     { kicker: "Step 6 · Free", title: "Add 2 references", body: "Past employers or colleagues." },
-    { kicker: "How families see you", title: "Anonymous until they pay", body: "Families see your experience, area and screening answers. Your contact details open once a family pays for their support." },
+    { kicker: "How families see you", title: "Anonymous until they pay", body: "Families see your experience, area and screening answers. Your contact details and documents open once a family pays to contact caregivers." },
     { kicker: "Optional · Monthly fee", title: "Want families to reach you sooner?", body: "Turn on Open profile and families see your contact details right away." },
     { kicker: "Open profile", title: "Pros and cons", body: "Faster calls and more chances to fill open days. But it costs monthly and more calls don't guarantee work." },
     { kicker: "Step 7", title: "Onboard with your family", body: "Agree the plan and start with a trial shift." },
@@ -82,12 +86,12 @@ Free:
 2. Complete your registration
 3. Answer the screening questions. Families read your answers
 4. Set your availability
-5. Upload your ID, certificates and police certificate
+5. Upload your ID, certificates and police certificate. Only true, real documents: families use them to vet you
 6. Add 2 references
 
-How families see you: anonymously. They see your experience, area and screening answers, not your name or number. Your contact details open once a family pays for their Tavara support.
+How families see you: anonymously. They see your experience, area and screening answers, not your name or number. Your contact details and documents open once a family pays to contact caregivers.
 
-Optional, monthly fee: Open profile. Families see your contact details right away, before they pay.
+Optional, monthly fee: Open profile. Families see your contact details and documents right away, before they pay.
 ✔ Families reach you sooner, helpful when you have open days to fill
 ✖ It is a monthly cost, more calls don't guarantee work, and more people see your number
 
