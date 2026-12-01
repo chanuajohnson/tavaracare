@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Download, Loader2, Play } from "lucide-react";
+import { Copy, Download, Loader2, Play, Pause, Square, RotateCcw } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { GUIDE_SOUNDS, playGuideSound, type GuideSound } from "@/lib/reel/guideSound";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { containsUnsafe } from "@/lib/reel/redact";
 import { download } from "@/lib/reel/export";
 import {
-  GUIDE_REELS, GUIDE_W, GUIDE_H, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
+  GUIDE_REELS, guideSize, SLIDE_SECONDS, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
 } from "@/lib/reel/guideReel";
 
 type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
@@ -49,7 +51,7 @@ export function GuideReelsPanel() {
     });
   }, [kind, ref]);
 
-  const reel: GuideReel | null = useMemo(() => {
+  const baseReel: GuideReel | null = useMemo(() => {
     if (kind === "growth") return growth ? buildGrowthReel(growth) : null;
     if (kind !== "screening") return GUIDE_REELS.find((r) => r.id === kind) ?? null;
     if (!ref || sets.length === 0) return null;
@@ -58,30 +60,69 @@ export function GuideReelsPanel() {
     return buildScreeningReel(ref, area, picked);
   }, [kind, ref, sets, setChoice, caregivers, growth]);
 
-  useEffect(() => { setCaption(reel?.caption ?? ""); }, [reel]);
+  const [slides, setSlides] = useState<GuideSlide[]>([]);
+  useEffect(() => { setCaption(baseReel?.caption ?? ""); setSlides(baseReel?.slides.map((x) => ({ ...x })) ?? []); setT(0); }, [baseReel]);
+  const reel: GuideReel | null = useMemo(() => (baseReel ? { ...baseReel, slides } : null), [baseReel, slides]);
+  const [aspect, setAspect] = useState<GuideAspect>("vertical");
+  const size = guideSize(aspect);
+  const [sound, setSound] = useState<GuideSound>("soft_chimes");
+  const [playing, setPlaying] = useState(false);
+  const [t, setT] = useState(0);
+  const tRef = useRef(0); tRef.current = t;
+  const audioRef = useRef<AudioContext | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const total = reel ? guideDuration(reel) : 0;
+  const ac = () => (audioRef.current ??= new AudioContext());
 
-  // Looping preview
+  // Draw the current frame whenever time, slides or size change.
   useEffect(() => {
     if (!reel || !previewRef.current) return;
-    const ctx = previewRef.current.getContext("2d")!;
-    const total = guideDuration(reel); const start = performance.now(); let raf = 0;
-    const tick = () => { drawGuideFrame(ctx, ((performance.now() - start) / 1000) % total, reel); raf = requestAnimationFrame(tick); };
-    tick();
-    return () => cancelAnimationFrame(raf);
-  }, [reel]);
+    drawGuideFrame(previewRef.current.getContext("2d")!, Math.min(t, Math.max(0, total - 0.01)), reel);
+  }, [reel, t, total, aspect]);
 
-  const unsafe = reel ? containsUnsafe(reel.slides.map((s) => `${s.title} ${s.body ?? ""}`).join(" ") + " " + caption) : null;
+  // Playback clock + sound while playing.
+  useEffect(() => {
+    if (!playing || !reel) return;
+    const a = ac(); a.resume();
+    const from = tRef.current >= total ? 0 : tRef.current;
+    const stop = playGuideSound(a, a.destination, sound, from, total, SLIDE_SECONDS);
+    const start = performance.now() - from * 1000; let raf = 0;
+    const tick = () => {
+      const now = (performance.now() - start) / 1000;
+      if (now >= total) { setT(total); setPlaying(false); return; }
+      setT(now); raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); stop(); };
+  }, [playing, reel, sound, total]);
+
+  const editSlide = (i: number, key: keyof GuideSlide, v: string) =>
+    setSlides((prev) => prev.map((x, j) => (j === i ? { ...x, [key]: v } : x)));
+
+  const unsafe = reel ? containsUnsafe(reel.slides.map((s) => `${s.kicker ?? ""} ${s.title} ${s.body ?? ""}`).join(" ") + " " + caption) : null;
 
   const exportVideo = async () => {
     if (!reel || !exportRef.current) return;
     if (unsafe) { toast.error(`Remove the ${unsafe} before downloading.`); return; }
+    setPlaying(false);
+    const ctrl = new AbortController(); abortRef.current = ctrl;
+    let stopSound = () => {};
+    let audioTrack: MediaStreamTrack | null = null;
+    if (sound !== "none") {
+      const a = ac(); await a.resume();
+      const dest = a.createMediaStreamDestination();
+      stopSound = playGuideSound(a, dest, sound, 0, total, SLIDE_SECONDS);
+      audioTrack = dest.stream.getAudioTracks()[0] ?? null;
+    }
     setBusy(0);
     try {
-      const { blob, ext } = await recordGuideReel(exportRef.current, reel, setBusy);
-      download(blob, `${reel.id}.${ext}`);
+      const { blob, ext } = await recordGuideReel(exportRef.current, reel, setBusy, { signal: ctrl.signal, audio: audioTrack });
+      download(blob, `${reel.id}-${aspect}.${ext}`);
       toast.success("Reel downloaded. Copy the caption below to post it.");
-    } catch (e: any) { toast.error("Recording failed: " + (e?.message || "unknown")); }
-    finally { setBusy(null); }
+    } catch (e: any) {
+      if (e instanceof RecordingCancelled) toast("Download stopped. Nothing was saved.");
+      else toast.error("Recording failed: " + (e?.message || "unknown"));
+    } finally { stopSound(); setBusy(null); abortRef.current = null; }
   };
 
   return (
@@ -129,6 +170,51 @@ export function GuideReelsPanel() {
             </div>
           )}
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label>Shape</Label>
+              <Select value={aspect} onValueChange={(v) => setAspect(v as GuideAspect)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="vertical">Vertical 9:16 (Reels, Stories, TikTok)</SelectItem>
+                  <SelectItem value="square">Square 1:1 (Feed posts)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label>Background sound</Label>
+              <Select value={sound} onValueChange={(v) => setSound(v as GuideSound)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {GUIDE_SOUNDS.map((g) => <SelectItem key={g.id} value={g.id}>{g.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">{GUIDE_SOUNDS.find((g) => g.id === sound)?.hint}</p>
+            </div>
+          </div>
+
+          {reel && slides.length > 0 && (
+            <details className="rounded-md border p-3">
+              <summary className="cursor-pointer text-sm font-medium">Edit slide text ({slides.length} slides)</summary>
+              <div className="mt-3 space-y-3">
+                {slides.map((sl, i) => (
+                  <div key={i} className="rounded-md border p-2 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-muted-foreground">Slide {i + 1}</p>
+                      <Button size="sm" variant="ghost" onClick={() => { setT(i * SLIDE_SECONDS + 0.5); setPlaying(false); }}>Show in preview</Button>
+                    </div>
+                    <Input aria-label={`Slide ${i + 1} small label`} value={sl.kicker ?? ""} placeholder="Small label (optional)" onChange={(e) => editSlide(i, "kicker", e.target.value)} />
+                    <Input aria-label={`Slide ${i + 1} title`} value={sl.title} placeholder="Title" onChange={(e) => editSlide(i, "title", e.target.value)} />
+                    <Textarea aria-label={`Slide ${i + 1} text`} rows={2} value={sl.body ?? ""} placeholder="Text (optional)" onChange={(e) => editSlide(i, "body", e.target.value)} />
+                  </div>
+                ))}
+                <Button size="sm" variant="outline" onClick={() => setSlides(baseReel?.slides.map((x) => ({ ...x })) ?? [])}>
+                  <RotateCcw className="h-4 w-4 mr-2" /> Reset slide text
+                </Button>
+              </div>
+            </details>
+          )}
+
           <div className="space-y-1">
             <Label htmlFor="guide-caption">Caption</Label>
             <Textarea id="guide-caption" rows={10} value={caption} onChange={(e) => setCaption(e.target.value)} />
@@ -139,6 +225,11 @@ export function GuideReelsPanel() {
               {busy !== null ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
               {busy !== null ? `Recording ${Math.round(busy * 100)}%` : "Download video"}
             </Button>
+            {busy !== null && (
+              <Button variant="destructive" onClick={() => abortRef.current?.abort()}>
+                <Square className="h-4 w-4 mr-2" /> Stop download
+              </Button>
+            )}
             <Button variant="outline" disabled={!caption} onClick={() => { navigator.clipboard.writeText(caption); toast.success("Caption copied"); }}>
               <Copy className="h-4 w-4 mr-2" /> Copy caption
             </Button>
@@ -147,11 +238,21 @@ export function GuideReelsPanel() {
         </div>
         <div>
           {reel ? (
-            <canvas ref={previewRef} width={GUIDE_W} height={GUIDE_H} className="w-full max-w-[300px] rounded-lg border mx-auto" />
+            <div className="space-y-2">
+              <canvas ref={previewRef} width={size.w} height={size.h} className="w-full max-w-[300px] rounded-lg border mx-auto block" />
+              <div className="flex items-center gap-2 max-w-[300px] mx-auto">
+                <Button size="icon" variant="outline" aria-label={playing ? "Pause" : "Play"} onClick={() => { if (!playing && t >= total) setT(0); setPlaying(!playing); }} disabled={busy !== null}>
+                  {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                </Button>
+                <input type="range" aria-label="Preview position" className="flex-1" min={0} max={total} step={0.05} value={Math.min(t, total)}
+                  onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} disabled={busy !== null} />
+                <span className="text-xs tabular-nums w-16 text-right">{t.toFixed(1)}/{total.toFixed(0)}s</span>
+              </div>
+            </div>
           ) : (
-            <div className="aspect-[9/16] rounded-lg border grid place-items-center text-sm text-muted-foreground p-4 text-center">Choose a caregiver and question set to preview.</div>
+            <div className={`${aspect === "square" ? "aspect-square" : "aspect-[9/16]"} rounded-lg border grid place-items-center text-sm text-muted-foreground p-4 text-center`}>Choose a caregiver and question set to preview.</div>
           )}
-          <canvas ref={exportRef} width={GUIDE_W} height={GUIDE_H} className="hidden" />
+          <canvas ref={exportRef} width={size.w} height={size.h} className="hidden" />
         </div>
       </CardContent>
     </Card>

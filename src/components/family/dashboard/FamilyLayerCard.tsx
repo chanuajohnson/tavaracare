@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useEnhancedJourneyProgress } from "@/hooks/useEnhancedJourneyProgress";
 import { FAMILY_LAYERS, DIY_GUIDE_STEPS, getLayer, activeLayer, billingState, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
 
 const table = () => supabase.from("family_layer_access" as any);
@@ -39,6 +40,9 @@ export function FamilyLayerCard() {
       return (count ?? 0) > 0;
     },
   });
+  const journey = useEnhancedJourneyProgress();
+  const doneIds = new Set<number>((journey?.steps ?? []).filter((st: any) => st.completed).map((st: any) => Number(st.id)));
+  const isDone = (ids?: number[]) => !!ids?.some((id) => doneIds.has(id));
   const payRef = useRef<HTMLDivElement>(null);
   const [justChose, setJustChose] = useState(false);
 
@@ -140,12 +144,12 @@ export function FamilyLayerCard() {
             {DIY_GUIDE_STEPS.map((s, i) => (
               <li key={s.title} className="rounded-md border p-3 flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex-1">
-                  <p className="text-sm font-semibold">{i + 1}. {s.title}</p>
+                  <p className="text-sm font-semibold flex items-center gap-1">{isDone(s.journeyIds) && <CheckCircle2 className="h-4 w-4 text-green-600" aria-label="Done" />}{i + 1}. {s.title}{isDone(s.journeyIds) && <span className="text-xs font-medium text-green-700 ml-1">Done</span>}</p>
                   <p className="text-sm text-muted-foreground">{s.what}</p>
-                  {(active || s.free) && <p className="text-sm mt-1">{s.how}</p>}
+                  {(active || s.free || isDone(s.journeyIds)) && <p className="text-sm mt-1">{s.how}</p>}
                 </div>
-                {active || s.free ? (
-                  <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={s.link}>{s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
+                {active || s.free || isDone(s.journeyIds) ? (
+                  <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={s.link}>{isDone(s.journeyIds) ? "Edit" : s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
                 ) : (
                   <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0"><Lock className="h-3 w-3" /> Opens after payment</span>
                 )}

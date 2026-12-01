@@ -166,42 +166,60 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
   return lines;
 }
 
+export type GuideAspect = "vertical" | "square";
+export const guideSize = (a: GuideAspect = "vertical") => (a === "square" ? { w: 1080, h: 1080 } : { w: GUIDE_W, h: GUIDE_H });
+
+/** Draws one frame at the canvas's own size (1080x1920 vertical or 1080x1080 square). */
 export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: GuideReel) {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const k = H < 1500 ? 0.78 : 1;
   const { index, slide, localT } = slideAt(reel, t);
   const font = "Inter, system-ui, sans-serif";
   ctx.fillStyle = index % 2 ? "#0f3d5c" : "#1b5e8a";
-  ctx.fillRect(0, 0, GUIDE_W, GUIDE_H);
+  ctx.fillRect(0, 0, W, H);
   const a = Math.min(1, localT * 5);
-  ctx.globalAlpha = a;
   ctx.textAlign = "center"; ctx.textBaseline = "top";
-  let y = 620 - (1 - a) * 40;
-  if (slide.kicker) { ctx.font = `600 52px ${font}`; ctx.fillStyle = "#f6c560"; ctx.fillText(slide.kicker, GUIDE_W / 2, y); y += 100; }
-  ctx.font = `800 92px ${font}`; ctx.fillStyle = "#ffffff";
-  for (const l of wrap(ctx, slide.title, 900)) { ctx.fillText(l, GUIDE_W / 2, y); y += 110; }
-  if (slide.body) {
-    y += 30; ctx.font = `500 54px ${font}`; ctx.fillStyle = "#dbe9f4";
-    for (const l of wrap(ctx, slide.body, 900).slice(0, 8)) { ctx.fillText(l, GUIDE_W / 2, y); y += 72; }
+  const maxW = W - 180;
+  ctx.font = `800 ${92 * k}px ${font}`; const titleLines = wrap(ctx, slide.title || "", maxW);
+  ctx.font = `500 ${54 * k}px ${font}`; const bodyLines = slide.body ? wrap(ctx, slide.body, maxW).slice(0, 8) : [];
+  const blockH = (slide.kicker ? 100 * k : 0) + titleLines.length * 110 * k + (bodyLines.length ? 30 * k + bodyLines.length * 72 * k : 0);
+  const footer = 300 * k;
+  let y = Math.max(60, (H - footer - blockH) / 2) - (1 - a) * 40;
+  ctx.globalAlpha = a;
+  if (slide.kicker) { ctx.font = `600 ${52 * k}px ${font}`; ctx.fillStyle = "#f6c560"; ctx.fillText(slide.kicker, W / 2, y); y += 100 * k; }
+  ctx.font = `800 ${92 * k}px ${font}`; ctx.fillStyle = "#ffffff";
+  for (const l of titleLines) { ctx.fillText(l, W / 2, y); y += 110 * k; }
+  if (bodyLines.length) {
+    y += 30 * k; ctx.font = `500 ${54 * k}px ${font}`; ctx.fillStyle = "#dbe9f4";
+    for (const l of bodyLines) { ctx.fillText(l, W / 2, y); y += 72 * k; }
   }
   ctx.globalAlpha = 1;
-  // progress dots + brand
-  const n = reel.slides.length; const gap = 34; const x0 = GUIDE_W / 2 - ((n - 1) * gap) / 2;
-  for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x0 + i * gap, 1600, i === index ? 11 : 7, 0, Math.PI * 2); ctx.fillStyle = i <= index ? "#f6c560" : "rgba(255,255,255,0.35)"; ctx.fill(); }
-  ctx.font = `700 48px ${font}`; ctx.fillStyle = "#ffffff"; ctx.fillText("tavara.care", GUIDE_W / 2, 1680);
+  const n = reel.slides.length; const gap = 34 * k; const x0 = W / 2 - ((n - 1) * gap) / 2;
+  for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x0 + i * gap, H - 320 * k, (i === index ? 11 : 7) * k, 0, Math.PI * 2); ctx.fillStyle = i <= index ? "#f6c560" : "rgba(255,255,255,0.35)"; ctx.fill(); }
+  ctx.font = `700 ${48 * k}px ${font}`; ctx.fillStyle = "#ffffff"; ctx.fillText("tavara.care", W / 2, H - 240 * k);
 }
 
-export async function recordGuideReel(canvas: HTMLCanvasElement, reel: GuideReel, onProgress?: (p: number) => void) {
+export class RecordingCancelled extends Error { constructor() { super("cancelled"); } }
+
+export async function recordGuideReel(
+  canvas: HTMLCanvasElement, reel: GuideReel, onProgress?: (p: number) => void,
+  opts: { signal?: AbortSignal; audio?: MediaStreamTrack | null } = {},
+) {
   const ctx = canvas.getContext("2d")!;
   const stream = canvas.captureStream(30);
-  const opts = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
-  const mime = opts.find((m) => MediaRecorder.isTypeSupported(m)) ?? "video/webm";
+  if (opts.audio) stream.addTrack(opts.audio);
+  const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = types.find((m) => MediaRecorder.isTypeSupported(m)) ?? "video/webm";
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
   const chunks: Blob[] = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const done = new Promise<void>((r) => (rec.onstop = () => r()));
   const total = guideDuration(reel);
   drawGuideFrame(ctx, 0, reel); rec.start(250);
   const start = performance.now();
+  let cancelled = false;
   await new Promise<void>((resolve) => {
     const tick = () => {
+      if (opts.signal?.aborted) { cancelled = true; return resolve(); }
       const t = (performance.now() - start) / 1000;
       drawGuideFrame(ctx, Math.min(t, total - 0.01), reel); onProgress?.(Math.min(1, t / total));
       if (t >= total) return resolve();
@@ -210,6 +228,7 @@ export async function recordGuideReel(canvas: HTMLCanvasElement, reel: GuideReel
     requestAnimationFrame(tick);
   });
   rec.stop(); await done;
+  if (cancelled) throw new RecordingCancelled();
   return { blob: new Blob(chunks, { type: mime.split(";")[0] }), ext: mime.startsWith("video/mp4") ? "mp4" : "webm" };
 }
 
@@ -227,7 +246,7 @@ export function buildGrowthReel(s: GrowthStats): GuideReel {
   const regions = (s.regions ?? []).slice(0, 4).map((r) => r.region);
   const needs = (s.needs ?? []).slice(0, 4).map((n) => nice(n.need));
   const slides: GuideSlide[] = [
-    { kicker: "tavara.care", title: "We are growing", body: `${fam + pro + com} people and counting` },
+    { kicker: "tavara.care", title: "We are growing", body: `${fam + pro} families and caregivers${com ? `, plus ${com} community members` : ""}, and counting` },
     { kicker: "Families", title: `${fam} families`, body: "Arranging care for someone they love." },
     { kicker: "Care professionals", title: `${pro} caregivers`, body: "Ready to be seen by families who need them." },
     { kicker: "Community", title: `${com} community members`, body: "Neighbours who want to help." },

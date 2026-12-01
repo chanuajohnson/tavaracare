@@ -82,6 +82,8 @@ export function hasAccess(row: FamilyLayerRow | null | undefined, needed: Family
 }
 
 export interface GuideStep {
+  /** Family journey step ids that, when complete, mark this guide step done. */
+  journeyIds?: number[];
   title: string;
   what: string;
   how: string;
@@ -92,14 +94,14 @@ export interface GuideStep {
 }
 
 export const DIY_GUIDE_STEPS: GuideStep[] = [
-  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration", free: true },
-  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment", free: true },
-  { title: "Review available caregivers", what: "Look at caregivers who are available now.", how: "Read each profile, experience and care type.", link: "/urgent-caregivers", linkLabel: "See available caregivers" },
-  { title: "Contact and talk to caregivers", what: "Speak with two or three caregivers yourself.", how: "Ask about experience, availability, care rate and the no personal phone rule during shifts.", link: "/urgent-caregivers", linkLabel: "Choose a caregiver" },
-  { title: "Check references and documents", what: "Confirm ID, certificates, police certificate and references.", how: "Ask the caregiver to show originals. Call at least two references.", link: "/family/onboarding-checklist", linkLabel: "Open checklist" },
-  { title: "Agree the care plan and terms", what: "Agree days, hours, care rate, duties and what happens on holidays.", how: "Write it down in your onboarding checklist so everyone has the same copy.", link: "/family/onboarding-checklist", linkLabel: "Open checklist" },
-  { title: "Start with a trial shift", what: "Begin with one trial shift before committing.", how: "Be present, watch how care is given, then decide together.", link: "/family/care-management", linkLabel: "Open care management" },
-  { title: "Run care each day", what: "Keep shifts, medication and daily notes in one place.", how: "Use care management to plan shifts and read daily care logs.", link: "/family/care-management", linkLabel: "Open care management" },
+  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration", free: true, journeyIds: [1] },
+  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment", free: true, journeyIds: [18] },
+  { title: "Review available caregivers", what: "Look at caregivers who are available now.", how: "Read each profile, experience and care type.", link: "/urgent-caregivers", linkLabel: "See available caregivers", journeyIds: [4] },
+  { title: "Contact and talk to caregivers", what: "Speak with two or three caregivers yourself.", how: "Ask about experience, availability, care rate and the no personal phone rule during shifts.", link: "/urgent-caregivers", linkLabel: "Choose a caregiver", journeyIds: [9] },
+  { title: "Check references and documents", what: "Confirm ID, certificates, police certificate and references.", how: "Ask the caregiver to show originals. Call at least two references.", link: "/family/onboarding-checklist", linkLabel: "Open checklist", journeyIds: [9] },
+  { title: "Agree the care plan and terms", what: "Agree days, hours, care rate, duties and what happens on holidays.", how: "Write it down in your onboarding checklist so everyone has the same copy.", link: "/family/onboarding-checklist", linkLabel: "Open checklist", journeyIds: [10] },
+  { title: "Start with a trial shift", what: "Begin with one trial shift before committing.", how: "Be present, watch how care is given, then decide together.", link: "/family/care-management", linkLabel: "Open care management", journeyIds: [16, 11] },
+  { title: "Run care each day", what: "Keep shifts, medication and daily notes in one place.", how: "Use care management to plan shifts and read daily care logs.", link: "/family/care-management", linkLabel: "Open care management", journeyIds: [11] },
 ];
 
 /**
