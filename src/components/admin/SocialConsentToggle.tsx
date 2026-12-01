@@ -37,7 +37,7 @@ const Inner: React.FC<{ userId: string; kind: string; col: string }> = ({ userId
         <Switch id={`social-${userId}`} checked={on} onCheckedChange={change} />
         <div>
           <Label htmlFor={`social-${userId}`}>{kind === "family" ? "Family" : "Caregiver"} agreed to an anonymous social post</Label>
-          <p className="text-xs text-muted-foreground">{kind === "family" ? "Only switch on after the family says yes. " : "On by default. Switch off only if the caregiver says no. "}{kind === "family" ? "The reel shows area and care needs only" : "The reel shows area, skills and availability only, and they must be available for matching"}, never names or addresses.{at ? ` Agreed ${new Date(at).toLocaleDateString()}.` : ""}</p>
+          <p className="text-xs text-muted-foreground">{kind === "family" ? "On by default. Switch off only if the family says no. " : "On by default. Switch off only if the caregiver says no. "}{kind === "family" ? "The reel shows area and care needs only" : "The reel shows area, skills and availability only, and they must be available for matching"}, never names or addresses.{at ? ` Agreed ${new Date(at).toLocaleDateString()}.` : ""}</p>
           {ref && <p className="text-sm mt-1">Reel code: <span className="font-mono font-medium">{ref}</span></p>}
         </div>
       </CardContent>

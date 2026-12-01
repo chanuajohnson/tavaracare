@@ -441,7 +441,7 @@ const ReelStudioPage: React.FC = () => {
                       <Select value={selectedRef} onValueChange={setSelectedRef}>
                         <SelectTrigger><SelectValue placeholder="Pick a family request" /></SelectTrigger>
                         <SelectContent>
-                          {candidates.map((c) => <SelectItem key={c.request_ref} value={c.request_ref}>{c.request_ref} · {c.area} · {c.care_type}</SelectItem>)}
+                          {candidates.map((c) => <SelectItem key={c.request_ref} value={c.request_ref}>{c.admin_name ? `${c.admin_name} · ` : ""}{c.request_ref} · {c.area} · {c.care_type}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     )}

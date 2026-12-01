@@ -23,8 +23,8 @@
 - [x] Update founder story: homemaker prayer, friends and family, remote work during global crisis, oil and gas plant engineering background.
 
 ## Open
-- Family reel consent default yes + reel code/name shown in admin and Reel Studio family picker
-- Admin caregiver card: "Screening" tab with saved AI summaries per question set
-- Admin caregiver card: "Reels" tab listing reels made for that caregiver/family
+- [x] Family reel consent default yes + names in family picker
+- [x] Admin caregiver card: Screening tab
+- [x] Admin card: Reels tab (caregivers and families)
 - Reel Studio: generate caregiver reel from a chosen screening question set
 - Answer: what happens to tavara.care if plan downgrades

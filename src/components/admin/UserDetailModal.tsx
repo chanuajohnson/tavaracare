@@ -22,6 +22,7 @@ import { useComprehensiveUserData } from '@/hooks/admin/useComprehensiveUserData
 import { downloadUserReport, type ReportOptions } from '@/services/admin/userReportGenerator';
 import type { UserRole } from '@/types/userRoles';
 import { UserNudgeTab } from './UserNudgeTab';
+import { AdminScreeningTab, AdminReelsTab } from './user/AdminScreeningReelsTabs';
 import { AdminCareLogsTab } from './AdminCareLogsTab';
 import { ProfessionalActivityTab } from './ProfessionalActivityTab';
 import { UserActivityPanel } from './UserActivityPanel';
@@ -384,7 +385,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         </DialogHeader>
 
         <Tabs defaultValue="profile" className="space-y-4">
-          <TabsList className={`grid w-full ${user.role === 'family' ? 'grid-cols-7' : 'grid-cols-6'}`}>
+          <TabsList className="flex w-full flex-wrap h-auto justify-start">
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="journey">Journey</TabsTrigger>
             {user.role === 'family' && (
@@ -393,6 +394,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             {user.role === 'family' && (
               <TabsTrigger value="carelogs">Care Logs</TabsTrigger>
             )}
+            {user.role === 'professional' && <TabsTrigger value="screening">Screening</TabsTrigger>}
+            {(user.role === 'professional' || user.role === 'family') && <TabsTrigger value="reels">Reels</TabsTrigger>}
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="nudge">Nudge</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
@@ -720,6 +723,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             </TabsContent>
           )}
 
+          <TabsContent value="screening" className="space-y-4"><AdminScreeningTab userId={user.id} /></TabsContent>
+          <TabsContent value="reels" className="space-y-4"><AdminReelsTab userId={user.id} /></TabsContent>
           <TabsContent value="reports" className="space-y-4">
             <Card>
               <CardHeader>

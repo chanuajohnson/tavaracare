@@ -7736,6 +7736,7 @@ export type Database = {
       list_reel_candidates: {
         Args: Record<PropertyKey, never>
         Returns: {
+          admin_name: string
           area: string
           care_type: string
           request_ref: string
