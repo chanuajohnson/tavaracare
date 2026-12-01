@@ -41,3 +41,9 @@
 - [x] Use Tavara-led caregiver-found wording only for an active coordination layer; use family-led wording otherwise.
 - [x] Test the step order and support-layer nudge rules; check the public caregiver dashboard at mobile and desktop sizes.
 - [ ] Verify signed-in TAV summaries and admin nudge sending. Blocked: this user-managed Supabase project does not allow a sandbox sign-in session.
+
+## Focused family vetting
+- [ ] Add paid/Open profile family review of submitted screening answers and references without admin notes or screening tokens.
+- [ ] Make certificates and police certificates available during vetting; hold ID until caregiver-specific ready-to-engage confirmation or active care.
+- [ ] Enforce document stages in both returned data and private file access; preserve screening token submissions while removing unrestricted screening access.
+- [ ] Test access rules and check the preview; signed-in family review is blocked by unavailable sandbox sign-in.
