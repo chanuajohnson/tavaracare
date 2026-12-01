@@ -284,6 +284,17 @@ export const FamilyReadinessModal = ({
                 </div>
               </div>
 
+              {/* What comes after the free steps: paid milestone, shown upfront */}
+              <div className="p-2 sm:p-4 rounded-lg border border-dashed border-amber-300 bg-amber-50/80 text-left">
+                <p className="text-xs sm:text-sm font-semibold text-amber-800 mb-1">After these free steps</p>
+                <ol className="list-decimal pl-4 space-y-1 text-xs sm:text-sm text-amber-900">
+                  <li>Review available caregivers (profiles stay anonymous).</li>
+                  <li><span className="font-medium">Payment step:</span> choose your support layer and pay by bank transfer to see caregiver contact details.</li>
+                  <li>Vet your caregiver yourself: documents, references, screening answers and a home visit.</li>
+                </ol>
+                <p className="text-xs text-amber-800 mt-1">Billing for your layer starts once a caregiver is active on your care team.</p>
+              </div>
+
               {/* Success State */}
               {requiredStepsComplete && (
                 <div className="text-center p-2 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">

@@ -217,13 +217,14 @@ const buildSmartNudgeMessage = (
   const assessmentFields = incompleteFields.filter(f => f.source === 'assessment');
 
   let message = `Hi ${firstName}! 💙 Chan from Tavara Care.\n\n`;
-  message += `We're actively working on finding the right caregiver match for you, but we noticed a few important details are still missing from your profile:\n\n`;
+  message += `A few important details are still missing from your profile:\n\n`;
 
   for (const field of incompleteFields) {
     message += `❌ ${field.label} — ${field.reason}\n`;
   }
 
-  message += `\nThese details are essential for us to source and match you with the best caregiver. The more complete your profile, the faster and more accurate your match will be!\n\n`;
+  message += `\nThese details help caregivers understand your loved one when you review and contact them.\n`;
+  message += `\n💳 How it works: setting up is free. To see caregiver contact details, you choose a support layer and pay by bank transfer. Billing for the layer starts once a caregiver is active on your care team.\n\n`;
 
   if (profileFields.length > 0) {
     message += `🔗 Update your profile: ${PRODUCTION_BASE_URL}/dashboard/family\n`;
@@ -252,7 +253,8 @@ const getProfessionalProgressSummary = (
 ) => {
   const completedSteps = steps.filter(s => s.completed);
   const pendingSteps = steps.filter(s => !s.completed);
-  const nextStep = pendingSteps[0] || null;
+  // Optional paid Open profile (id 11) never blocks the "next step" pointer.
+  const nextStep = pendingSteps.find(s => (s as any).id !== 11) || pendingSteps[0] || null;
   return { completedSteps, pendingSteps, nextStep };
 };
 
@@ -273,9 +275,14 @@ const buildProfessionalNudgeMessage = (
   if (pendingSteps.length > 0) {
     message += `\n📋 What's next:\n`;
     for (const step of pendingSteps) {
+      if ((step as any).id === 11) continue;
       message += `❌ ${step.title || 'Pending step'}\n`;
     }
   }
+
+  // Be upfront about how families reach caregivers and the optional paid step.
+  message += `\n💡 How families reach you: families review your profile, documents, references and screening answers, then contact you once they pay for contact access.`;
+  message += `\n⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away: https://tavara.care/dashboard/professional#open-profile\n`;
 
   if (nextStep) {
     message += `\n👉 Your next step: ${nextStep.title}`;
@@ -294,11 +301,12 @@ const buildScreeningCompleteNudge = (userName: string): string => {
 
 🎉 Congratulations! You've successfully completed your screening process!
 
-We'd like to move forward and place you with a family who needs your skills. Here's what happens next:
+Here's what happens next:
 
 ✅ Your screening is complete
-📋 We're matching you with a care team
-📞 We'll schedule a brief call to confirm your availability and start date
+👀 Families now review your profile, documents, references and screening answers
+📞 Families contact you directly once they pay for contact access
+⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away
 
 Could you please confirm:
 1. Are you still available to start?

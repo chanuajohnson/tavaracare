@@ -363,6 +363,16 @@ export const ProfessionalReadinessModal = ({
                 </div>
               </div>
 
+              {/* What comes next, including the optional paid step */}
+              <div className="p-4 rounded-lg border border-dashed border-amber-300 bg-amber-50/80 text-left">
+                <p className="text-sm font-semibold text-amber-800 mb-1">What happens next</p>
+                <ol className="list-decimal pl-4 space-y-1 text-sm text-amber-900">
+                  <li>Families review your profile, documents, references and screening answers.</li>
+                  <li>Families contact you directly once they pay for contact access.</li>
+                  <li><span className="font-medium">Optional paid:</span> Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away.</li>
+                </ol>
+              </div>
+
               {/* Success State */}
               {allReady && (
                 <div className="text-center p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
