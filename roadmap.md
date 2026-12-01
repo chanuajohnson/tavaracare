@@ -48,3 +48,9 @@
 - [x] Enforce document stages in both returned data and private file access; preserve screening token submissions while removing unrestricted screening access.
 - [x] Pass 18 tests, including live signed-out access checks; verify desktop/mobile locked reviews and clean preview compilation.
 - [ ] Verify paid-family/Open profile review, readiness confirmation, ID downloads and valid screening-link submission end-to-end. Blocked: unavailable sandbox sign-in for this user-managed Supabase project.
+
+## Family submissions and Kyra screening follow-up
+- [ ] Restore clickable saved family submissions and caregiver document reviews in the family onboarding checklist without changing completed checks.
+- [ ] Diagnose Kyra's screening link, preserve her saved answers, and provide one combined response with next steps.
+- [ ] Check recorded payment dates, active-care access and screening permissions; run available regression tests.
+- [ ] Verify real signed-in family/caregiver flows. Blocked: user-managed Supabase does not provide sandbox sign-in.
