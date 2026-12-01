@@ -30,3 +30,5 @@
 - Answer: what happens to tavara.care if plan downgrades
 - Self-serve family layer (plan first, waiting on founder answers): high-level stage guide, per-stage paid packets, pay-per-reel download, 3 tiers, revised subscriptions
 - [x] Post-screening invite now says profile is visible to families (no video call)
+
+- Make WhatsApp number required at sign-up; nudge existing users without one
