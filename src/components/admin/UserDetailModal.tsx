@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { SocialConsentToggle } from './SocialConsentToggle';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { PRODUCTION_BASE_URL } from '@/utils/urlConstants';
 import { User, Mail, Phone, MapPin, Calendar, Users, Activity, CheckCircle2, Clock, Circle, FileText, Download, Share, Shield, Eye, Trash2, Pill, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { UserMatchingActions } from './UserMatchingActions';
@@ -81,6 +82,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   onUserUpdate
 }) => {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('profile');
   const [careNeeds, setCareNeeds] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
@@ -369,6 +371,19 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
   if (!user) return null;
 
+  const nudgeStep = async (step: any) => {
+    const phone = (user.phone_number || '').replace(/\D/g, '');
+    if (!phone) { toast.error('No phone number on this profile yet.'); return; }
+    const first = (user.full_name || '').split(' ')[0] || 'there';
+    const link = step?.link ? `${PRODUCTION_BASE_URL}${String(step.link).startsWith('/') ? '' : '/'}${step.link}` : PRODUCTION_BASE_URL;
+    const msg = `Hi ${first}! It's the Tavara Team 💙 Your next step is: ${step?.title}. ${step?.description || ''}\n\nYou can do it here: ${link}\n\nReply here if you get stuck.`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    const { data: s } = await supabase.auth.getSession();
+    if (s?.session?.user?.id) {
+      await supabase.from('admin_communications').insert({ admin_id: s.session.user.id, target_user_id: user.id, message_type: 'whatsapp', template_id: `journey_step_${step?.id ?? ''}`, sent_at: new Date().toISOString(), delivery_status: 'sent' });
+    }
+  };
+
   // Safely access steps with comprehensive null checks
   const steps = Array.isArray(journeyProgress?.steps) ? journeyProgress.steps : [];
   const completionPercentage = journeyProgress?.completionPercentage || 0;
@@ -385,7 +400,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           </DialogTitle>
         </DialogHeader>
 
-        <Tabs defaultValue="profile" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="flex w-full flex-wrap h-auto justify-start">
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="journey">Journey</TabsTrigger>
@@ -670,10 +685,18 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                                     <Badge variant="outline" className="mt-1 text-xs">Optional</Badge>
                                   )}
                                 </div>
-                                <div className="flex-shrink-0">
+                                <div className="flex-shrink-0 flex flex-col sm:flex-row items-end sm:items-center gap-2">
                                   <Badge variant={isCompleted ? 'default' : isAccessible ? 'secondary' : 'outline'}>
                                     {isCompleted ? 'Complete' : isAccessible ? 'Available' : 'Locked'}
                                   </Badge>
+                                  {user.role === 'professional' && step?.category === 'screening' && (
+                                    <Button size="sm" variant="outline" onClick={() => setActiveTab('screening')}>
+                                      {isCompleted ? 'View screening results' : 'Open screening'}
+                                    </Button>
+                                  )}
+                                  {!isCompleted && isAccessible && (
+                                    <Button size="sm" onClick={() => nudgeStep(step)}>Nudge</Button>
+                                  )}
                                 </div>
                               </div>
                             );

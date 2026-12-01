@@ -49,12 +49,12 @@ export const baseSteps = [
   },
   { 
     id: 6, 
-    title: "Head nurse screening interview", 
-    description: "Complete a brief interview with our Head Nurse for final clearance", 
+    title: "Complete screening questions", 
+    description: "Answer the screening question sets. Families read your answers when they review your profile", 
     link: "/professional/screening",
     category: "screening",
     stage: "vetting",
-    isInteractive: false
+    isInteractive: true
   },
   { 
     id: 7, 
@@ -82,8 +82,25 @@ export const baseSteps = [
     category: "care_environment_awareness",
     stage: "active",
     isInteractive: true
+  },
+  {
+    id: 10,
+    title: "Onboarding with your family",
+    description: "Work through the onboarding checklist once a family chooses you",
+    link: "/professional/profile?tab=onboarding",
+    category: "onboarding",
+    stage: "active",
+    isInteractive: true
   }
 ];
+
+/**
+ * Display order (ids stay stable for existing logic): screening follows
+ * registration, onboarding follows references. Head nurse interview removed (Dec 2026).
+ */
+export const PROFESSIONAL_STEP_ORDER = [1, 2, 6, 3, 4, 5, 10, 7, 8, 9];
+export const sortProfessionalSteps = <T extends { id: number }>(steps: T[]): T[] =>
+  [...steps].sort((a, b) => PROFESSIONAL_STEP_ORDER.indexOf(a.id) - PROFESSIONAL_STEP_ORDER.indexOf(b.id));
 
 export const getDocumentNavigationLink = (hasDocuments: boolean): string => {
   const baseUrl = "/professional/profile?tab=documents";
@@ -127,6 +144,7 @@ export const getButtonText = (step: typeof baseSteps[0], completed: boolean, acc
       case 7: return "View Family Matches";
       case 8: return "Continue Training";
       case 9: return "✓ Acknowledged";
+      case 10: return "✓ Onboarding started";
       default: return "✓ Complete";
     }
   }
@@ -147,10 +165,11 @@ export const getButtonText = (step: typeof baseSteps[0], completed: boolean, acc
       }
       return "Upload Documents";
     case 5: return "Add References";
-    case 6: return "Awaiting Screening";
+    case 6: return "Start Screening";
     case 7: return "View Family Matches";
     case 8: return "Start Training";
     case 9: return "Review Briefing";
+    case 10: return "Open Onboarding";
     default: return "Complete";
   }
 };

@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { fetchProfileData, fetchDocuments, fetchAssignments, fetchReferences, fetchScreenings, fetchScreeningSessions } from './professional/dataFetchers';
+import { fetchProfileData, fetchDocuments, fetchAssignments, fetchReferences, fetchScreenings, fetchScreeningSessions, fetchProfessionalOnboarding } from './professional/dataFetchers';
 import {
   isAccountCreated,
   isProfileComplete,
@@ -14,7 +14,8 @@ import {
   getDocumentCount,
   getMissingDocumentTypes
 } from './professional/completionCheckers';
-import { baseSteps, getButtonText, getDocumentNavigationLink } from './professional/stepDefinitions';
+import { isScreeningDone, countCompletedScreeningSets, isOnboardingStarted } from './professional/completionCheckers';
+import { baseSteps, getButtonText, getDocumentNavigationLink, sortProfessionalSteps } from './professional/stepDefinitions';
 import { ProfessionalStep, SpecificUserProfessionalProgressData } from './professional/types';
 
 export const useSpecificUserProfessionalProgress = (userId: string): SpecificUserProfessionalProgressData => {
@@ -32,13 +33,14 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
       setLoading(true);
       console.log('🔍 useSpecificUserProfessionalProgress: Starting check for userId:', userId);
       
-      const [profile, documents, assignments, references, screenings, screeningSessions] = await Promise.all([
+      const [profile, documents, assignments, references, screenings, screeningSessions, onboarding] = await Promise.all([
         fetchProfileData(userId),
         fetchDocuments(userId),
         fetchAssignments(userId),
         fetchReferences(userId),
         fetchScreenings(userId),
-        fetchScreeningSessions(userId)
+        fetchScreeningSessions(userId),
+        fetchProfessionalOnboarding(userId)
       ]);
 
       // Determine screening session status
@@ -50,7 +52,8 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
         (s: any) => s.status === 'pending' || s.status === 'in_progress'
       ) || false;
       const allSessionsComplete = totalSessions > 0 && completedSessions === totalSessions;
-      const screeningComplete = hasPassedScreening(screenings) || allSessionsComplete;
+      const screeningComplete = isScreeningDone(screenings, screeningSessions) || allSessionsComplete;
+      const setsDone = countCompletedScreeningSets(screeningSessions);
 
       const processedSteps: ProfessionalStep[] = baseSteps.map(baseStep => {
         let completed = false;
@@ -79,6 +82,9 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
           case 6:
             completed = screeningComplete;
             break;
+          case 10:
+            completed = isOnboardingStarted(onboarding);
+            break;
           case 7:
             completed = hasAssignments(assignments);
             accessible = checkStepAccessibility(baseStep.id, userId, profile, documents, references, screenings);
@@ -95,6 +101,9 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
 
         return {
           ...baseStep,
+          description: baseStep.id === 6 && totalSessions > 0
+            ? `${setsDone} of ${totalSessions} question sets completed`
+            : baseStep.description,
           link,
           completed,
           accessible,
@@ -112,7 +121,7 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
         missingDocs: s.id === 4 ? getMissingDocumentTypes(documents) : undefined
       })));
 
-      setSteps(processedSteps);
+      setSteps(sortProfessionalSteps(processedSteps));
     } catch (error) {
       console.error("❌ Error in useSpecificUserProfessionalProgress:", error);
     } finally {

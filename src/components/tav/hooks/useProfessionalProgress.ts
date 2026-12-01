@@ -119,7 +119,7 @@ export const useProfessionalProgress = (): ProfessionalProgressData => {
         (s: any) => s.status === 'pending' || s.status === 'in_progress'
       ) || false;
       const allSessionsComplete = totalSessions > 0 && completedSessions === totalSessions;
-      const screeningComplete = screeningPassed || allSessionsComplete;
+      const screeningComplete = screeningPassed || allSessionsComplete || completedSessions > 0;
 
       const updatedSteps = steps.map(step => {
         let completed = step.completed;

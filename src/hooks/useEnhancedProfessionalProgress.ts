@@ -1,3 +1,5 @@
+import { isOnboardingStarted } from './professional/completionCheckers';
+import { sortProfessionalSteps } from './professional/stepDefinitions';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
@@ -159,6 +161,7 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
         case 4: return "View Documents";
         case 5: return "✓ References Submitted";
         case 6: return "✓ Screening Complete";
+        case 10: return "✓ Onboarding started";
         case 7: return "View Family Matches";
         case 8: return "Continue Training";
         default: return "✓ Complete";
@@ -176,7 +179,8 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
       case 3: return "Set Availability";
       case 4: return "Upload Documents";
       case 5: return "Add References";
-      case 6: return "Awaiting Screening";
+      case 6: return "Start Screening";
+      case 10: return "Open Onboarding";
       case 7: return "View Family Matches";
       case 8: return "Start Training";
       default: return "Complete";
@@ -210,9 +214,9 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
       link: "/professional/profile?tab=references", category: "references", stage: "vetting", isInteractive: true
     },
     { 
-      id: 6, title: "Professional caregiver screening", 
-      description: "Complete a brief screening interview for final clearance", 
-      link: "/professional/screening", category: "screening", stage: "vetting", isInteractive: false
+      id: 6, title: "Complete screening questions", 
+      description: "Answer the screening question sets. Families read your answers when they review your profile", 
+      link: "/professional/screening", category: "screening", stage: "vetting", isInteractive: true
     },
     { 
       id: 7, title: "Match with Tavara Families", 
@@ -223,6 +227,11 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
       id: 8, title: "Complete training modules", 
       description: "Enhance your skills with our professional development courses", 
       link: "/professional/training", category: "training", stage: "training", isInteractive: true, modalAction: "training_modules"
+    },
+    {
+      id: 10, title: "Onboarding with your family",
+      description: "Work through the onboarding checklist once a family chooses you",
+      link: "/professional/profile?tab=onboarding", category: "onboarding", stage: "active", isInteractive: true
     }
   ];
 
@@ -345,9 +354,15 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
         (s: any) => s.status === 'pending' || s.status === 'in_progress'
       ) || false;
       const allSessionsComplete = totalSessions > 0 && completedSessions === totalSessions;
-      const screeningComplete = screeningPassed || allSessionsComplete;
+      const screeningComplete = screeningPassed || allSessionsComplete || completedSessions > 0;
 
-      const steps: ProfessionalStep[] = baseSteps.map(baseStep => {
+      const { data: onboardingRows } = await supabase
+        .from('professional_onboarding_checklists')
+        .select('checked_items')
+        .eq('professional_id', user.id);
+      const onboardingStarted = isOnboardingStarted(onboardingRows as any);
+
+      const unsortedSteps: ProfessionalStep[] = baseSteps.map(baseStep => {
         let completed = false;
         let stepLink = baseStep.link;
 
@@ -367,6 +382,8 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
           completed = screeningComplete;
         } else if (baseStep.id === 7) {
           completed = (assignments?.length || 0) > 0;
+        } else if (baseStep.id === 10) {
+          completed = onboardingStarted;
         } else if (baseStep.id === 8) {
           completed = !!(profile?.professional_type && profile?.certifications && profile.certifications.length > 0);
         }
@@ -394,6 +411,8 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
           buttonText: getButtonText(stepWithMeta)
         };
       });
+
+      const steps = sortProfessionalSteps(unsortedSteps);
 
       const updatedStages = currentStages.map(stage => {
         const stageSteps = steps.filter(step => step.stage === stage.id);

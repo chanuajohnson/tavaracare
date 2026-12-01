@@ -102,9 +102,9 @@ export const hasPassedScreening = (screenings: ProfessionalScreening[], screenin
     s => s.screening_type === 'head_nurse_interview' && s.status === 'passed'
   );
   
-  // Fallback: if all screening sessions are 'reviewed' or 'completed', treat as passed
-  const hasReviewedSessions = !passed && screeningSessions && screeningSessions.length > 0 &&
-    screeningSessions.every(s => s.status === 'reviewed' || s.status === 'completed');
+  // Dec 2026: no head nurse interview. Screening counts as done once at least
+  // one question set is completed or reviewed (families read the answers).
+  const hasReviewedSessions = !passed && countCompletedScreeningSets(screeningSessions) > 0;
   
   const result = passed || !!hasReviewedSessions;
   
@@ -176,3 +176,16 @@ export const checkStepAccessibility = (
   
   return true;
 };
+
+export const countCompletedScreeningSets = (sessions?: { status: string }[] | null): number =>
+  (sessions || []).filter(s => s.status === 'completed' || s.status === 'reviewed').length;
+
+export const isScreeningDone = (screenings: ProfessionalScreening[], sessions?: { status: string }[] | null): boolean =>
+  screenings.some(s => s.status === 'passed') || countCompletedScreeningSets(sessions) > 0;
+
+export const isOnboardingStarted = (checklists?: { checked_items?: any }[] | null): boolean =>
+  (checklists || []).some(c => {
+    const items = c?.checked_items;
+    if (!items) return false;
+    return Array.isArray(items) ? items.length > 0 : Object.values(items).some(Boolean);
+  });

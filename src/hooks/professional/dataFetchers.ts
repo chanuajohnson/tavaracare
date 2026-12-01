@@ -152,3 +152,15 @@ export const fetchScreeningSessions = async (userId: string) => {
 
   return data || [];
 };
+
+export const fetchProfessionalOnboarding = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('professional_onboarding_checklists')
+    .select('checked_items')
+    .eq('professional_id', userId);
+  if (error) {
+    console.error('❌ Onboarding checklist fetch error:', error);
+    return [];
+  }
+  return data || [];
+};
