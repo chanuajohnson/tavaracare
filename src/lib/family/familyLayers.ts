@@ -1,0 +1,101 @@
+// Family self-serve layers. Prices mirror project memory (self-serve family model).
+// Access opens only after an admin confirms the bank transfer (status = 'active').
+export type FamilyLayerId = "diy" | "app_tools" | "coordination";
+export type FamilyLayerStatus = "requested" | "active";
+
+export interface FamilyLayerRow {
+  id?: string;
+  family_id: string;
+  layer: FamilyLayerId;
+  status: FamilyLayerStatus;
+  payment_reference?: string | null;
+  paid_at?: string | null;
+  admin_notes?: string | null;
+}
+
+export interface FamilyLayer {
+  id: FamilyLayerId;
+  rank: number;
+  name: string;
+  priceUsd: string;
+  priceTtd: string;
+  short: string;
+  includes: string[];
+}
+
+export const FAMILY_LAYERS: FamilyLayer[] = [
+  {
+    id: "diy",
+    rank: 1,
+    name: "Do it yourself guide",
+    priceUsd: "$25 USD",
+    priceTtd: "$169.85 TTD",
+    short: "Step by step guide so you can arrange care on your own.",
+    includes: [
+      "Clear next step for every stage of arranging care",
+      "Contact caregivers directly",
+      "Checklists for references, documents and a trial shift",
+    ],
+  },
+  {
+    id: "app_tools",
+    rank: 2,
+    name: "Guide plus app tools",
+    priceUsd: "$50 USD",
+    priceTtd: "$339.70 TTD",
+    short: "Everything in the guide, plus the tools to run care day to day.",
+    includes: [
+      "Everything in the do it yourself guide",
+      "Care plans, shifts and caregiver schedule",
+      "Medication tracking and daily care logs",
+      "Caregiver payment records and training",
+    ],
+  },
+  {
+    id: "coordination",
+    rank: 3,
+    name: "Tavara coordinates for you",
+    priceUsd: "From $150 USD",
+    priceTtd: "From $1,019 TTD",
+    short: "We handle the coordination with you, step by step.",
+    includes: [
+      "Everything in guide plus app tools",
+      "Tavara coordinates each stage with your family",
+      "Priority support on WhatsApp",
+    ],
+  },
+];
+
+export const getLayer = (id?: string | null) => FAMILY_LAYERS.find((l) => l.id === id) ?? null;
+
+/** Active layer only when an admin has confirmed payment. */
+export function activeLayer(row?: FamilyLayerRow | null): FamilyLayer | null {
+  if (!row || row.status !== "active") return null;
+  return getLayer(row.layer);
+}
+
+/** Does the family's paid layer include the given layer's benefits? */
+export function hasAccess(row: FamilyLayerRow | null | undefined, needed: FamilyLayerId): boolean {
+  const active = activeLayer(row);
+  const need = getLayer(needed);
+  return !!active && !!need && active.rank >= need.rank;
+}
+
+export interface GuideStep {
+  title: string;
+  what: string;
+  how: string;
+  link: string;
+  linkLabel: string;
+}
+
+export const DIY_GUIDE_STEPS: GuideStep[] = [
+  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration" },
+  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment" },
+  { title: "Review available caregivers", what: "Look at caregivers who are available now.", how: "Read each profile, experience and care type.", link: "/urgent-caregivers", linkLabel: "See available caregivers" },
+  { title: "Contact and talk to caregivers", what: "Speak with two or three caregivers yourself.", how: "Ask about experience, availability, care rate and the no personal phone rule during shifts.", link: "/urgent-caregivers", linkLabel: "Choose a caregiver" },
+  { title: "Check references and documents", what: "Confirm ID, certificates, police certificate and references.", how: "Ask the caregiver to show originals. Call at least two references.", link: "/family/onboarding-checklist", linkLabel: "Open checklist" },
+  { title: "Agree the care plan and terms", what: "Agree days, hours, care rate, duties and what happens on holidays.", how: "Write it down in your onboarding checklist so everyone has the same copy.", link: "/family/onboarding-checklist", linkLabel: "Open checklist" },
+  { title: "Start with a trial shift", what: "Begin with one trial shift before committing.", how: "Be present, watch how care is given, then decide together.", link: "/family/care-management", linkLabel: "Open care management" },
+  { title: "Run care each day", what: "Keep shifts, medication and daily notes in one place.", how: "Use care management to plan shifts and read daily care logs.", link: "/family/care-management", linkLabel: "Open care management" },
+];

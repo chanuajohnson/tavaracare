@@ -2649,6 +2649,54 @@ export type Database = {
         }
         Relationships: []
       }
+      family_layer_access: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          family_id: string
+          id: string
+          layer: string
+          paid_at: string | null
+          payment_reference: string | null
+          status: string
+          unlocked_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          family_id: string
+          id?: string
+          layer: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          status?: string
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          family_id?: string
+          id?: string
+          layer?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          status?: string
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_layer_access_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_payment_records: {
         Row: {
           care_plan_id: string | null

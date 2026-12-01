@@ -23,6 +23,7 @@ import { LeadCaptureModal } from "@/components/family/LeadCaptureModal";
 import { CaregiverMatchingModal } from "@/components/family/CaregiverMatchingModal";
 import { useEnhancedJourneyProgress } from "@/hooks/useEnhancedJourneyProgress";
 import { toast } from "sonner";
+import { FamilyLayerCard } from "@/components/family/dashboard/FamilyLayerCard";
 
 /**
  * Soft banner inviting families who haven't taken the readiness quiz to do so.
@@ -233,6 +234,7 @@ const FamilyDashboard = () => {
             see it before scrolling. Only one of ReadinessQuizBanner /
             FamilyReadinessQuickAccess renders at a time (gated on hasStage),
             and Stage4SupplyNudge only appears at stage 4. */}
+        {user && <FamilyLayerCard />}
         {user && <ReadinessQuizBanner />}
 
         {/* Daily Care Quick View — today's meds & nurse logs */}
