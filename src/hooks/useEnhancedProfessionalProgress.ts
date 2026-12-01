@@ -162,7 +162,7 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
         case 5: return "✓ References Submitted";
         case 6: return "✓ Screening Complete";
         case 10: return "✓ Onboarding started";
-        case 7: return "View Family Matches";
+        case 7: return "View Family Interest";
         case 8: return "Continue Training";
         default: return "✓ Complete";
       }
@@ -362,6 +362,13 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
         .eq('professional_id', user.id);
       const onboardingStarted = isOnboardingStarted(onboardingRows as any);
 
+      const { data: openProfileRow } = await supabase
+        .from('caregiver_open_profile')
+        .select('status')
+        .eq('professional_id', user.id)
+        .maybeSingle();
+      const openProfileActive = openProfileRow?.status === 'active';
+
       const unsortedSteps: ProfessionalStep[] = baseSteps.map(baseStep => {
         let completed = false;
         let stepLink = baseStep.link;
@@ -384,6 +391,10 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
           completed = (assignments?.length || 0) > 0;
         } else if (baseStep.id === 10) {
           completed = onboardingStarted;
+        } else if (baseStep.id === 11) {
+          completed = openProfileActive; // optional paid step
+        } else if (baseStep.id === 12) {
+          completed = false; // agreed offline with the family
         } else if (baseStep.id === 8) {
           completed = !!(profile?.professional_type && profile?.certifications && profile.certifications.length > 0);
         }

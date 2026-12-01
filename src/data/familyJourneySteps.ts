@@ -73,9 +73,25 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
     accessible: false
   },
   {
+    id: 19,
+    title: "Payment milestone: Choose your support layer",
+    description: "Choose your support layer and pay to see caregiver contact details. Caregivers with an Open profile show their details before this step.",
+    completed: false,
+    category: 'foundation',
+    accessible: true
+  },
+  {
+    id: 20,
+    title: "Vet Your Caregiver",
+    description: "You check their ID, certificates, police certificate, references and screening answers, and do a home visit. Tavara does this only under Tavara coordinates.",
+    completed: false,
+    category: 'foundation',
+    accessible: false
+  },
+  {
     id: 5,
     title: "Set Up Medication Management",
-    description: "Add medications and set up schedules for your care plan.",
+    description: "Add medications and set up schedules for your care plan. Free to set up now. Billing for your support layer starts once a caregiver is active on your care team.",
     completed: false,
     category: 'foundation',
     accessible: true
@@ -83,15 +99,15 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 6,
     title: "Set Up Meal Management",
-    description: "Plan meals and create grocery lists for your care plan.",
+    description: "Plan meals and create grocery lists for your care plan. Free to set up now. Billing for your support layer starts once a caregiver is active on your care team.",
     completed: false,
     category: 'foundation',
     accessible: true
   },
   {
     id: 7,
-    title: "Get Started with Care",
-    description: "Begin your care journey with a scheduled visit from our care coordinators",
+    title: "Arrange a Home Visit with Your Caregiver",
+    description: "You contact your chosen caregiver and arrange an introductory visit at your home. Optional paid help with this stage.",
     completed: false,
     category: 'foundation',
     accessible: true
@@ -100,7 +116,7 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 8,
     title: "Confirm Your Visit",
-    description: "Your visit has been scheduled and confirmed with our care coordinator.",
+    description: "You confirm the visit date and time directly with your caregiver. Optional paid help with this stage.",
     completed: false,
     category: 'scheduling',
     accessible: false
@@ -108,7 +124,7 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 9,
     title: "Care Team Confirmed",
-    description: "A care team member has been selected and coordinated for your family. View your care team.",
+    description: "You have chosen your caregiver and added them to your care team. View your care team.",
     completed: false,
     category: 'scheduling',
     accessible: false
@@ -116,7 +132,7 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 10,
     title: "Initial Family Meeting",
-    description: "Meet and greet with your care team member at your home.",
+    description: "Meet your caregiver at your home and agree care terms together. Optional paid help with this stage.",
     completed: false,
     category: 'scheduling',
     accessible: false
@@ -126,6 +142,15 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
     title: "Care Begins",
     description: "Your care team begins providing support. View your care plan for schedules and details.",
     completed: false,
+    category: 'scheduling',
+    accessible: false
+  },
+  {
+    id: 21,
+    title: "Plan a Fill-in Caregiver",
+    description: "Line up a second caregiver for days off and emergencies now. Do not wait to build your full care team.",
+    completed: false,
+    optional: true,
     category: 'scheduling',
     accessible: false
   },
@@ -150,8 +175,8 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   // Trial
   {
     id: 14,
-    title: "Schedule Trial Day (Optional)",
-    description: "Choose a trial date with your matched caregiver. This is an optional step before choosing your care model.",
+    title: "Arrange a Trial Day (Optional)",
+    description: "Agree a trial date, hours and pay directly with your caregiver. Optional paid help with this stage.",
     completed: false,
     optional: true,
     category: 'trial',
@@ -159,8 +184,8 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   },
   {
     id: 15,
-    title: "Pay for Trial Day (Optional)",
-    description: "Complete payment for an optional 8-hour caregiver trial experience.",
+    title: "Pay Tavara for a Trial Day (Tavara coordinates only)",
+    description: "Only if Tavara coordinates your care: pay Tavara to arrange an 8-hour trial. Otherwise you agree trial pay with your caregiver.",
     completed: false,
     optional: true,
     category: 'trial',
@@ -169,7 +194,7 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 16,
     title: "Begin Your Trial (Optional)",
-    description: "Your caregiver begins the scheduled trial session.",
+    description: "Your caregiver begins the trial you arranged together.",
     completed: false,
     optional: true,
     category: 'trial',
@@ -179,7 +204,7 @@ export const FAMILY_JOURNEY_STEPS: FamilyJourneyStepDefinition[] = [
   {
     id: 17,
     title: "Rate & Choose Your Path",
-    description: "Choose your care model — view subscription plans or hire directly.",
+    description: "Decide whether to continue with your caregiver and confirm the support layer that suits your family.",
     completed: false,
     category: 'conversion',
     accessible: false

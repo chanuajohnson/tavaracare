@@ -58,8 +58,8 @@ export const baseSteps = [
   },
   { 
     id: 7, 
-    title: "Match with Tavara Families", 
-    description: "Get matched with families and begin your caregiving journey", 
+    title: "Families review and contact you", 
+    description: "Families review your profile and contact you directly once they have paid for contact access", 
     link: "/dashboard/professional#family-matches",
     category: "assignments",
     stage: "active",
@@ -91,6 +91,24 @@ export const baseSteps = [
     category: "onboarding",
     stage: "active",
     isInteractive: true
+  },
+  {
+    id: 11,
+    title: "Optional paid: Open profile",
+    description: "Pay monthly so signed-in families see your contact details and documents right away, before they pay for contact access",
+    link: "/dashboard/professional#open-profile",
+    category: "visibility",
+    stage: "vetting",
+    isInteractive: true
+  },
+  {
+    id: 12,
+    title: "Plan cover for your day off",
+    description: "Agree with your family who covers your shifts when you need a day off, so care never stops",
+    link: "/professional/profile?tab=onboarding",
+    category: "onboarding",
+    stage: "active",
+    isInteractive: true
   }
 ];
 
@@ -98,7 +116,7 @@ export const baseSteps = [
  * Display order (ids stay stable for existing logic): screening follows
  * registration, onboarding follows references. Head nurse interview removed (Dec 2026).
  */
-export const PROFESSIONAL_STEP_ORDER = [1, 2, 6, 3, 4, 5, 10, 7, 8, 9];
+export const PROFESSIONAL_STEP_ORDER = [1, 2, 6, 11, 3, 4, 5, 10, 12, 7, 8, 9];
 export const sortProfessionalSteps = <T extends { id: number }>(steps: T[]): T[] =>
   [...steps].sort((a, b) => PROFESSIONAL_STEP_ORDER.indexOf(a.id) - PROFESSIONAL_STEP_ORDER.indexOf(b.id));
 

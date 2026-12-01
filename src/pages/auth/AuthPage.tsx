@@ -191,7 +191,7 @@ if (action === 'verification-pending') {
     }
   };
 
-  const handleSignup = async (email: string, password: string, firstName: string, lastName: string, role: string, adminCode?: string) => {
+  const handleSignup = async (email: string, password: string, firstName: string, lastName: string, role: string, adminCode?: string, phoneNumber?: string) => {
     try {
       console.log("[AuthPage] Starting signup process...");
       setIsLoading(true);
@@ -220,6 +220,7 @@ if (action === 'verification-pending') {
             full_name: fullName,
             first_name: firstName,
             last_name: lastName,
+            ...(phoneNumber && { phone_number: phoneNumber }),
             // Include admin code in metadata for server-side validation
             ...(role === "admin" && adminCode && { admin_code: adminCode })
           },

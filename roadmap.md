@@ -31,6 +31,6 @@
 - Self-serve family layer (plan first, waiting on founder answers): high-level stage guide, per-stage paid packets, pay-per-reel download, 3 tiers, revised subscriptions
 - [x] Post-screening invite now says profile is visible to families (no video call)
 
-- Make WhatsApp number required at sign-up; nudge existing users without one
+- [done] WhatsApp number required at sign-up + dashboard banner
 - Check Anthony Myers journey accuracy vs admin modal
 - Report TAV journey step updates (steps/order only), then update after approval

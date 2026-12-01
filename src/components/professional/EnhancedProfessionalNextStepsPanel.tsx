@@ -1,4 +1,6 @@
 import { OpenProfileCard } from "@/components/professional/openProfile/OpenProfileCard";
+import { OpenProfileStatus } from "@/components/professional/openProfile/OpenProfileStatus";
+import { MissingWhatsAppBanner } from "@/components/shared/MissingWhatsAppBanner";
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -115,6 +117,8 @@ export const EnhancedProfessionalNextStepsPanel = () => {
 
   return (
     <>
+      {user && <MissingWhatsAppBanner />}
+      {user && <div className="mt-4"><OpenProfileStatus /></div>}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

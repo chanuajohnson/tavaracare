@@ -74,6 +74,20 @@ export const useSharedFamilyJourneyData = (userId: string): SharedFamilyJourneyD
         .eq('id', userId)
         .maybeSingle();
 
+      // Support layer (payment milestone) and active care team size (fill-in caregiver step)
+      const { data: layerRow } = await supabase
+        .from('family_layer_access')
+        .select('status')
+        .eq('family_id', userId)
+        .maybeSingle();
+      const layerActive = layerRow?.status === 'active';
+      const { count: activeTeamCountRaw } = await supabase
+        .from('care_team_members')
+        .select('id', { count: 'exact', head: true })
+        .eq('family_id', userId)
+        .eq('status', 'active');
+      const activeTeamCount = activeTeamCountRaw ?? 0;
+
       // Parse visit notes for care model
       let visitNotes = null;
       try {
@@ -198,6 +212,18 @@ export const useSharedFamilyJourneyData = (userId: string): SharedFamilyJourneyD
             completed = hasReadinessProfile;
             accessible = true;
             break;
+          case 19: // Payment milestone: support layer paid (admin-confirmed)
+            completed = layerActive;
+            accessible = true;
+            break;
+          case 20: // Family vets their caregiver
+            completed = hasCaregiverAssigned;
+            accessible = layerActive || hasCaregiverAssigned;
+            break;
+          case 21: // Fill-in caregiver planned (team of 2+)
+            completed = activeTeamCount > 1;
+            accessible = hasCaregiverAssigned || activeTeamCount > 0;
+            break;
           case 2: // Care assessment
             completed = !!careAssessment;
             break;
@@ -287,6 +313,13 @@ export const useSharedFamilyJourneyData = (userId: string): SharedFamilyJourneyD
             action = () => {
               navigate(hasReadinessProfile ? '/family/readiness-quiz?view=result' : '/family/readiness-quiz');
             };
+            break;
+          case 19:
+          case 20:
+            action = () => document.getElementById('support-layer')?.scrollIntoView({ behavior: 'smooth' });
+            break;
+          case 21:
+            action = () => navigate('/family/care-management');
             break;
           case 9:
             action = () => navigate('/family/care-management');

@@ -7,9 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UserRole } from "@/types/database";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { normalizeWhatsApp } from "@/lib/phone";
 
 interface SignupFormProps {
-  onSubmit: (email: string, password: string, firstName: string, lastName: string, role: string, adminCode?: string) => Promise<any>;
+  onSubmit: (email: string, password: string, firstName: string, lastName: string, role: string, adminCode?: string, phoneNumber?: string) => Promise<any>;
   isLoading: boolean;
 }
 
@@ -18,6 +19,7 @@ export function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [role, setRole] = useState<UserRole>("family");
   const [adminCode, setAdminCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -32,6 +34,12 @@ export function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
       return;
     }
     
+    const normalizedWhatsApp = normalizeWhatsApp(whatsapp);
+    if (role !== "admin" && !normalizedWhatsApp) {
+      toast.error("Please enter a valid WhatsApp number, for example 868 555 1234.");
+      return;
+    }
+
     if (password.length < 6) {
       toast.error("Password must be at least 6 characters long");
       return;
@@ -53,7 +61,7 @@ export function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
       localStorage.setItem('registrationRole', role);
       
       // Pass the registration to the parent component
-      await onSubmit(email, password, firstName, lastName, role, role === "admin" ? adminCode : undefined);
+      await onSubmit(email, password, firstName, lastName, role, role === "admin" ? adminCode : undefined, normalizedWhatsApp ?? undefined);
       
       setSubmissionStatus("success");
       
@@ -161,6 +169,20 @@ export function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
           disabled={isLoading || formSubmitted}
           autoComplete="email"
         />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="whatsapp">WhatsApp number</Label>
+        <Input
+          id="whatsapp"
+          type="tel"
+          placeholder="e.g. 868 555 1234"
+          value={whatsapp}
+          onChange={(e) => setWhatsapp(e.target.value)}
+          required={role !== "admin"}
+          disabled={isLoading || formSubmitted}
+          autoComplete="tel"
+        />
+        <p className="text-xs text-muted-foreground">We send account and care updates on WhatsApp.</p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>

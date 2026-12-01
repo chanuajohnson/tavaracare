@@ -35,7 +35,7 @@ export function OpenProfileCard() {
   const pending = row?.status === "requested";
 
   return (
-    <Card className="mt-6" data-testid="open-profile-card">
+    <Card className="mt-6" id="open-profile" data-testid="open-profile-card">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="text-lg">Open profile (optional)</CardTitle>
