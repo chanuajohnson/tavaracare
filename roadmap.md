@@ -28,3 +28,5 @@
 - [x] Admin card: Reels tab (caregivers and families)
 - Reel Studio: generate caregiver reel from a chosen screening question set
 - Answer: what happens to tavara.care if plan downgrades
+- Self-serve family layer (plan first, waiting on founder answers): high-level stage guide, per-stage paid packets, pay-per-reel download, 3 tiers, revised subscriptions
+- Replace post-screening "video call with Head Nurse" invite (ProfessionalScreeningPanel) with self-serve next step
