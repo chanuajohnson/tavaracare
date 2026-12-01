@@ -46,7 +46,7 @@ export function OpenProfileCard() {
       <CardContent className="space-y-4 text-sm">
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 flex gap-2 dark:bg-amber-950/30" data-testid="caregiver-honesty-notice">
           <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
-          <p><strong>Upload only true, real documents.</strong> Families vet you themselves using your ID, certificates, police certificate, references and screening answers. Without Open profile, a family sees these once they pay to contact caregivers. With Open profile on, families see them right away.</p>
+          <p><strong>Document verification.</strong> All documents you submit must be accurate, current and verifiable. Families vet caregivers themselves using your ID, certificates, police certificate, references and screening answers. Without Open profile, a family sees these once they pay to contact caregivers. With an active Open profile, signed-in families see them right away.</p>
         </div>
         <div className="rounded-lg border bg-sky-50 p-3 flex gap-2 dark:bg-sky-950/30">
           <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-700" />

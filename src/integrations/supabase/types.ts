@@ -7652,6 +7652,10 @@ export type Database = {
         }[]
       }
       ensure_reel_ref: { Args: { _profile_id: string }; Returns: string }
+      family_caregiver_access: {
+        Args: { p_caregiver: string }
+        Returns: string
+      }
       format_whatsapp_number: {
         Args: { country_code_input?: string; phone_input: string }
         Returns: string
@@ -7675,6 +7679,10 @@ export type Database = {
         }[]
       }
       get_blog_like_count: { Args: { _post_slug: string }; Returns: number }
+      get_caregiver_vetting_details: {
+        Args: { p_caregiver: string }
+        Returns: Json
+      }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string

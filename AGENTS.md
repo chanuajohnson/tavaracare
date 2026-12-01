@@ -5,3 +5,5 @@
 - Guide/screening reels use `src/lib/reel/guideReel.ts` (slide engine) and the admin-only `get_reel_screening_sets` RPC, which strips names server-side; sentences failing `containsUnsafe` are dropped.
 - Family billing: app tools stay open for setup; billing for the chosen layer starts when the family has an active care team member (billingState in familyLayers.ts), because families should set up before care runs.
 - Caregiver Open profile (src/lib/professional/openProfile.ts + caregiver_open_profile table): families see a caregiver's contact details early only when status is 'active', which only admins set after a confirmed bank transfer.
+
+- Caregiver contact/documents reach families only via get_caregiver_vetting_details + family_caregiver_access (family layer active OR caregiver Open profile active; signed-in families only), because access must follow confirmed payment.

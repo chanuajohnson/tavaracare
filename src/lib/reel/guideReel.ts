@@ -69,7 +69,7 @@ export const CAREGIVER_GUIDE: GuideReel = {
     { kicker: "Step 3 · Free", title: "Answer the screening questions", body: "Families read your answers." },
     { kicker: "Step 4 · Free", title: "Set your availability", body: "Days, hours and the areas you cover." },
     { kicker: "Step 5 · Free", title: "Upload your documents", body: "ID, certificates and police certificate." },
-    { kicker: "Be honest", title: "Only true, real documents", body: "Families use your documents, answers and references to vet you before they contact or book you." },
+    { kicker: "Document verification", title: "Submit accurate, verifiable documents", body: "Families review your credentials, screening answers and references as part of their vetting before they contact you." },
     { kicker: "Step 6 · Free", title: "Add 2 references", body: "Past employers or colleagues." },
     { kicker: "How families see you", title: "Anonymous until they pay", body: "Families see your experience, area and screening answers. Your contact details and documents open once a family pays to contact caregivers." },
     { kicker: "Optional · Monthly fee", title: "Want families to reach you sooner?", body: "Turn on Open profile and families see your contact details right away." },
@@ -86,7 +86,7 @@ Free:
 2. Complete your registration
 3. Answer the screening questions. Families read your answers
 4. Set your availability
-5. Upload your ID, certificates and police certificate. Only true, real documents: families use them to vet you
+5. Upload your ID, certificates and police certificate. All documents must be accurate and verifiable: families review them as part of their vetting
 6. Add 2 references
 
 How families see you: anonymously. They see your experience, area and screening answers, not your name or number. Your contact details and documents open once a family pays to contact caregivers.

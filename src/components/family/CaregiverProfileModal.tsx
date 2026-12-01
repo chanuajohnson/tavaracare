@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MapPin, Star, Lock, Calendar, DollarSign, UserCheck, CheckSquare } from "lucide-react";
 import { ScheduleVisitModal } from "./ScheduleVisitModal";
+import { CaregiverVettingDetails } from "./CaregiverVettingDetails";
 
 interface Caregiver {
   id: string;
@@ -161,6 +162,8 @@ export const CaregiverProfileModal = ({
               </div>
             </div>
             
+            <CaregiverVettingDetails caregiverId={caregiver.id} />
+
             {/* Locked/Blurred Content */}
             <div className="relative">
               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300">
