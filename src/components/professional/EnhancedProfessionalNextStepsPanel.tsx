@@ -1,3 +1,4 @@
+import { OpenProfileCard } from "@/components/professional/openProfile/OpenProfileCard";
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -322,6 +323,8 @@ export const EnhancedProfessionalNextStepsPanel = () => {
           source={leadCaptureSource}
         />
       )}
+
+      <OpenProfileCard />
 
       {/* Daily Checklist Dialog */}
       <Dialog open={showChecklist} onOpenChange={setShowChecklist}>

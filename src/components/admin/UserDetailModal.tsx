@@ -25,6 +25,7 @@ import type { UserRole } from '@/types/userRoles';
 import { UserNudgeTab } from './UserNudgeTab';
 import { AdminScreeningTab, AdminReelsTab } from './user/AdminScreeningReelsTabs';
 import { AdminFamilyLayerTab } from './user/AdminFamilyLayerTab';
+import { AdminOpenProfileTab } from './user/AdminOpenProfileTab';
 import { AdminCareLogsTab } from './AdminCareLogsTab';
 import { ProfessionalActivityTab } from './ProfessionalActivityTab';
 import { UserActivityPanel } from './UserActivityPanel';
@@ -412,6 +413,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             )}
             {user.role === 'family' && <TabsTrigger value="layer">Support layer</TabsTrigger>}
             {user.role === 'professional' && <TabsTrigger value="screening">Screening</TabsTrigger>}
+            {user.role === 'professional' && <TabsTrigger value="openprofile">Open profile</TabsTrigger>}
             {(user.role === 'professional' || user.role === 'family') && <TabsTrigger value="reels">Reels</TabsTrigger>}
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="nudge">Nudge</TabsTrigger>
@@ -751,6 +753,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           <TabsContent value="screening" className="space-y-4"><AdminScreeningTab userId={user.id} /></TabsContent>
           <TabsContent value="reels" className="space-y-4"><AdminReelsTab userId={user.id} /></TabsContent>
           <TabsContent value="layer" className="space-y-4"><AdminFamilyLayerTab userId={user.id} /></TabsContent>
+          <TabsContent value="openprofile" className="space-y-4"><AdminOpenProfileTab userId={user.id} /></TabsContent>
           <TabsContent value="reports" className="space-y-4">
             <Card>
               <CardHeader>

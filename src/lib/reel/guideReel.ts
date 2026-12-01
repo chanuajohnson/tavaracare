@@ -61,25 +61,36 @@ export const CAREGIVER_GUIDE: GuideReel = {
   label: "How Tavara works for caregivers",
   slides: [
     { kicker: "For caregivers", title: "Working with families on Tavara", body: "Here is how it works, step by step." },
-    { kicker: "Step 1", title: "Create your account", body: "Search tavara.care/caregiver" },
-    { kicker: "Step 2", title: "Complete your registration", body: "Experience, care types and specialties." },
-    { kicker: "Step 3", title: "Answer the screening questions", body: "Families read your answers." },
-    { kicker: "Step 4", title: "Set your availability", body: "Days, hours and the areas you cover." },
-    { kicker: "Step 5", title: "Upload your documents", body: "ID, certificates and police certificate." },
-    { kicker: "Step 6", title: "Add 2 references", body: "Past employers or colleagues." },
+    { kicker: "Step 1 · Free", title: "Create your account", body: "Search tavara.care/caregiver" },
+    { kicker: "Step 2 · Free", title: "Complete your registration", body: "Experience, care types and specialties." },
+    { kicker: "Step 3 · Free", title: "Answer the screening questions", body: "Families read your answers." },
+    { kicker: "Step 4 · Free", title: "Set your availability", body: "Days, hours and the areas you cover." },
+    { kicker: "Step 5 · Free", title: "Upload your documents", body: "ID, certificates and police certificate." },
+    { kicker: "Step 6 · Free", title: "Add 2 references", body: "Past employers or colleagues." },
+    { kicker: "How families see you", title: "Anonymous until they pay", body: "Families see your experience, area and screening answers. Your contact details open once a family pays for their support." },
+    { kicker: "Optional · Monthly fee", title: "Want families to reach you sooner?", body: "Turn on Open profile and families see your contact details right away." },
+    { kicker: "Open profile", title: "Pros and cons", body: "Faster calls and more chances to fill open days. But it costs monthly and more calls don't guarantee work." },
     { kicker: "Step 7", title: "Onboard with your family", body: "Agree the plan and start with a trial shift." },
     { kicker: "Then life happens", title: "You need a day off", body: "Someone you trust should be ready to fill in." },
     { kicker: "Our advice", title: "Build your care team early", body: "Invite caregivers you trust to join Tavara." },
     { kicker: "Join today", title: "tavara.care/caregiver", body: "Follow Tavara.Care on WhatsApp for new families." },
   ],
-  caption: `Caregivers: here is how working with families on Tavara works 💪
+  caption: `Caregivers: here is how working with families on Tavara works 💪 Joining is free.
 
+Free:
 1. Create your account
 2. Complete your registration
 3. Answer the screening questions. Families read your answers
 4. Set your availability
 5. Upload your ID, certificates and police certificate
 6. Add 2 references
+
+How families see you: anonymously. They see your experience, area and screening answers, not your name or number. Your contact details open once a family pays for their Tavara support.
+
+Optional, monthly fee: Open profile. Families see your contact details right away, before they pay.
+✔ Families reach you sooner, helpful when you have open days to fill
+✖ It is a monthly cost, more calls don't guarantee work, and more people see your number
+
 7. Onboard with your family and start with a trial shift
 
 Then you need a day off. Build your care team early, so someone you trust can fill in. Invite caregivers you know to join.

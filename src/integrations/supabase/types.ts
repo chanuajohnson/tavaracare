@@ -1901,6 +1901,51 @@ export type Database = {
         }
         Relationships: []
       }
+      caregiver_open_profile: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          id: string
+          paid_at: string | null
+          payment_reference: string | null
+          professional_id: string
+          status: string
+          unlocked_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          professional_id: string
+          status?: string
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          professional_id?: string
+          status?: string
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_open_profile_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caregiver_spotlight: {
         Row: {
           caregiver_id: string
