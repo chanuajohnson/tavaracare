@@ -8,7 +8,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { FileText, Phone, ShieldCheck, Loader2, Mail, Lock } from "lucide-react";
 import { canReviewDocument, screeningAnswerText, type CaregiverVetting } from "@/lib/family/caregiverVetting";
 
-const TYPE_LABEL: Record<string, string> = { identification: "Identification", certificate: "Certificate", police_certificate: "Police certificate" };
+const TYPE_LABEL: Record<string, string> = { identification: "Identification", certificate: "Certificate", police_certificate: "Police certificate", background_check: "Police certificate" };
 const dateLabel = (value: string) => new Date(value).toLocaleDateString("en-GB");
 
 // Families review submitted material here, never internal evaluations or screening access tokens.

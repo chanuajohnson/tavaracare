@@ -10,5 +10,6 @@
 
 - Family vetting uses get_caregiver_vetting_details with confirmed family/Open profile access; certificates and police certificates open during vetting, ID only after caregiver-specific readiness or active care, and private storage enforces the same rule to prevent UI bypasses.
 - Elevated stage and screening-token operations live in app_vetting_private behind invoker API wrappers; token submissions cannot list sessions or change internal evaluations, because private review data must not bypass family access.
+- Family onboarding review links preserve completed checklist items and open saved family summaries plus care-team vetting; both police_certificate and legacy background_check document types use the same stage rule so earlier uploads remain reachable.
 - Monthly plan dates: renewal = paid_at + 1 calendar month (src/lib/billing/planPeriod.ts), because layers and Open profile bill monthly.
 - Sign-up requires a WhatsApp number (normalised in src/lib/phone.ts) saved by handle_new_user from signup metadata phone_number, because families and caregivers are contacted on WhatsApp.

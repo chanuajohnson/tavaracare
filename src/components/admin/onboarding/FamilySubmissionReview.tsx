@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, FileText, Heart, ClipboardCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FamilySubmissionReviewProps {
   familyId: string;
@@ -61,10 +62,14 @@ export default function FamilySubmissionReview({ familyId }: FamilySubmissionRev
   const [registration, setRegistration] = useState<RegistrationData | null>(null);
   const [assessment, setAssessment] = useState<CareAssessmentData | null>(null);
   const [legacyStory, setLegacyStory] = useState<LegacyStoryData | null>(null);
+  const [error, setError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     if (!familyId) return;
+    let active = true;
     setLoading(true);
+    setError(false);
 
     const fetchAll = async () => {
       const [regRes, assessRes, storyRes] = await Promise.all([
@@ -85,14 +90,17 @@ export default function FamilySubmissionReview({ familyId }: FamilySubmissionRev
           .maybeSingle(),
       ]);
 
+      if (!active) return;
+      setError(Boolean(regRes.error || assessRes.error || storyRes.error));
       setRegistration(regRes.data);
       setAssessment(assessRes.data);
       setLegacyStory(storyRes.data);
       setLoading(false);
     };
 
-    fetchAll();
-  }, [familyId]);
+    fetchAll().catch(() => { if (active) { setError(true); setLoading(false); } });
+    return () => { active = false; };
+  }, [familyId, refresh]);
 
   if (loading) {
     return (
@@ -102,6 +110,8 @@ export default function FamilySubmissionReview({ familyId }: FamilySubmissionRev
       </div>
     );
   }
+
+  if (error) return <div role="alert" className="py-4 space-y-3"><p className="text-sm text-destructive">Your saved submissions could not be loaded. Please try again.</p><Button variant="outline" size="sm" onClick={() => setRefresh(v => v + 1)}>Try again</Button></div>;
 
   const renderField = (label: string, value: string | null | undefined) => {
     if (!value) return null;

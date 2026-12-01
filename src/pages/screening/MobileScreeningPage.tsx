@@ -304,8 +304,10 @@ export default function MobileScreeningPage() {
         <div className="text-center space-y-3">
           <h1 className="text-xl font-bold">Screening Not Found</h1>
           <p className="text-muted-foreground text-sm">
-            This link may be invalid or expired. Please contact the Tavara team for assistance.
+            This link could not be opened. Sign in to your caregiver account to see your saved screening progress and continue an assigned questionnaire.
           </p>
+          <Button onClick={() => navigate('/professional/screening')}>Open my screening progress</Button>
+          <Button variant="outline" onClick={() => navigate('/dashboard/professional')}>Return to caregiver dashboard</Button>
         </div>
       </div>
     );

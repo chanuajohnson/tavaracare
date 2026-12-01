@@ -11,6 +11,11 @@ describe("family vetting document stages", () => {
     expect(canReviewDocument("family_paid", "vetting", "identification")).toBe(false);
     expect(canReviewDocument("family_paid", "ready_to_engage", "identification")).toBe(true);
   });
+  test("legacy police certificate category stays available to paid and Open profile families", () => {
+    expect(canReviewDocument("family_paid", "vetting", "background_check")).toBe(true);
+    expect(canReviewDocument("open_profile", "vetting", "background_check")).toBe(true);
+    expect(canReviewDocument("locked", "ready_to_engage", "background_check")).toBe(false);
+  });
   test("Open profile permits early vetting but not early ID", () => {
     expect(canReviewDocument("open_profile", "vetting", "certificate")).toBe(true);
     expect(canReviewDocument("open_profile", "vetting", "police_certificate")).toBe(true);

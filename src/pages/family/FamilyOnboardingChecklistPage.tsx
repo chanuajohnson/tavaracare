@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ONBOARDING_SECTION_DEFS, getTotalItems } from "@/components/admin/onboarding/onboardingSections";
 import OnboardingNotesCard, { OnboardingNote } from "@/components/admin/onboarding/OnboardingNotesCard";
+import { FamilyOnboardingReviews } from "@/components/family/FamilyOnboardingReviews";
 
 /** Parse "YYYY-MM-DD" as local date (not UTC) */
 function parseLocalDate(dateStr: string): Date {
@@ -456,7 +457,7 @@ export default function FamilyOnboardingChecklistPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <CardTitle className="text-base flex items-center gap-2">
-                            {section.title}
+                            {section.id === "review_submissions" ? "Review family and caregiver submissions" : section.title}
                             <Badge variant={isComplete ? "default" : "secondary"} className="text-xs">
                               {checked}/{total}
                             </Badge>
@@ -519,6 +520,10 @@ export default function FamilyOnboardingChecklistPage() {
                           );
                         })}
                 </div>
+
+                {section.id === "review_submissions" && user?.id && (
+                  <FamilyOnboardingReviews familyId={user.id} />
+                )}
 
                 {/* Read-only service selections for sections with a serviceCategory */}
                 {section.serviceCategory && familyCarePlanId && (

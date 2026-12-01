@@ -44,7 +44,7 @@ export interface CaregiverVetting {
 export function canReviewDocument(access: VettingAccess, stage: ReviewStage, type: string): boolean {
   if (access === "admin") return true;
   if (access !== "family_paid" && access !== "open_profile") return false;
-  return type === "certificate" || type === "police_certificate" || (type === "identification" && stage === "ready_to_engage");
+  return type === "certificate" || type === "police_certificate" || type === "background_check" || (type === "identification" && stage === "ready_to_engage");
 }
 
 export function screeningAnswerText(answer: ScreeningAnswer): string {
