@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { UserCog, ArrowLeft, Sparkles, CheckCircle, Target, FileCheck, Calendar, Briefcase, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,7 @@ interface ProfessionalJourneyPreviewProps {
 
 export const ProfessionalJourneyPreview: React.FC<ProfessionalJourneyPreviewProps> = ({ onBack }) => {
   const navigate = useNavigate();
+  const [showAllSteps, setShowAllSteps] = useState(false);
   const { steps, stages, currentStage, overallProgress, nextStep, completedSteps, totalSteps, loading, agreedRate, weeklyHours, projectedWeeklyEarnings } = useEnhancedProfessionalProgress();
 
   const getStageIcon = (stage: string) => {
@@ -136,7 +137,7 @@ export const ProfessionalJourneyPreview: React.FC<ProfessionalJourneyPreviewProp
         </div>
         
         <div className="space-y-2">
-          {steps.slice(0, 4).map((step, index) => (
+          {(showAllSteps ? steps : steps.slice(0, 4)).map((step, index) => (
             <div key={step.id} className="flex items-center gap-2 text-xs">
               <div className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
                 step.completed 
@@ -157,9 +158,9 @@ export const ProfessionalJourneyPreview: React.FC<ProfessionalJourneyPreviewProp
             </div>
           ))}
           {steps.length > 4 && (
-            <div className="text-xs text-gray-500 ml-6">
-              +{steps.length - 4} more steps...
-            </div>
+            <Button variant="ghost" size="sm" className="h-auto whitespace-normal text-xs text-primary" onClick={() => setShowAllSteps(!showAllSteps)}>
+              {showAllSteps ? 'Show fewer steps' : `Show all ${steps.length} steps`}
+            </Button>
           )}
         </div>
       </div>

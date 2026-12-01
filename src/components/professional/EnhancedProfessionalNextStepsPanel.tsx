@@ -224,7 +224,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.1 }}
-                  className={`flex items-center gap-3 p-3 rounded-lg border ${
+                  className={`flex flex-wrap items-center gap-3 p-3 rounded-lg border ${
                     step.completed 
                       ? 'bg-green-50 border-green-200' 
                       : step.id === nextStep?.id 
@@ -246,7 +246,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
                   </div>
                   
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h4 className={`font-medium text-sm ${step.completed ? 'text-green-700' : 'text-gray-900'}`}>
                         {step.title}
                       </h4>
@@ -257,7 +257,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
                     <p className="text-xs text-gray-600 mt-1">{step.description}</p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full justify-end items-center gap-2 sm:w-auto">
                     {!step.completed && step.id === nextStep?.id && (
                       <div className="flex items-center text-xs text-orange-600 gap-1">
                         <Clock className="h-3 w-3" />
@@ -269,7 +269,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
                       variant={step.completed ? "outline" : "default"}
                       size="sm"
                       onClick={() => handleStepAction(step)}
-                      className={`text-xs px-3 py-1 ${
+                      className={`text-xs px-3 py-1 h-auto min-h-8 whitespace-normal ${
                         step.id === nextStep?.id ? 'bg-primary hover:bg-primary-600' : ''
                       }`}
                       disabled={step.id === 1 && step.completed}

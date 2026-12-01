@@ -1,5 +1,5 @@
 import { isOnboardingStarted } from './professional/completionCheckers';
-import { sortProfessionalSteps } from './professional/stepDefinitions';
+import { baseSteps as canonicalSteps, getNextRequiredProfessionalStep, sortProfessionalSteps } from './professional/stepDefinitions';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
@@ -84,7 +84,7 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
     {
       id: 'vetting',
       name: 'Vetting',
-      description: 'Submit references and complete screening interview',
+      description: 'Complete screening questions and submit references for families to review',
       color: 'bg-purple-500',
       completionPercentage: 0,
       isActive: false,
@@ -164,6 +164,9 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
         case 10: return "✓ Onboarding started";
         case 7: return "View Family Interest";
         case 8: return "Continue Training";
+        case 9: return "Review Briefing";
+        case 11: return "View Open Profile";
+        case 12: return "Review Cover Plan";
         default: return "✓ Complete";
       }
     }
@@ -181,59 +184,24 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
       case 5: return "Add References";
       case 6: return "Start Screening";
       case 10: return "Open Onboarding";
-      case 7: return "View Family Matches";
+      case 7: return "View Family Interest";
       case 8: return "Start Training";
+      case 9: return "Review Briefing";
+      case 11: return "See Open Profile";
+      case 12: return "Plan Day-off Cover";
       default: return "Complete";
     }
   };
 
-  const baseSteps: Omit<ProfessionalStep, 'completed' | 'action' | 'buttonText' | 'accessible'>[] = [
-    { 
-      id: 1, title: "Create your account", 
-      description: "Set up your Tavara professional account", 
-      link: "/auth", category: "account", stage: "foundation", isInteractive: false
-    },
-    { 
-      id: 2, title: "Edit your professional registration", 
-      description: "Add your experience, certifications, and specialties", 
-      link: "/registration/professional", category: "profile", stage: "foundation", isInteractive: true
-    },
-    { 
-      id: 3, title: "Set your availability preferences", 
-      description: "Configure your work schedule and location preferences", 
-      link: "/registration/professional?scroll=availability&edit=true", category: "availability", stage: "foundation", isInteractive: true, modalAction: "availability_setup"
-    },
-    { 
-      id: 4, title: "Upload certifications & documents", 
-      description: "Verify your credentials and background", 
-      link: "/professional/profile?tab=documents", category: "documents", stage: "qualification", isInteractive: true, modalAction: "document_upload"
-    },
-    { 
-      id: 5, title: "Submit 2 professional references", 
-      description: "Provide references from previous employers or colleagues", 
-      link: "/professional/profile?tab=references", category: "references", stage: "vetting", isInteractive: true
-    },
-    { 
-      id: 6, title: "Complete screening questions", 
-      description: "Answer the screening question sets. Families read your answers when they review your profile", 
-      link: "/professional/screening", category: "screening", stage: "vetting", isInteractive: true
-    },
-    { 
-      id: 7, title: "Match with Tavara Families", 
-      description: "Get matched with families and begin your caregiving journey", 
-      link: "/dashboard/professional#family-matches", category: "assignments", stage: "active", isInteractive: false
-    },
-    { 
-      id: 8, title: "Complete training modules", 
-      description: "Enhance your skills with our professional development courses", 
-      link: "/professional/training", category: "training", stage: "training", isInteractive: true, modalAction: "training_modules"
-    },
-    {
-      id: 10, title: "Onboarding with your family",
-      description: "Work through the onboarding checklist once a family chooses you",
-      link: "/professional/profile?tab=onboarding", category: "onboarding", stage: "active", isInteractive: true
-    }
-  ];
+  // Shared definitions keep the dashboard and bottom-left TAV in the same order.
+  // Existing actions and completion checks below remain keyed by stable IDs.
+  const modalActions: Record<number, string> = {
+    3: 'availability_setup', 4: 'document_upload', 8: 'training_modules'
+  };
+  const baseSteps = sortProfessionalSteps(canonicalSteps).map(step => ({
+    ...step,
+    modalAction: modalActions[step.id]
+  }));
 
   const generateDemoData = () => {
     const demoSteps: ProfessionalStep[] = baseSteps.map(baseStep => {
@@ -487,7 +455,7 @@ export const useEnhancedProfessionalProgress = (): ProfessionalProgressData => {
     : calculatedCompletedSteps;
     
   const totalSteps = steps.length;
-  const nextStep = steps.find(step => !step.completed && step.accessible);
+  const nextStep = getNextRequiredProfessionalStep(steps);
   
   const currentStage = currentStages.find(stage => stage.isActive)?.id || 
                      (overallProgress === 100 ? 'active' : 'foundation');

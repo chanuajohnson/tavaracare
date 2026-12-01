@@ -34,3 +34,10 @@
 - [done] WhatsApp number required at sign-up + dashboard banner
 - Check Anthony Myers journey accuracy vs admin modal
 - Report TAV journey step updates (steps/order only), then update after approval
+
+## Focused caregiver dashboard, TAV and nudges
+- [x] Use the canonical caregiver steps on the dashboard and bottom-left TAV, preserving step IDs and completion checks.
+- [x] Keep Open profile optional and place day-off cover after onboarding.
+- [x] Use Tavara-led caregiver-found wording only for an active coordination layer; use family-led wording otherwise.
+- [x] Test the step order and support-layer nudge rules; check the public caregiver dashboard at mobile and desktop sizes.
+- [ ] Verify signed-in TAV summaries and admin nudge sending. Blocked: this user-managed Supabase project does not allow a sandbox sign-in session.

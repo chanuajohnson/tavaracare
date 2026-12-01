@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { buildCaregiverFoundNudge, caregiverFoundMode } from '@/lib/family/caregiverFoundNudge';
 import { PRODUCTION_BASE_URL } from '@/utils/urlConstants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -316,25 +318,6 @@ We're excited to have you on board!
 — Chan, Tavara Care 💙`;
 };
 
-const buildCaregiverFoundNudge = (userName: string): string => {
-  const firstName = userName?.split(' ')[0] || 'there';
-  return `Hi ${firstName}! 💙 Chan from Tavara Care.
-
-Great news! 🎉 We've identified a nurse and care team for your loved one's home care.
-
-Here's what happens next:
-📞 We'd like to schedule a brief phone call or video conference with you
-📋 We'll discuss the care team, confirm the care schedule, and agree on a start date
-💙 Your input is essential to making sure everything is a perfect fit
-
-Could you let us know:
-1. Your preferred time for a call this week?
-2. Would you prefer a phone call or video conference?
-
-We're so close to getting your family the support they need!
-— Chan, Tavara Care 💙`;
-};
-
 const buildPostOnboardingFamilyNudge = (userName: string): string => {
   const firstName = userName?.split(' ')[0] || 'there';
   return `Hi ${firstName}! 💙 Chan from Tavara Care.
@@ -478,6 +461,19 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
       fetchLastActivity();
     }
   }, [user.id, user.role]);
+
+  // Resolve the actual support layer, never infer coordination from overall progress.
+  const { data: familyLayer, isLoading: layerLoading, isError: layerError } = useQuery({
+    queryKey: ['family-nudge-support-layer', user.id],
+    enabled: user.role === 'family',
+    queryFn: async () => {
+      const { data, error } = await supabase.from('family_layer_access')
+        .select('layer, status').eq('family_id', user.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+  });
+  const coordinationNudge = caregiverFoundMode(familyLayer) === 'coordination';
 
   const fetchTemplates = async () => {
     setLoading(true);
@@ -640,7 +636,11 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
   };
 
   const handleSendCaregiverFoundNudge = () => {
-    const message = buildCaregiverFoundNudge(user.full_name);
+    if (layerLoading || layerError) {
+      toast.error('Please wait until the family support layer can be confirmed.');
+      return;
+    }
+    const message = buildCaregiverFoundNudge(user.full_name, familyLayer);
     const url = user.phone_number
       ? getWhatsAppUrl(user.phone_number, message)
       : getTavaraWhatsAppUrl(message);
@@ -874,16 +874,21 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-blue-600" />
               <span className="font-medium text-sm text-blue-800 dark:text-blue-300">
-                🏥 Caregiver Found — Send Update
+                {coordinationNudge ? 'Caregiver review: Tavara coordinates' : 'Caregiver review: family-led'}
               </span>
             </div>
             <p className="text-xs text-blue-700 dark:text-blue-400">
-              Inform the family that a nurse/care team has been identified and propose a phone call or video conference to discuss next steps and start date.
+              {layerError ? 'Could not confirm the support layer. Please reopen this tab to try again.'
+                : layerLoading ? 'Checking the family support layer...'
+                : coordinationNudge
+                  ? 'Offer a coordination call to review caregiver options, the care schedule and next steps.'
+                  : 'Guide the family to review, vet and contact caregivers themselves, then arrange their home visit and trial shift.'}
             </p>
             <Button
               size="sm"
               className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white"
               onClick={handleSendCaregiverFoundNudge}
+              disabled={layerLoading || layerError}
             >
               <Send className="h-3.5 w-3.5" />
               Send Caregiver Found Update via WhatsApp

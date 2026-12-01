@@ -59,7 +59,7 @@ export const baseSteps = [
   { 
     id: 7, 
     title: "Families review and contact you", 
-    description: "Families review your profile and contact you directly once they have paid for contact access", 
+    description: "Families review your profile and contact you directly after paying for contact access, or earlier when your Open profile is active", 
     link: "/dashboard/professional#family-matches",
     category: "assignments",
     stage: "active",
@@ -120,6 +120,10 @@ export const PROFESSIONAL_STEP_ORDER = [1, 2, 6, 11, 3, 4, 5, 10, 12, 7, 8, 9];
 export const sortProfessionalSteps = <T extends { id: number }>(steps: T[]): T[] =>
   [...steps].sort((a, b) => PROFESSIONAL_STEP_ORDER.indexOf(a.id) - PROFESSIONAL_STEP_ORDER.indexOf(b.id));
 
+/** Open profile is optional, so it must never displace the next required step. */
+export const getNextRequiredProfessionalStep = <T extends { id: number; completed: boolean; accessible?: boolean }>(steps: T[]): T | undefined =>
+  sortProfessionalSteps(steps).find(step => step.id !== 11 && !step.completed && step.accessible !== false);
+
 export const getDocumentNavigationLink = (hasDocuments: boolean): string => {
   const baseUrl = "/professional/profile?tab=documents";
   if (hasDocuments) {
@@ -159,10 +163,12 @@ export const getButtonText = (step: typeof baseSteps[0], completed: boolean, acc
         }
       case 5: return "✓ References Submitted";
       case 6: return "✓ Screening Complete";
-      case 7: return "View Family Matches";
+      case 7: return "View Family Interest";
       case 8: return "Continue Training";
       case 9: return "✓ Acknowledged";
       case 10: return "✓ Onboarding started";
+      case 11: return "View Open Profile";
+      case 12: return "Review Cover Plan";
       default: return "✓ Complete";
     }
   }
@@ -184,10 +190,12 @@ export const getButtonText = (step: typeof baseSteps[0], completed: boolean, acc
       return "Upload Documents";
     case 5: return "Add References";
     case 6: return "Start Screening";
-    case 7: return "View Family Matches";
+    case 7: return "View Family Interest";
     case 8: return "Start Training";
     case 9: return "Review Briefing";
     case 10: return "Open Onboarding";
+    case 11: return "See Open Profile";
+    case 12: return "Plan Day-off Cover";
     default: return "Complete";
   }
 };
