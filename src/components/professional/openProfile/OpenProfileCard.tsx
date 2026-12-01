@@ -63,7 +63,7 @@ export function OpenProfileCard() {
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">Your next step</p>
             <p className="font-medium flex items-center gap-2"><Landmark className="h-4 w-4" /> How to pay</p>
             <ol className="list-decimal pl-5 space-y-1">
-              <li>Each month, send the Open profile fee by bank transfer to First Citizens Bank, Point Lisas. Name: Chanua Johnson. Account: 2991223 (Savings).</li>
+              <li>Each month, send {openProfilePriceLabel().replace(" a month","")} by bank transfer to First Citizens Bank, Point Lisas. Name: Chanua Johnson. Account: 2991223 (Savings).</li>
               <li>Use your full name as the payment reference.</li>
               <li>Send your receipt to Tavara on WhatsApp. We turn Open profile on, usually the same day.</li>
             </ol>

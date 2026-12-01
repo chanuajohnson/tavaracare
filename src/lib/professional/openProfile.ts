@@ -9,9 +9,9 @@ export interface OpenProfileRow {
   paid_at?: string | null;
   admin_notes?: string | null;
 }
-export const OPEN_PROFILE_PRICE_TTD: string | null = null;
+export const OPEN_PROFILE_PRICE_TTD: string | null = "$169 TTD ($25 USD)";
 export const openProfilePriceLabel = () =>
-  OPEN_PROFILE_PRICE_TTD ? `${OPEN_PROFILE_PRICE_TTD} TTD a month` : "Monthly fee, confirmed by Tavara";
+  OPEN_PROFILE_PRICE_TTD ? `${OPEN_PROFILE_PRICE_TTD} a month` : "Monthly fee, confirmed by Tavara";
 
 export const OPEN_PROFILE_PROS = [
   "Families can call or message you as soon as they find your profile",
