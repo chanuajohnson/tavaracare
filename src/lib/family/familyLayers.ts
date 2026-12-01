@@ -89,13 +89,15 @@ export interface GuideStep {
   how: string;
   link: string;
   linkLabel: string;
+  /** Where "Edit" goes once the step is done, so saved answers load. */
+  editLink?: string;
   /** Open to every family, before any payment. */
   free?: boolean;
 }
 
 export const DIY_GUIDE_STEPS: GuideStep[] = [
-  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", linkLabel: "Open registration", free: true, journeyIds: [1] },
-  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", linkLabel: "Open assessment", free: true, journeyIds: [18] },
+  { title: "Tell us about your loved one", what: "Share the care needed, schedule and area.", how: "Complete your family registration. It takes about 5 minutes.", link: "/registration/family", editLink: "/registration/family?edit=true", linkLabel: "Open registration", free: true, journeyIds: [1] },
+  { title: "Check your readiness", what: "See where your family is today and what to prepare.", how: "Answer the short care assessment.", link: "/family/care-assessment", editLink: "/family/care-assessment?mode=edit", linkLabel: "Open assessment", free: true, journeyIds: [18] },
   { title: "Review available caregivers", what: "Look at caregivers who are available now.", how: "Read each profile, experience and care type.", link: "/urgent-caregivers", linkLabel: "See available caregivers", journeyIds: [4] },
   { title: "Contact and talk to caregivers", what: "Speak with two or three caregivers yourself.", how: "Ask about experience, availability, care rate and the no personal phone rule during shifts.", link: "/urgent-caregivers", linkLabel: "Choose a caregiver", journeyIds: [9] },
   { title: "Check references and documents", what: "Confirm ID, certificates, police certificate and references.", how: "Ask the caregiver to show originals. Call at least two references.", link: "/family/onboarding-checklist", linkLabel: "Open checklist", journeyIds: [9] },

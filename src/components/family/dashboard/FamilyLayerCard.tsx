@@ -149,7 +149,7 @@ export function FamilyLayerCard() {
                   {(active || s.free || isDone(s.journeyIds)) && <p className="text-sm mt-1">{s.how}</p>}
                 </div>
                 {active || s.free || isDone(s.journeyIds) ? (
-                  <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={s.link}>{isDone(s.journeyIds) ? "Edit" : s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
+                  <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={isDone(s.journeyIds) ? (s.editLink ?? s.link) : s.link}>{isDone(s.journeyIds) ? "Edit" : s.linkLabel} <ArrowRight className="h-3 w-3 ml-1" /></Link></Button>
                 ) : (
                   <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0"><Lock className="h-3 w-3" /> Opens after payment</span>
                 )}
