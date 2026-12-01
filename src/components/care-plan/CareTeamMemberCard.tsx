@@ -13,6 +13,7 @@ import { Clock, MoreHorizontal, UserMinus, ChevronDown, ChevronUp, Shield } from
 import { CareTeamMemberWithProfile } from "@/types/careTypes";
 import { updateEmployeeNISDetails } from "@/services/care-plans/team/nisService";
 import { useReadOnlyGuard } from "@/hooks/useReadOnlyGuard";
+import { CaregiverReviewDialog } from "@/components/family/CaregiverReviewDialog";
 
 interface CareTeamMemberCardProps {
   member: CareTeamMemberWithProfile;
@@ -22,6 +23,7 @@ interface CareTeamMemberCardProps {
 
 export const CareTeamMemberCard: React.FC<CareTeamMemberCardProps> = ({ member, onRemoveRequest, onMemberUpdated }) => {
   const [nisOpen, setNisOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const { isReadOnly } = useReadOnlyGuard();
   const [nisNumber, setNisNumber] = useState(member.nisNumber || '');
   const [dateOfBirth, setDateOfBirth] = useState(member.dateOfBirth || '');
@@ -197,12 +199,14 @@ export const CareTeamMemberCard: React.FC<CareTeamMemberCardProps> = ({ member, 
         </Collapsible>
       </CardContent>
 
-      <CardFooter className="border-t pt-4">
+      <CardFooter className="border-t pt-4 flex-wrap gap-3 justify-between">
         <div className="flex items-center text-xs text-muted-foreground">
           <Clock className="h-3 w-3 mr-1" />
           Added {new Date(member.createdAt).toLocaleDateString()}
         </div>
+        <Button variant="outline" size="sm" onClick={() => setReviewOpen(true)}>Review caregiver</Button>
       </CardFooter>
+      <CaregiverReviewDialog caregiverId={member.caregiverId} open={reviewOpen} onOpenChange={setReviewOpen} />
     </Card>
   );
 };

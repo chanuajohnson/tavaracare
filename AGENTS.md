@@ -8,6 +8,7 @@
 - Family billing: app tools stay open for setup; billing for the chosen layer starts when the family has an active care team member (billingState in familyLayers.ts), because families should set up before care runs.
 - Caregiver Open profile (src/lib/professional/openProfile.ts + caregiver_open_profile table): families see a caregiver's contact details early only when status is 'active', which only admins set after a confirmed bank transfer.
 
-- Caregiver contact/documents reach families only via get_caregiver_vetting_details + family_caregiver_access (family layer active OR caregiver Open profile active; signed-in families only), because access must follow confirmed payment.
+- Family vetting uses get_caregiver_vetting_details with confirmed family/Open profile access; certificates and police certificates open during vetting, ID only after caregiver-specific readiness or active care, and private storage enforces the same rule to prevent UI bypasses.
+- Elevated stage and screening-token operations live in app_vetting_private behind invoker API wrappers; token submissions cannot list sessions or change internal evaluations, because private review data must not bypass family access.
 - Monthly plan dates: renewal = paid_at + 1 calendar month (src/lib/billing/planPeriod.ts), because layers and Open profile bill monthly.
 - Sign-up requires a WhatsApp number (normalised in src/lib/phone.ts) saved by handle_new_user from signup metadata phone_number, because families and caregivers are contacted on WhatsApp.

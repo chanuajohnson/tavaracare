@@ -43,7 +43,8 @@
 - [ ] Verify signed-in TAV summaries and admin nudge sending. Blocked: this user-managed Supabase project does not allow a sandbox sign-in session.
 
 ## Focused family vetting
-- [ ] Add paid/Open profile family review of submitted screening answers and references without admin notes or screening tokens.
-- [ ] Make certificates and police certificates available during vetting; hold ID until caregiver-specific ready-to-engage confirmation or active care.
-- [ ] Enforce document stages in both returned data and private file access; preserve screening token submissions while removing unrestricted screening access.
-- [ ] Test access rules and check the preview; signed-in family review is blocked by unavailable sandbox sign-in.
+- [x] Add paid/Open profile family review of submitted screening answers and references without admin notes or screening tokens, from available caregivers, matching cards and the active care team.
+- [x] Make certificates and police certificates available during vetting; hold ID until caregiver-specific ready-to-engage confirmation or active care.
+- [x] Enforce document stages in both returned data and private file access; preserve screening token submissions while removing unrestricted screening access.
+- [x] Pass 18 tests, including live signed-out access checks; verify desktop/mobile locked reviews and clean preview compilation.
+- [ ] Verify paid-family/Open profile review, readiness confirmation, ID downloads and valid screening-link submission end-to-end. Blocked: unavailable sandbox sign-in for this user-managed Supabase project.

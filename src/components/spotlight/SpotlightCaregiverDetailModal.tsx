@@ -15,6 +15,7 @@ import {
   Briefcase
 } from "lucide-react";
 import { SpotlightCaregiver } from "@/services/spotlightService";
+import { CaregiverVettingDetails } from "@/components/family/CaregiverVettingDetails";
 
 interface SpotlightCaregiverDetailModalProps {
   open: boolean;
@@ -197,6 +198,8 @@ export const SpotlightCaregiverDetailModal = ({
               </Card>
             </div>
 
+            {open && <CaregiverVettingDetails key={caregiver.caregiverId} caregiverId={caregiver.caregiverId} />}
+
             {/* Contact Notice */}
             <Card className="bg-primary/5 border-primary/20">
               <CardContent className="p-4">
@@ -205,8 +208,7 @@ export const SpotlightCaregiverDetailModal = ({
                   <div>
                     <h4 className="font-medium text-foreground mb-1">Interested in {displayName}?</h4>
                     <p className="text-sm text-muted-foreground">
-                      Contact the Tavara team via WhatsApp to learn more about {displayName} 
-                      and start the matching process. We'll help coordinate the next steps.
+                      Review the available screening answers, references and documents above. Contact details appear with confirmed family access or an active caregiver Open profile. Tavara manages this stage only under Tavara coordinates.
                     </p>
                   </div>
                 </div>

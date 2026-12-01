@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+import { CaregiverReviewDialog } from "./CaregiverReviewDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,7 @@ export const CaregiverMatchCard = ({
   showUnlockButton = true,
   onStartChat
 }: CaregiverMatchCardProps) => {
+  const [reviewOpen, setReviewOpen] = useState(false);
   const { buttonState, hasActiveChat, cancelChatRequest } = useChatButtonState(caregiver.id);
 
   console.log(`[CaregiverMatchCard] Rendering for caregiver: ${caregiver.id}`);
@@ -138,6 +141,7 @@ export const CaregiverMatchCard = ({
         </div>
         
         <div className="sm:w-1/4 flex flex-col justify-center space-y-3">
+          <Button variant="outline" onClick={() => setReviewOpen(true)}>Review caregiver</Button>
           <div className="flex">
             {[1, 2, 3, 4, 5].map(star => (
               <Star 
@@ -199,6 +203,7 @@ export const CaregiverMatchCard = ({
           )}
         </div>
       </div>
+      <CaregiverReviewDialog caregiverId={caregiver.id} open={reviewOpen} onOpenChange={setReviewOpen} />
     </div>
   );
 };

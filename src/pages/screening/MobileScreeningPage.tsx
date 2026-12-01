@@ -81,11 +81,10 @@ export default function MobileScreeningPage() {
 
   const fetchSession = async () => {
     try {
-      const { data, error } = await supabase
-        .from('screening_sessions')
-        .select('*, screening_question_templates(questions)')
-        .eq('access_token', token)
-        .single();
+      if (!token) return;
+      // Token-checked operations preserve private screening links without granting table-wide access.
+      const { data: result, error } = await supabase.rpc('get_screening_session_by_token', { p_token: token });
+      const data = result as any;
 
       if (error || !data) {
         toast.error('Invalid or expired screening link');
@@ -127,11 +126,7 @@ export default function MobileScreeningPage() {
 
       // Fetch sibling sessions for template progress context
       if (data.professional_id) {
-        const { data: siblingData } = await supabase
-          .from('screening_sessions')
-          .select('id, status, template_id, created_at, screening_question_templates(title)')
-          .eq('professional_id', data.professional_id)
-          .order('created_at', { ascending: true });
+        const siblingData = data.siblings;
 
         if (siblingData && siblingData.length > 1) {
           const position = siblingData.findIndex((s: any) => s.id === data.id) + 1;
@@ -159,10 +154,8 @@ export default function MobileScreeningPage() {
 
       // Mark as in_progress if pending
       if (data.status === 'pending') {
-        await supabase
-          .from('screening_sessions')
-          .update({ status: 'in_progress', updated_at: new Date().toISOString() })
-          .eq('id', data.id);
+        const { error: startError } = await supabase.rpc('save_screening_session_by_token', { p_token: token });
+        if (startError) throw startError;
       }
     } catch (err) {
       console.error('Error fetching session:', err);
@@ -202,6 +195,7 @@ export default function MobileScreeningPage() {
   };
 
   const handleSaveCurrentAndNext = async (direction: 'next' | 'prev') => {
+    if (!token || !session) return;
     // Save current response
     let voiceUrl = responses[currentIndex]?.voice_url || null;
 
@@ -220,10 +214,8 @@ export default function MobileScreeningPage() {
     setResponses(updated);
 
     // Save progress to DB
-    await supabase
-      .from('screening_sessions')
-      .update({ responses: updated as any, updated_at: new Date().toISOString() })
-      .eq('id', session.id);
+    const { error: saveError } = await supabase.rpc('save_screening_session_by_token', { p_token: token, p_responses: updated as any });
+    if (saveError) { toast.error('Your answer could not be saved. Please try again.'); return; }
 
     // Navigate
     if (direction === 'next' && currentIndex < questions.length - 1) {
@@ -242,6 +234,7 @@ export default function MobileScreeningPage() {
   };
 
   const handleSubmit = async () => {
+    if (!token || !session) return;
     setSubmitting(true);
     try {
       // Save current question first
@@ -259,14 +252,9 @@ export default function MobileScreeningPage() {
         rating: responses[currentIndex]?.rating || null,
       };
 
-      const { error } = await supabase
-        .from('screening_sessions')
-        .update({
-          responses: updated as any,
-          status: 'completed',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', session.id);
+      const { error } = await supabase.rpc('save_screening_session_by_token', {
+        p_token: token, p_responses: updated as any, p_complete: true,
+      });
 
       if (error) throw error;
 

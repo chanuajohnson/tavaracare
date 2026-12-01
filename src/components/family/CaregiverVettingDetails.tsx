@@ -2,79 +2,126 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { FileText, Phone, ShieldCheck } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { FileText, Phone, ShieldCheck, Loader2, Mail, Lock } from "lucide-react";
+import { canReviewDocument, screeningAnswerText, type CaregiverVetting } from "@/lib/family/caregiverVetting";
 
-interface VettingDoc { document_type: string; file_name: string; file_path: string; created_at: string }
-interface Vetting { access: "locked" | "family_paid" | "open_profile" | "admin"; phone?: string | null; documents?: VettingDoc[] }
+const TYPE_LABEL: Record<string, string> = { identification: "Identification", certificate: "Certificate", police_certificate: "Police certificate" };
+const dateLabel = (value: string) => new Date(value).toLocaleDateString("en-GB");
 
-const TYPE_LABEL: Record<string, string> = {
-  identification: "Identification", certificate: "Certificate", police_certificate: "Police certificate",
-};
-
-/**
- * Shows a caregiver's phone and uploaded documents to a signed-in family once access is open:
- * the family has paid support access, or the caregiver has an active Open profile.
- * The server (get_caregiver_vetting_details) decides; nothing is returned when locked.
- */
+// Families review submitted material here, never internal evaluations or screening access tokens.
+// The RPC and private storage policy, not care-team membership or this UI, control document access.
 export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }) => {
-  const [data, setData] = useState<Vetting | null>(null);
+  const [data, setData] = useState<CaregiverVetting | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [opening, setOpening] = useState<string | null>(null);
   const { user } = useAuth();
-  // ID, certificates and police certificate open only once this caregiver is on the family's
-  // care team (the "check references and documents" stage), not while families are still talking.
-  const [onTeam, setOnTeam] = useState(false);
-  useEffect(() => {
-    if (!user?.id) return;
-    supabase.from("care_team_members").select("id", { count: "exact", head: true })
-      .eq("family_id", user.id).eq("caregiver_id", caregiverId)
-      .then(({ count }) => setOnTeam((count ?? 0) > 0));
-  }, [user?.id, caregiverId]);
 
   useEffect(() => {
     let active = true;
-    supabase.rpc("get_caregiver_vetting_details" as never, { p_caregiver: caregiverId } as never)
-      .then(({ data }) => { if (active) setData((data as unknown as Vetting) ?? { access: "locked" }); });
+    setData(null);
+    setError(null);
+    if (!user?.id) { setData({ access: "locked" }); return; }
+    supabase.rpc("get_caregiver_vetting_details", { p_caregiver: caregiverId })
+      .then(({ data: result, error: failure }) => {
+        if (!active) return;
+        if (failure) setError("We could not load the caregiver's review details. Please try again.");
+        else setData((result as unknown as CaregiverVetting) ?? { access: "locked" });
+      });
     return () => { active = false; };
-  }, [caregiverId]);
+  }, [user?.id, caregiverId, refresh]);
 
-  if (!data) return null;
-  if (data.access === "locked") {
-    return (
-      <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Contact details and verification documents open once your family's support access is paid, or right away if this caregiver has an Open profile.
-      </div>
-    );
-  }
-
-  const openDoc = async (path: string) => {
-    const { data: signed } = await supabase.storage.from("professional-documents").createSignedUrl(path, 300);
-    if (signed?.signedUrl) window.open(signed.signedUrl, "_blank", "noopener");
+  const setReady = async (ready: boolean) => {
+    setSaving(true);
+    setError(null);
+    const { error: failure } = await supabase.rpc("set_caregiver_engagement_ready", { p_caregiver: caregiverId, p_ready: ready });
+    setSaving(false);
+    if (failure) setError("Your readiness confirmation could not be saved. Please try again.");
+    else { setConfirming(false); setRefresh(value => value + 1); }
   };
 
+  const openDoc = async (path: string) => {
+    setOpening(path);
+    setError(null);
+    // Open synchronously to avoid mobile browsers blocking an asynchronous popup.
+    const viewer = window.open("about:blank", "_blank");
+    if (viewer) viewer.opener = null;
+    const { data: signed, error: failure } = await supabase.storage.from("professional-documents").createSignedUrl(path, 60);
+    setOpening(null);
+    if (failure || !signed?.signedUrl) {
+      viewer?.close();
+      setError("This document could not be opened. Your access may have changed. Please try again.");
+    } else if (viewer) viewer.location.href = signed.signedUrl;
+    else setError("Your browser blocked the document window. Allow pop-ups for tavara.care and try again.");
+  };
+
+  if (!data) return <div role="status" className="py-4 text-sm text-muted-foreground">{error ? <><p role="alert">{error}</p><Button variant="outline" size="sm" onClick={() => setRefresh(v => v + 1)}>Try again</Button></> : <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Loading review details</span>}</div>;
+  if (data.access === "locked") return <p className="border-y py-4 text-sm text-muted-foreground">Sign in with confirmed family support access to review contact details, screening answers, references and certificates. These are also available to signed-in families when the caregiver has an active Open profile. Identification stays private until you are ready to engage that caregiver.</p>;
+
+  const stage = data.stage ?? "vetting";
+  const documents = (data.documents ?? []).filter(doc => canReviewDocument(data.access, stage, doc.document_type));
+  const screening = data.screening ?? [];
+  const references = data.references ?? [];
+
   return (
-    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-3">
-      <div className="flex items-center gap-2 font-medium text-emerald-900">
+    <section className="border-y py-5 space-y-4 min-w-0">
+      <div className="flex items-center gap-2 font-medium">
         <ShieldCheck className="h-4 w-4" />
-        {data.access === "open_profile" ? "Open profile: details available now" : "Your access is open"}
+        <h3>{data.full_name || "Caregiver review"}</h3>
+        <Badge variant="secondary">{data.access === "open_profile" ? "Open profile" : data.access === "admin" ? "Admin access" : "Paid family access"}</Badge>
       </div>
-      <p className="text-sm text-emerald-900/80">
-        You are responsible for verifying these documents and references before care begins.
-      </p>
-      {data.phone && (
-        <a href={`tel:${data.phone}`} className="flex items-center gap-2 text-sm font-medium">
-          <Phone className="h-4 w-4" /> {data.phone}
-        </a>
-      )}
-      {!onTeam && data.access !== "admin" ? (
-        <p className="text-sm text-emerald-900/80">ID, certificates and police certificate open when you add this caregiver to your care team, at the "Check references and documents" step.</p>
-      ) : <div className="space-y-2">
-        {(data.documents ?? []).length === 0 && <p className="text-sm">No documents uploaded yet.</p>}
-        {(data.documents ?? []).map((d) => (
-          <div key={d.file_path} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="flex items-center gap-2"><FileText className="h-4 w-4" />{TYPE_LABEL[d.document_type] ?? d.document_type}</span>
-            <Button size="sm" variant="outline" onClick={() => openDoc(d.file_path)}>View</Button>
-          </div>
-        ))}
-      </div>}
-    </div>
+      <p className="text-sm text-muted-foreground">Review the caregiver's submitted answers and documents, contact their references and arrange a home visit before care begins. Tavara carries out this stage only when your family chooses Tavara coordinates.</p>
+      {data.phone && <a href={`tel:${data.phone}`} className="flex items-center gap-2 text-sm font-medium"><Phone className="h-4 w-4" />{data.phone}</a>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <Tabs defaultValue="screening" className="min-w-0">
+        <TabsList className="grid grid-cols-3 w-full h-auto">
+          <TabsTrigger value="screening" className="whitespace-normal text-xs sm:text-sm">Screening ({screening.length})</TabsTrigger>
+          <TabsTrigger value="references" className="whitespace-normal text-xs sm:text-sm">References ({references.length})</TabsTrigger>
+          <TabsTrigger value="documents" className="whitespace-normal text-xs sm:text-sm">Documents ({documents.length})</TabsTrigger>
+        </TabsList>
+        <TabsContent value="screening" className="space-y-3">
+          {!screening.length && <p className="py-3 text-sm text-muted-foreground">No submitted screening answers are available yet.</p>}
+          {screening.map(set => <details key={set.id} open className="border-b pb-3">
+            <summary className="cursor-pointer py-2 font-medium break-words">{set.title}<span className="block text-xs font-normal text-muted-foreground">Submitted {dateLabel(set.submitted_at)} · {set.answers.length} answers</span></summary>
+            <div className="space-y-4 pt-3">{set.answers.map((answer, index) => <div key={index} className="space-y-1 min-w-0"><h4 className="text-sm font-medium break-words">{index + 1}. {answer.question}</h4><p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{screeningAnswerText(answer) || "No written answer or transcript is available for this question."}</p></div>)}</div>
+          </details>)}
+        </TabsContent>
+        <TabsContent value="references" className="space-y-4">
+          <p className="text-sm text-muted-foreground">Contact each reference yourself. Submission alone does not mean a reference has been verified.</p>
+          {!references.length && <p className="text-sm text-muted-foreground">No professional references have been submitted yet.</p>}
+          {references.map(reference => <div key={reference.id} className="border-b pb-4 space-y-2 text-sm break-words">
+            <h4 className="font-medium">{reference.name}</h4>
+            <p className="text-muted-foreground">{reference.relationship || "Relationship not provided"}{reference.years_known ? ` · Known for ${reference.years_known}` : ""}</p>
+            <Badge variant="outline">{reference.verified_at && reference.status === "verified" ? `Verified ${dateLabel(reference.verified_at)}` : "Submitted, verify directly"}</Badge>
+            {reference.phone && <a href={`tel:${reference.phone}`} className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0" />{reference.phone}</a>}
+            {reference.email && <a href={`mailto:${reference.email}`} className="flex items-start gap-2"><Mail className="h-4 w-4 shrink-0" /><span className="break-all">{reference.email}</span></a>}
+            {!reference.phone && !reference.email && <p className="text-muted-foreground">No contact details provided.</p>}
+          </div>)}
+        </TabsContent>
+        <TabsContent value="documents" className="space-y-4">
+          <p className="text-sm text-muted-foreground">Certificates and police certificates are available for early vetting. Confirm qualifications and check document dates and authenticity directly.</p>
+          {!documents.length && <p className="text-sm text-muted-foreground">No documents are available at this stage.</p>}
+          {documents.map(doc => <div key={doc.file_path} className="flex items-start justify-between gap-3 border-b pb-3 text-sm">
+            <div className="min-w-0"><p className="flex items-center gap-2 font-medium"><FileText className="h-4 w-4 shrink-0" />{TYPE_LABEL[doc.document_type] ?? doc.document_type}</p><p className="break-all text-muted-foreground">{doc.file_name}</p><p className="text-xs text-muted-foreground">Uploaded {dateLabel(doc.created_at)} · {doc.verification_status === "verified" ? "Verified" : "Verification not confirmed"}</p></div>
+            <Button size="sm" variant="outline" disabled={opening !== null} aria-label={`View ${doc.file_name}`} onClick={() => openDoc(doc.file_path)}>{opening === doc.file_path ? <Loader2 className="h-4 w-4 animate-spin" /> : "View"}</Button>
+          </div>)}
+          {data.access !== "admin" && <div className="border-t pt-4 space-y-3">
+            <p className="flex items-center gap-2 text-sm font-medium"><Lock className="h-4 w-4" />{stage === "ready_to_engage" ? "Identification available for engagement checks" : "Identification stays private during early vetting"}</p>
+            {stage !== "ready_to_engage" ? <><p className="text-sm text-muted-foreground">After reviewing screening, references and certificates and discussing care with this caregiver, confirm you are ready to proceed. This opens ID for verification before care begins; it does not add a care team member or start billing.</p><Button variant="outline" onClick={() => setConfirming(true)}>Ready to engage this caregiver</Button></> : !data.active_care && <Button variant="outline" disabled={saving} onClick={() => setReady(false)}>Return to early vetting</Button>}
+          </div>}
+        </TabsContent>
+      </Tabs>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>Ready to proceed with this caregiver?</AlertDialogTitle><AlertDialogDescription>Confirm that you have reviewed their screening answers, references and certificates and discussed your care arrangement. Their ID will become available to your family for verification. Care and billing do not start from this confirmation.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel disabled={saving}>Keep reviewing</AlertDialogCancel><AlertDialogAction disabled={saving} onClick={event => { event.preventDefault(); void setReady(true); }}>{saving ? "Saving" : "Confirm readiness"}</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
   );
 };

@@ -1,0 +1,18 @@
+CREATE SCHEMA IF NOT EXISTS app_vetting_private;
+REVOKE ALL ON SCHEMA app_vetting_private FROM PUBLIC;
+GRANT USAGE ON SCHEMA app_vetting_private TO anon,authenticated,service_role;
+ALTER FUNCTION public.caregiver_review_stage(uuid) SET SCHEMA app_vetting_private;
+ALTER FUNCTION public.family_can_view_caregiver_document(text) SET SCHEMA app_vetting_private;
+ALTER FUNCTION public.set_caregiver_engagement_ready(uuid,boolean) SET SCHEMA app_vetting_private;
+ALTER FUNCTION public.get_screening_session_by_token(uuid) SET SCHEMA app_vetting_private;
+ALTER FUNCTION public.save_screening_session_by_token(uuid,jsonb,boolean) SET SCHEMA app_vetting_private;
+CREATE FUNCTION public.caregiver_review_stage(p_caregiver uuid) RETURNS text LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.caregiver_review_stage(p_caregiver) $$;
+CREATE FUNCTION public.family_can_view_caregiver_document(p_path text) RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.family_can_view_caregiver_document(p_path) $$;
+CREATE FUNCTION public.set_caregiver_engagement_ready(p_caregiver uuid,p_ready boolean) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.set_caregiver_engagement_ready(p_caregiver,p_ready) $$;
+CREATE FUNCTION public.get_screening_session_by_token(p_token uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.get_screening_session_by_token(p_token) $$;
+CREATE FUNCTION public.save_screening_session_by_token(p_token uuid,p_responses jsonb DEFAULT NULL,p_complete boolean DEFAULT false) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.save_screening_session_by_token(p_token,p_responses,p_complete) $$;
+REVOKE ALL ON FUNCTION public.caregiver_review_stage(uuid),public.family_can_view_caregiver_document(text),public.set_caregiver_engagement_ready(uuid,boolean),public.get_screening_session_by_token(uuid),public.save_screening_session_by_token(uuid,jsonb,boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.caregiver_review_stage(uuid) TO authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.family_can_view_caregiver_document(text),public.set_caregiver_engagement_ready(uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_screening_session_by_token(uuid),public.save_screening_session_by_token(uuid,jsonb,boolean) TO anon,authenticated;
+CREATE INDEX family_caregiver_review_stages_caregiver_idx ON public.family_caregiver_review_stages(caregiver_id);
