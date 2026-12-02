@@ -7734,6 +7734,10 @@ export type Database = {
         }[]
       }
       get_blog_like_count: { Args: { _post_slug: string }; Returns: number }
+      get_caregiver_match_outlook: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_caregiver_vetting_details: {
         Args: { p_caregiver: string }
         Returns: Json
@@ -7741,6 +7745,10 @@ export type Database = {
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_family_match_outlook: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       get_family_profiles_for_professional_chat: {
         Args: { professional_user_id: string }
@@ -7975,6 +7983,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      tavara_region: { Args: { _t: string }; Returns: string }
+      tavara_tokens: { Args: { _t: string }; Returns: string[] }
       trigger_automatic_assignment_process: {
         Args: { target_family_user_id?: string }
         Returns: string

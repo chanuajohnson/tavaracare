@@ -20,6 +20,7 @@ import { ProfessionalMatchingReadinessBanner } from "@/components/professional/P
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { LeadCaptureModal } from "@/components/family/LeadCaptureModal";
 import { LimitedAccessBanner } from "@/components/shared/LimitedAccessBanner";
+import { OpenProfileStatus } from "@/components/professional/openProfile/OpenProfileStatus";
 import { ProfessionalPaymentRecordsBanner } from "@/components/professional/ProfessionalPaymentRecordsBanner";
 
 const ProfessionalDashboard = () => {
@@ -70,6 +71,7 @@ const ProfessionalDashboard = () => {
         {/* Mirror the family dashboard: status + payment records above the H1 */}
         <LimitedAccessBanner />
         <ProfessionalPaymentRecordsBanner />
+        {user && <OpenProfileStatus />}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}

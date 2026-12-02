@@ -1,3 +1,4 @@
+import { MatchOutlook } from "@/components/shared/MatchOutlook";
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
@@ -60,6 +61,7 @@ export const PaymentRecordsBanner: React.FC = () => {
     <section aria-label="Your payment records" className="mt-6 mb-4 rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-4">
       <h2 className="flex items-center gap-2 text-sm font-semibold"><Receipt className="h-5 w-5 text-primary" />Your payment records</h2>
       <FamilyPlanStatus embedded />
+      <MatchOutlook kind="family" />
       {plans.length === 0 ? (
       <PaymentMilestoneTicker
         embedded

@@ -4,6 +4,12 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { fmtDate, nextRenewal } from "@/lib/billing/planPeriod";
 import { openProfilePriceLabel, type OpenProfileRow } from "@/lib/professional/openProfile";
 import { Eye } from "lucide-react";
+import { MatchOutlook } from "@/components/shared/MatchOutlook";
+
+export const scrollToOpenProfile = () => {
+  const el = document.getElementById("open-profile") || document.getElementById("document-open-profile");
+  el?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 /** Top-of-dashboard summary for caregivers: free (anonymous) or paid Open profile with dates. */
 export function OpenProfileStatus() {
@@ -20,7 +26,8 @@ export function OpenProfileStatus() {
   const active = row?.status === "active";
   const paidAt = (row as any)?.paid_at as string | null | undefined;
   return (
-    <div className="mb-4 rounded-lg border bg-card p-4 flex flex-col sm:flex-row sm:items-center gap-3" data-testid="open-profile-status">
+    <section aria-label="Your plan" className="mt-6 mb-4 rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3" data-testid="open-profile-status">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
       <Eye className="h-5 w-5 text-primary shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold">Your plan: {active ? "Paid: Open profile" : row?.status === "requested" ? "Open profile: waiting for payment" : "Free (anonymous profile)"}</p>
@@ -30,7 +37,9 @@ export function OpenProfileStatus() {
             : "Paid families can review screening and contact you. Early reference and certificate access requires your Open profile subscription; active care teams keep verification access."}
         </p>
       </div>
-      <a href="#open-profile" className="text-sm font-medium text-primary underline shrink-0">{active ? "Details" : "See Open profile"}</a>
+      <button type="button" onClick={scrollToOpenProfile} className="text-sm font-medium text-primary underline shrink-0 text-left">{active ? "Details" : "See Open profile"}</button>
     </div>
+    {!active && <MatchOutlook kind="caregiver" />}
+    </section>
   );
 }

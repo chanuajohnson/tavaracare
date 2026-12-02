@@ -1,5 +1,5 @@
 import { OpenProfileCard } from "@/components/professional/openProfile/OpenProfileCard";
-import { OpenProfileStatus } from "@/components/professional/openProfile/OpenProfileStatus";
+import { scrollToOpenProfile } from "@/components/professional/openProfile/OpenProfileStatus";
 import { MissingWhatsAppBanner } from "@/components/shared/MissingWhatsAppBanner";
 
 import React, { useState } from 'react';
@@ -93,6 +93,10 @@ export const EnhancedProfessionalNextStepsPanel = () => {
       if (modalTriggered) return;
     }
     
+    if (typeof step.link === 'string' && step.link.endsWith('#open-profile')) {
+      scrollToOpenProfile();
+      return;
+    }
     // For logged-in users or non-lead-capture steps, execute normal action
     if (step.action && typeof step.action === 'function') {
       step.action();
@@ -118,7 +122,6 @@ export const EnhancedProfessionalNextStepsPanel = () => {
   return (
     <>
       {user && <MissingWhatsAppBanner />}
-      {user && <div className="mt-4"><OpenProfileStatus /></div>}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
