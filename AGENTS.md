@@ -16,3 +16,4 @@
 - Family match requests use the existing caregiver_chat_requests inbox via a session-derived, deduplicating request_caregiver_match RPC; automated assignments remain separate so expressing interest cannot start care or replace algorithmic matches.
 - Private document previews download through Supabase storage permissions and use revocable blob URLs in an in-app dialog, because embedded previews cannot reliably navigate asynchronous blank popups.
 - Family support uses a controlled, initially closed Collapsible and expands for its payment-details hash link; payment status belongs inside PaymentRecordsBanner with unframed tickers so the dashboard does not duplicate plan summaries or nest payment cards.
+- Guide reel Open profile copy comes from OPEN_PROFILE_GUIDE in src/lib/professional/openProfile.ts, so reels update when the rules change; slide timing is auto (3-7s by text) unless the admin sets seconds.

@@ -32,9 +32,12 @@ describe("guide reel reading time and bullets", () => {
   test("wordier slides stay on screen longer", () => {
     expect(_ss({ title: "Hi" })).toBeLessThan(_ss({ title: "Hi", body: "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen" }));
   });
-  test("each slide shows for at least 3.6 seconds and at most 10", () => {
-    expect(_ss({ title: "Hi" })).toBeGreaterThanOrEqual(3.6);
-    expect(_ss({ title: "x ".repeat(200) })).toBe(10);
+  test("each slide shows for at least 3 seconds and at most 7 on auto", () => {
+    expect(_ss({ title: "Hi" })).toBeGreaterThanOrEqual(3);
+    expect(_ss({ title: "x ".repeat(200) })).toBe(7);
+  });
+  test("admin-set seconds override auto timing", () => {
+    expect(_ss({ title: "x ".repeat(200), seconds: 4 })).toBe(4);
   });
   test("body sentences become bullets", () => {
     expect(_bb("Pay by bank transfer. Once confirmed, details open.")).toEqual(["Pay by bank transfer", "Once confirmed, details open"]);
@@ -44,4 +47,11 @@ describe("guide reel reading time and bullets", () => {
     expect(_sa(reel, _gd(reel) - 0.01).index).toBe(1);
     expect(_sa(reel, 0).index).toBe(0);
   });
+});
+
+import { OPEN_PROFILE_GUIDE as _OP } from "../../professional/openProfile";
+test("caregiver guide explains both Open profile paths from the shared rules", () => {
+  const cg = GUIDE_REELS.find((r) => r.slides.some((s) => s.kicker === "For caregivers"))!;
+  const text = cg.slides.map((s) => s.body).join(" ");
+  expect(text).toContain(_OP.withIt); expect(text).toContain(_OP.withoutIt);
 });

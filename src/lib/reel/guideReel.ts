@@ -1,8 +1,9 @@
 import { containsUnsafe } from "./redact";
+import { OPEN_PROFILE_GUIDE as OP } from "@/lib/professional/openProfile";
 // Guide reels: simple timed slides (title + body) for pinned explainer reels and
 // screening highlight reels. Pure drawing, no personal data enters here except
 // text the admin has reviewed (screening summaries arrive name-free from RPC).
-export type GuideSlide = { kicker?: string; title: string; body?: string };
+export type GuideSlide = { kicker?: string; title: string; body?: string; /** Admin override; otherwise reading time. */ seconds?: number };
 export type GuideReel = { id: string; label: string; slides: GuideSlide[]; caption: string };
 
 export const GUIDE_W = 1080;
@@ -11,7 +12,8 @@ export const SLIDE_SECONDS = 2.6;
 /** Reading time per slide: about 3 words a second plus a pause, so longer slides stay on screen longer. */
 export function slideSeconds(sl: GuideSlide): number {
   const words = `${sl.kicker ?? ""} ${sl.title ?? ""} ${sl.body ?? ""}`.trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(10, Math.max(SLIDE_SECONDS + 1, 2 + words / 3));
+  if (sl.seconds && sl.seconds > 0) return sl.seconds;
+  return Math.min(7, Math.max(3, 1.5 + words / 4));
 }
 /** Start time of each slide, plus the total at the end. */
 export function slideStarts(r: GuideReel): number[] {
@@ -35,7 +37,7 @@ export const FAMILY_GUIDE: GuideReel = {
     { kicker: "For families", title: "Arranging care at home, step by step", body: "Here is how it works on Tavara." },
     { kicker: "Step 1 · Free", title: "Sign up as a family", body: "Search tavara.care/register" },
     { kicker: "Step 2 · Free", title: "Tell us about your loved one", body: "Care needed, days, hours and area. Then check your readiness." },
-    { kicker: "Step 3 · Free", title: "Browse available caregivers", body: "Anonymous profiles: experience, area and screening answers. No names or contact details yet." },
+    { kicker: "Step 3 · Free", title: "Browse available caregivers", body: `Anonymous profiles: experience, area and screening answers. No names or contact details yet. ${OP.forFamilies}` },
     { kicker: "Payment milestone", title: "Before step 4, choose your support layer", body: "Pay by bank transfer. Once confirmed, caregiver contact details open." },
     { kicker: "Our support framework", title: "Three layers. You choose.", body: "Do it yourself with our guide. Use the full app tools. Or let Tavara coordinate for you." },
     { kicker: "Step 4", title: "Talk to caregivers yourself", body: "Now you see their contact details. Ask questions and read their screening answers." },
@@ -52,7 +54,7 @@ export const FAMILY_GUIDE: GuideReel = {
 Free to start:
 1. Sign up as a family
 2. Tell us about your loved one and check your readiness
-3. Browse available caregivers: anonymous profiles with experience, area and screening answers. No names or contact details yet.
+3. Browse available caregivers: anonymous profiles with experience, area and screening answers. No names or contact details yet. ${OP.forFamilies}
 
 Payment milestone before step 4: choose your support layer and pay by bank transfer. Once we confirm it, caregiver contact details open.
 
@@ -87,9 +89,9 @@ export const CAREGIVER_GUIDE: GuideReel = {
     { kicker: "Step 5 · Free", title: "Upload your documents", body: "ID, certificates and police certificate." },
     { kicker: "Document verification", title: "Submit accurate, verifiable documents", body: "Families review your credentials, screening answers and references as part of their vetting before they contact you." },
     { kicker: "Step 6 · Free", title: "Add 2 references", body: "Past employers or colleagues." },
-    { kicker: "How families see you", title: "Anonymous until they pay", body: "Families see your experience, area and screening answers. Your contact details and documents open once a family pays to contact caregivers." },
-    { kicker: "Optional · Monthly fee", title: "Want families to reach you sooner?", body: "Turn on Open profile and families see your contact details right away." },
-    { kicker: "Open profile", title: "Pros and cons", body: "Faster calls and more chances to fill open days. But it costs monthly and more calls don't guarantee work." },
+    { kicker: "How families see you", title: "Two ways families reach you", body: `Families always see your experience, area and screening answers. ${OP.withoutIt} ${OP.withIt}` },
+    { kicker: "Optional · Monthly fee", title: "Want families to reach you sooner?", body: `${OP.withIt} ${OP.releases}` },
+    { kicker: "Open profile", title: "Pros and cons", body: `${OP.pro} ${OP.con}` },
     { kicker: "Step 7", title: "Onboard with your family", body: "Agree the plan and start with a trial shift." },
     { kicker: "Then life happens", title: "You need a day off", body: "Someone you trust should be ready to fill in." },
     { kicker: "Our advice", title: "Build your care team early", body: "Invite caregivers you trust to join Tavara." },
@@ -105,9 +107,9 @@ Free:
 5. Upload your ID, certificates and police certificate. All documents must be accurate and verifiable: families review them as part of their vetting
 6. Add 2 references
 
-How families see you: anonymously. They see your experience, area and screening answers, not your name or number. Your contact details and documents open once a family pays to contact caregivers.
+How families see you: they always see your experience, area and screening answers. ${OP.withoutIt} ${OP.withIt}
 
-Optional, monthly fee: Open profile. Families see your contact details and documents right away, before they pay.
+Optional, monthly fee: Open profile. ${OP.releases}
 ✔ Families reach you sooner, helpful when you have open days to fill
 ✖ It is a monthly cost, more calls don't guarantee work, and more people see your number
 

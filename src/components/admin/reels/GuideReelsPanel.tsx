@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { containsUnsafe } from "@/lib/reel/redact";
 import { download } from "@/lib/reel/export";
 import {
-  GUIDE_REELS, guideSize, slideStarts, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
+  GUIDE_REELS, guideSize, slideStarts, slideSeconds, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
 } from "@/lib/reel/guideReel";
 
 type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
@@ -96,6 +96,11 @@ export function GuideReelsPanel() {
     return () => { cancelAnimationFrame(raf); stop(); };
   }, [playing, reel, sound, total]);
 
+  const [allSeconds, setAllSeconds] = useState("");
+  const setSlideSeconds = (i: number, v: string) => {
+    const n = Number(v);
+    setSlides((prev) => prev.map((x, j) => (j === i ? { ...x, seconds: v === "" || !(n > 0) ? undefined : Math.min(30, n) } : x)));
+  };
   const editSlide = (i: number, key: keyof GuideSlide, v: string) =>
     setSlides((prev) => prev.map((x, j) => (j === i ? { ...x, [key]: v } : x)));
 
@@ -197,6 +202,12 @@ export function GuideReelsPanel() {
             <details className="rounded-md border p-3">
               <summary className="cursor-pointer text-sm font-medium">Edit slide text ({slides.length} slides)</summary>
               <div className="mt-3 space-y-3">
+                <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted/50 p-2">
+                  <Label htmlFor="all-slide-sec" className="text-sm">Seconds for every slide</Label>
+                  <Input id="all-slide-sec" type="number" min={1} max={30} step={0.5} className="w-24 h-8" placeholder="Auto" value={allSeconds} onChange={(e) => setAllSeconds(e.target.value)} />
+                  <Button size="sm" variant="outline" onClick={() => { const v = Number(allSeconds); setSlides((prev) => prev.map((x) => ({ ...x, seconds: v > 0 ? v : undefined }))); }}>Apply to all</Button>
+                  <span className="text-xs text-muted-foreground w-full">Auto gives 3 to 7 seconds depending on how much text a slide has.</span>
+                </div>
                 {slides.map((sl, i) => (
                   <div key={i} className="rounded-md border p-2 space-y-2">
                     <div className="flex items-center justify-between">
@@ -205,6 +216,11 @@ export function GuideReelsPanel() {
                     </div>
                     <Input aria-label={`Slide ${i + 1} small label`} value={sl.kicker ?? ""} placeholder="Small label (optional)" onChange={(e) => editSlide(i, "kicker", e.target.value)} />
                     <Input aria-label={`Slide ${i + 1} title`} value={sl.title} placeholder="Title" onChange={(e) => editSlide(i, "title", e.target.value)} />
+                    <div className="flex items-center gap-2">
+                      <Label htmlFor={`slide-sec-${i}`} className="text-xs text-muted-foreground">Seconds on screen</Label>
+                      <Input id={`slide-sec-${i}`} type="number" min={1} max={30} step={0.5} className="w-24 h-8" value={sl.seconds ?? ""} placeholder={slideSeconds({ ...sl, seconds: undefined }).toFixed(1)} onChange={(e) => setSlideSeconds(i, e.target.value)} />
+                      <span className="text-xs text-muted-foreground">Leave empty for auto</span>
+                    </div>
                     <Textarea aria-label={`Slide ${i + 1} text`} rows={2} value={sl.body ?? ""} placeholder="Text (optional)" onChange={(e) => editSlide(i, "body", e.target.value)} />
                   </div>
                 ))}

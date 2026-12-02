@@ -26,3 +26,16 @@ export const OPEN_PROFILE_CONS = [
 
 /** Do families see this caregiver's contact details before paying? */
 export const isOpenProfile = (row?: OpenProfileRow | null) => row?.status === "active";
+
+/**
+ * Short, price-free lines the guide reels use, so the reels change whenever the
+ * Open profile rules change here. Never promise a match or faster placement.
+ */
+export const OPEN_PROFILE_GUIDE = {
+  withoutIt: "Without Open profile: you stay anonymous until a family pays to contact caregivers.",
+  withIt: "With Open profile: signed-in families see your contact details right away.",
+  releases: "Families with paid access can also review your references and certificates. Your ID stays private until you are ready to engage.",
+  forFamilies: "Some caregivers turn on Open profile, so you can contact them right away.",
+  pro: "Families who are ready to arrange care can reach you sooner.",
+  con: "It is a monthly cost and does not guarantee work.",
+};
