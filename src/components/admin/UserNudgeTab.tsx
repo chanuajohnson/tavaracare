@@ -37,6 +37,7 @@ interface UserNudgeTabProps {
     full_name: string;
     role: string;
     phone_number?: string;
+    email?: string | null;
   };
   journeyProgress: {
     completionPercentage: number;
@@ -578,6 +579,27 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
 
   const others = templates.filter(t => !recommended.includes(t));
 
+  const [channel, setChannel] = useState<'whatsapp' | 'email'>(
+    !user.phone_number && user.email ? 'email' : 'whatsapp'
+  );
+  const channelLabel = channel === 'email' ? 'Email' : 'WhatsApp';
+
+  // Opens the nudge in WhatsApp or the admin's email app (mailto), same message text.
+  const openNudge = (message: string): boolean => {
+    if (channel === 'email') {
+      if (!user.email) {
+        toast.error('No email address on file for this user.');
+        return false;
+      }
+      const subject = 'A quick update from Tavara.Care';
+      window.location.href = `mailto:${user.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      return true;
+    }
+    const url = user.phone_number ? getWhatsAppUrl(user.phone_number, message) : getTavaraWhatsAppUrl(message);
+    window.open(url, '_blank');
+    return true;
+  };
+
   const handleSendWhatsApp = (template: NudgeTemplate) => {
     const populated = populateTemplate(
       template.message_template,
@@ -586,13 +608,9 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
       user.role
     );
 
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, populated)
-      : getTavaraWhatsAppUrl(populated);
-
-    window.open(url, '_blank');
+    if (!openNudge(populated)) return;
     logNudgeSent(template.id);
-    toast.success('WhatsApp opened & nudge logged');
+    toast.success(`${channelLabel} opened & nudge logged`);
   };
 
   // Smart nudge logic
@@ -603,11 +621,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
   const handleSendSmartNudge = () => {
     const message = buildSmartNudgeMessage(user.full_name, incompleteFields);
 
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Smart nudge sent & logged');
   };
@@ -618,20 +632,14 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
 
   const handleSendProfessionalProgressNudge = () => {
     const message = buildProfessionalNudgeMessage(user.full_name, professionalSteps);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Professional progress nudge sent & logged');
   };
 
   const handleSendScreeningCompleteNudge = () => {
     const message = buildScreeningCompleteNudge(user.full_name);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Screening complete nudge sent & logged');
   };
@@ -642,50 +650,35 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
       return;
     }
     const message = buildCaregiverFoundNudge(user.full_name, familyLayer);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Caregiver found nudge sent & logged');
   };
 
   const handleSendPostOnboardingNudge = () => {
     const message = buildPostOnboardingFamilyNudge(user.full_name);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Post-onboarding nudge sent & logged');
   };
 
   const handleSendOnboardingNudge = () => {
     const message = buildOnboardingNudge(user.full_name);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Onboarding & job description nudge sent & logged');
   };
 
   const handleSendPostOnboardingProfessionalNudge = () => {
     const message = buildPostOnboardingProfessionalNudge(user.full_name);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Professional post-onboarding nudge sent & logged');
   };
 
   const handleSendReadyToCommenceNudge = () => {
     const message = buildReadyToCommenceNudge(user.full_name);
-    const url = user.phone_number
-      ? getWhatsAppUrl(user.phone_number, message)
-      : getTavaraWhatsAppUrl(message);
-    window.open(url, '_blank');
+    if (!openNudge(message)) return;
     logNudgeSent();
     toast.success('Ready to Commence nudge sent & logged');
   };
@@ -722,7 +715,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
             onClick={() => handleSendWhatsApp(template)}
           >
             <Send className="h-3.5 w-3.5" />
-            Send via WhatsApp
+            Send via {channelLabel}
           </Button>
         </CardContent>
       </Card>
@@ -782,6 +775,15 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
       <div className="text-xs text-muted-foreground">
         {user.full_name} is at step {currentStepNum} ({Math.round(journeyProgress.completionPercentage)}% complete)
         {user.phone_number ? ` • ${user.phone_number}` : ' • No phone number on file'}
+        {user.email ? ` • ${user.email}` : ' • No email on file'}
+      </div>
+
+      {/* Channel picker: same nudge text, sent by WhatsApp or email */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium">Send nudges by:</span>
+        <Button size="sm" variant={channel === 'whatsapp' ? 'default' : 'outline'} onClick={() => setChannel('whatsapp')}>WhatsApp</Button>
+        <Button size="sm" variant={channel === 'email' ? 'default' : 'outline'} disabled={!user.email} onClick={() => setChannel('email')}>Email</Button>
+        {channel === 'email' && <span className="text-xs text-muted-foreground">Opens your email app with the message filled in.</span>}
       </div>
 
       {/* Smart Completion Nudge — only for family users */}
@@ -849,7 +851,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                   onClick={handleSendSmartNudge}
                 >
                   <Send className="h-3.5 w-3.5" />
-                  Send Smart Completion Nudge via WhatsApp
+                  Send Smart Completion Nudge via {channelLabel}
                 </Button>
               </CardContent>
             </Card>
@@ -892,7 +894,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
               disabled={layerLoading || layerError}
             >
               <Send className="h-3.5 w-3.5" />
-              Send Caregiver Found Update via WhatsApp
+              Send Caregiver Found Update via {channelLabel}
             </Button>
           </CardContent>
         </Card>
@@ -917,7 +919,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
               onClick={handleSendPostOnboardingNudge}
             >
               <Send className="h-3.5 w-3.5" />
-              Send Post-Onboarding Summary via WhatsApp
+              Send Post-Onboarding Summary via {channelLabel}
             </Button>
           </CardContent>
         </Card>
@@ -992,7 +994,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                   onClick={handleSendProfessionalProgressNudge}
                 >
                   <Send className="h-3.5 w-3.5" />
-                  Send Progress Nudge via WhatsApp
+                  Send Progress Nudge via {channelLabel}
                 </Button>
               </CardContent>
             </Card>
@@ -1015,7 +1017,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                     onClick={handleSendScreeningCompleteNudge}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send Screening Complete Nudge via WhatsApp
+                    Send Screening Complete Nudge via {channelLabel}
                   </Button>
                 </CardContent>
               </Card>
@@ -1038,7 +1040,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                     onClick={handleSendOnboardingNudge}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send Onboarding Package via WhatsApp
+                    Send Onboarding Package via {channelLabel}
                   </Button>
                 </CardContent>
               </Card>
@@ -1061,7 +1063,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                     onClick={handleSendReadyToCommenceNudge}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send Ready to Commence via WhatsApp
+                    Send Ready to Commence via {channelLabel}
                   </Button>
                 </CardContent>
               </Card>
@@ -1084,7 +1086,7 @@ export const UserNudgeTab: React.FC<UserNudgeTabProps> = ({ user, journeyProgres
                     onClick={handleSendPostOnboardingProfessionalNudge}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send Post-Onboarding Summary via WhatsApp
+                    Send Post-Onboarding Summary via {channelLabel}
                   </Button>
                 </CardContent>
               </Card>

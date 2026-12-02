@@ -1052,6 +1052,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 full_name: user.full_name || '',
                 role: user.role || 'family',
                 phone_number: user.phone_number,
+                email: user.email ?? null,
               }}
               journeyProgress={{
                 completionPercentage: journeyProgress.completionPercentage || 0,
