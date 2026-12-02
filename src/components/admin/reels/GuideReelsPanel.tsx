@@ -61,7 +61,27 @@ export function GuideReelsPanel() {
   }, [kind, ref, sets, setChoice, caregivers, growth]);
 
   const [slides, setSlides] = useState<GuideSlide[]>([]);
-  useEffect(() => { setCaption(baseReel?.caption ?? ""); setSlides(baseReel?.slides.map((x) => ({ ...x })) ?? []); setT(0); }, [baseReel]);
+  // Saved edits (text, seconds, caption) per guide reel, kept on this device so they survive reloads.
+  const editKey = baseReel ? `tavara_guide_edits_${baseReel.id}` : null;
+  const loadedKey = useRef<string | null>(null);
+  useEffect(() => {
+    loadedKey.current = null;
+    let saved: { caption?: string; slides?: GuideSlide[] } | null = null;
+    try { saved = editKey ? JSON.parse(localStorage.getItem(editKey) || "null") : null; } catch { saved = null; }
+    const base = baseReel?.slides ?? [];
+    setCaption(saved?.caption ?? baseReel?.caption ?? "");
+    setSlides(saved?.slides && saved.slides.length === base.length ? saved.slides : base.map((x) => ({ ...x })));
+    setT(0);
+    loadedKey.current = editKey;
+  }, [baseReel, editKey]);
+  useEffect(() => {
+    if (!editKey || loadedKey.current !== editKey || kind === "screening" || kind === "growth") return;
+    try { localStorage.setItem(editKey, JSON.stringify({ caption, slides })); } catch { /* storage full */ }
+  }, [caption, slides, editKey, kind]);
+  const resetEdits = () => {
+    if (editKey) localStorage.removeItem(editKey);
+    setCaption(baseReel?.caption ?? ""); setSlides(baseReel?.slides.map((x) => ({ ...x })) ?? []);
+  };
   const reel: GuideReel | null = useMemo(() => (baseReel ? { ...baseReel, slides: slides.length === baseReel.slides.length ? slides : baseReel.slides } : null), [baseReel, slides]);
   const [aspect, setAspect] = useState<GuideAspect>("vertical");
   const size = guideSize(aspect);
@@ -206,6 +226,7 @@ export function GuideReelsPanel() {
                   <Label htmlFor="all-slide-sec" className="text-sm">Seconds for every slide</Label>
                   <Input id="all-slide-sec" type="number" min={1} max={30} step={0.5} className="w-24 h-8" placeholder="Auto" value={allSeconds} onChange={(e) => setAllSeconds(e.target.value)} />
                   <Button size="sm" variant="outline" onClick={() => { const v = Number(allSeconds); setSlides((prev) => prev.map((x) => ({ ...x, seconds: v > 0 ? v : undefined }))); }}>Apply to all</Button>
+                  <Button size="sm" variant="ghost" onClick={resetEdits}>Reset to default text</Button>
                   <span className="text-xs text-muted-foreground w-full">Auto gives 3 to 7 seconds depending on how much text a slide has.</span>
                 </div>
                 {slides.map((sl, i) => (
