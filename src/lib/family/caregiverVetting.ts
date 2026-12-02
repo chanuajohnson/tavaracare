@@ -33,6 +33,7 @@ export interface CaregiverVetting {
   access: VettingAccess;
   stage?: ReviewStage;
   active_care?: boolean;
+  materials_released?: boolean;
   full_name?: string | null;
   phone?: string | null;
   documents?: VettingDocument[];
@@ -41,10 +42,15 @@ export interface CaregiverVetting {
 }
 
 // Defence in depth only: the RPC and private file policy enforce this same rule.
-export function canReviewDocument(access: VettingAccess, stage: ReviewStage, type: string): boolean {
+export function canReviewMaterials(access: VettingAccess, released = false, activeCare = false): boolean {
+  return access === "admin" || ((access === "family_paid" || access === "open_profile") && (released || activeCare));
+}
+
+export function canReviewDocument(access: VettingAccess, stage: ReviewStage, type: string, released = false, activeCare = false): boolean {
   if (access === "admin") return true;
   if (access !== "family_paid" && access !== "open_profile") return false;
-  return type === "certificate" || type === "police_certificate" || type === "background_check" || (type === "identification" && stage === "ready_to_engage");
+  if (type === "identification") return stage === "ready_to_engage";
+  return canReviewMaterials(access, released, activeCare) && ["certificate", "police_certificate", "background_check"].includes(type);
 }
 
 export function screeningAnswerText(answer: ScreeningAnswer): string {

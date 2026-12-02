@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { ProfessionalCaregiverChatModal } from "@/components/professional/ProfessionalCaregiverChatModal";
 import { useNavigate } from "react-router-dom";
+import { isFamilyMatchRequest, MATCH_REQUEST_PREFIX } from "@/lib/family/matchRequest";
 
 interface ChatRequest {
   id: string;
@@ -141,9 +142,7 @@ export const ChatRequestsSection = () => {
       let profiles: any[] = [];
       if (allFamilyIds.length > 0) {
         const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('id, full_name, avatar_url, location')
-          .in('id', allFamilyIds);
+          .rpc('get_requesting_family_profiles');
 
         if (profileError) {
           console.warn('[ChatRequestsSection] Error loading family profiles:', profileError);
@@ -309,7 +308,7 @@ export const ChatRequestsSection = () => {
       // Set up real-time subscription for new requests
       console.log('[ChatRequestsSection] Setting up real-time subscription...');
       const channel = supabase
-        .channel('chat-requests')
+        .channel(`chat-requests-${user.id}-${Math.random().toString(36).slice(2)}`)
         .on(
           'postgres_changes',
           {
@@ -321,7 +320,7 @@ export const ChatRequestsSection = () => {
           (payload) => {
             console.log('[ChatRequestsSection] *** NEW CHAT REQUEST VIA REALTIME ***', payload);
             loadChatRequests(false); // Reload without spinner
-            toast.success('New chat request received!');
+            toast.success(isFamilyMatchRequest(String(payload.new.initial_message || '')) ? 'New family match request received!' : 'New chat request received!');
           }
         )
         .on(
@@ -400,7 +399,7 @@ export const ChatRequestsSection = () => {
           <div className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-blue-600" />
             <CardTitle>
-              {pendingRequests.length > 0 ? 'Chat Requests' : 'Messages & Requests'}
+              {pendingRequests.some(request => isFamilyMatchRequest(request.initial_message)) ? 'Family Match Requests' : pendingRequests.length > 0 ? 'Chat Requests' : 'Messages & Requests'}
             </CardTitle>
           </div>
           <div className="flex items-center gap-2">
@@ -487,8 +486,9 @@ export const ChatRequestsSection = () => {
                             )}
                             
                             <p className="text-sm text-gray-700 mb-3 bg-white p-2 rounded border">
-                              "{request.initial_message}"
+                              {isFamilyMatchRequest(request.initial_message) ? request.initial_message.slice(MATCH_REQUEST_PREFIX.length).trim() : request.initial_message}
                             </p>
+                            {isFamilyMatchRequest(request.initial_message) && <p className="text-sm text-muted-foreground mb-3">This family has requested a match with you. Accept to discuss the arrangement, or decline if it does not suit your availability. Accepting does not start care or billing.</p>}
                             
                             <div className="flex gap-2">
                               <Button
@@ -498,7 +498,7 @@ export const ChatRequestsSection = () => {
                                 className="bg-green-600 hover:bg-green-700 text-white"
                               >
                                 <Check className="h-4 w-4 mr-1" />
-                                Accept
+                                {isFamilyMatchRequest(request.initial_message) ? "Accept match request" : "Accept"}
                               </Button>
                               <Button
                                 size="sm"

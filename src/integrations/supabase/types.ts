@@ -7812,6 +7812,15 @@ export type Database = {
           summary: string
         }[]
       }
+      get_requesting_family_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+          location: string
+        }[]
+      }
       get_screening_session_by_token: {
         Args: { p_token: string }
         Returns: Json
@@ -7931,6 +7940,10 @@ export type Database = {
           region: string
           town: string
         }[]
+      }
+      request_caregiver_match: {
+        Args: { p_caregiver: string }
+        Returns: string
       }
       reschedule_visit_booking: {
         Args: {

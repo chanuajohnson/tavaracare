@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { SpotlightCaregiver } from "@/services/spotlightService";
 import { CaregiverVettingDetails } from "@/components/family/CaregiverVettingDetails";
+import { FamilyMatchRequestButton } from "@/components/family/FamilyMatchRequestButton";
 
 interface SpotlightCaregiverDetailModalProps {
   open: boolean;
@@ -208,8 +209,9 @@ export const SpotlightCaregiverDetailModal = ({
                   <div>
                     <h4 className="font-medium text-foreground mb-1">Interested in {displayName}?</h4>
                     <p className="text-sm text-muted-foreground">
-                      Review the available screening answers, references and documents above. Contact details appear with confirmed family access or an active caregiver Open profile. Tavara manages this stage only under Tavara coordinates.
+                      Review the screening answers and send a match request to this caregiver. References and certificates need caregiver release through Open profile, unless they are already on your active care team. Tavara manages this stage only under Tavara coordinates.
                     </p>
+                    {open && <FamilyMatchRequestButton caregiverId={caregiver.caregiverId} />}
                   </div>
                 </div>
               </CardContent>

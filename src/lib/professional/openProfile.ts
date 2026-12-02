@@ -15,8 +15,8 @@ export const openProfilePriceLabel = () =>
 
 export const OPEN_PROFILE_PROS = [
   "Families can call or message you as soon as they find your profile",
-  "You can be contacted by families still deciding, not only ones who have paid",
-  "Helpful when you need work soon or have open days to fill",
+  "Families with paid access can review your references and certificates without waiting for release",
+  "A complete, reviewable profile can help families decide whether your experience fits their needs",
 ];
 export const OPEN_PROFILE_CONS = [
   "It is a monthly cost, and more calls do not guarantee a family will choose you",

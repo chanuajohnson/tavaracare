@@ -369,6 +369,7 @@ export default function MobileScreeningPage() {
 
       {/* Question */}
       <div className="flex-1 p-4 space-y-6">
+        {currentIndex === 0 && (!templateProgress || templateProgress.position === 1) && <div className="border border-border bg-accent p-4 rounded-lg space-y-2"><h2 className="font-medium">Who reviews your screening answers</h2><p className="text-sm text-muted-foreground">Your submitted answers are used for screening by Tavara and by families with paid access who are looking for a caregiver match. Signed-in families with Open profile access can also review them. Share accurate information about your experience and care practice, without names or private details about people you have supported. Families do not see Tavara's internal ratings or review notes.</p></div>}
         <div className="bg-muted/50 p-4 rounded-xl">
           <p className="text-base font-medium leading-relaxed">{currentQuestion.question}</p>
         </div>

@@ -11,7 +11,8 @@ export function OpenProfileStatus() {
   const { data: row } = useQuery({
     queryKey: ["open-profile", user?.id], enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase.from("caregiver_open_profile") as any).select("*").eq("professional_id", user!.id).maybeSingle();
+      if (!user) return null;
+      const { data, error } = await (supabase.from("caregiver_open_profile") as any).select("*").eq("professional_id", user.id).maybeSingle();
       if (error) throw error;
       return (data as OpenProfileRow) ?? null;
     },
@@ -26,7 +27,7 @@ export function OpenProfileStatus() {
         <p className="text-sm text-muted-foreground">
           {active
             ? `${openProfilePriceLabel()} · Started ${fmtDate(paidAt)} · Renews ${fmtDate(nextRenewal(paidAt))}. Signed-in families see your contact details and documents now.`
-            : "Families see your contact details and documents once they pay for contact access. Open profile shows them right away."}
+            : "Paid families can review screening and contact you. Early reference and certificate access requires your Open profile subscription; active care teams keep verification access."}
         </p>
       </div>
       <a href="#open-profile" className="text-sm font-medium text-primary underline shrink-0">{active ? "Details" : "See Open profile"}</a>

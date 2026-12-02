@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { DocumentUploadCard } from './DocumentUploadCard';
 import { BackgroundCheckCard } from './BackgroundCheckCard';
+import { OpenProfileCard } from './openProfile/OpenProfileCard';
 
 interface CertificateUploadProps {
   onUploadSuccess?: () => void;
@@ -67,6 +68,7 @@ export const CertificateUpload: React.FC<CertificateUploadProps> = ({ onUploadSu
 
   return (
     <div className="space-y-6">
+      <OpenProfileCard id="document-open-profile" />
       {/* Valid Identification Section */}
       <Card>
         <CardHeader>

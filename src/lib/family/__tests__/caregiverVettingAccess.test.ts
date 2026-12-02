@@ -34,3 +34,13 @@ test("an invalid token cannot save or complete a screening", async () => {
   const { error } = await client.rpc("save_screening_session_by_token", { p_token: unknownId, p_responses: [], p_complete: true });
   expect(error?.code).toBe("42501");
 });
+
+test("signed-out callers cannot send a match request", async () => {
+  const { error } = await client.rpc("request_caregiver_match", { p_caregiver: unknownId });
+  expect(error?.code).toBe("42501");
+});
+
+test("signed-out callers cannot list requesting family profiles", async () => {
+  const { error } = await client.rpc("get_requesting_family_profiles");
+  expect(error?.code).toBe("42501");
+});

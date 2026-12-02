@@ -221,6 +221,7 @@ const ProfessionalScreeningLandingPage = () => {
           </Card>
 
           {/* Next Session Banner */}
+          {completedSessions === 0 && <section className="border-y py-4 space-y-2"><h2 className="font-medium">Who reviews your screening answers</h2><p className="text-sm text-muted-foreground">Tavara and families with paid access use your submitted answers to review your experience and suitability for a caregiver match. Families with access through your active Open profile can also review them. Internal Tavara ratings and notes stay private. Please avoid naming people you have supported or sharing their private details.</p></section>}
           {nextSession && (
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}

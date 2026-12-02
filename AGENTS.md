@@ -8,8 +8,10 @@
 - Family billing: app tools stay open for setup; billing for the chosen layer starts when the family has an active care team member (billingState in familyLayers.ts), because families should set up before care runs.
 - Caregiver Open profile (src/lib/professional/openProfile.ts + caregiver_open_profile table): families see a caregiver's contact details early only when status is 'active', which only admins set after a confirmed bank transfer.
 
-- Family vetting uses get_caregiver_vetting_details with confirmed family/Open profile access; certificates and police certificates open during vetting, ID only after caregiver-specific readiness or active care, and private storage enforces the same rule to prevent UI bypasses.
+- Family vetting uses get_caregiver_vetting_details: caregiver subscription release gates early references/certificates/police certificates, active care teams retain access, ID uses readiness/active-care stages, and the same private helper controls storage to prevent UI bypasses.
 - Elevated stage and screening-token operations live in app_vetting_private behind invoker API wrappers; token submissions cannot list sessions or change internal evaluations, because private review data must not bypass family access.
 - Family onboarding review links preserve completed checklist items and open saved family summaries plus care-team vetting; both police_certificate and legacy background_check document types use the same stage rule so earlier uploads remain reachable.
 - Monthly plan dates: renewal = paid_at + 1 calendar month (src/lib/billing/planPeriod.ts), because layers and Open profile bill monthly.
 - Sign-up requires a WhatsApp number (normalised in src/lib/phone.ts) saved by handle_new_user from signup metadata phone_number, because families and caregivers are contacted on WhatsApp.
+- Family match requests use the existing caregiver_chat_requests inbox via a session-derived, deduplicating request_caregiver_match RPC; automated assignments remain separate so expressing interest cannot start care or replace algorithmic matches.
+- Private document previews download through Supabase storage permissions and use revocable blob URLs in an in-app dialog, because embedded previews cannot reliably navigate asynchronous blank popups.
