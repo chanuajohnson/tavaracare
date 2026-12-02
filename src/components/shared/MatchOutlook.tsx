@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { getViewAs } from "@/lib/admin/viewAs";
 
 type Row = { label: string; value: number | undefined };
 
@@ -8,14 +9,15 @@ type Row = { label: string; value: number | undefined };
 export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
   const { user } = useAuth();
   const fn = kind === "caregiver" ? "get_caregiver_match_outlook" : "get_family_match_outlook";
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["match-outlook", kind, user?.id], enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase.rpc as any)(fn);
+      const { data, error } = await (supabase.rpc as any)(fn, { _user_id: getViewAs()?.userId ?? null });
       if (error) throw error;
       return (data ?? null) as Record<string, any> | null;
     },
   });
+  if (isError) return <p className="text-xs text-muted-foreground">Match counts are not available right now. Please refresh in a moment.</p>;
   if (!data) return null;
   const area = data.region || "your area";
   const rows: Row[] = kind === "caregiver"

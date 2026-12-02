@@ -7735,7 +7735,7 @@ export type Database = {
       }
       get_blog_like_count: { Args: { _post_slug: string }; Returns: number }
       get_caregiver_match_outlook: {
-        Args: Record<PropertyKey, never>
+        Args: { _user_id?: string }
         Returns: Json
       }
       get_caregiver_vetting_details: {
@@ -7746,10 +7746,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      get_family_match_outlook: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      get_family_match_outlook: { Args: { _user_id?: string }; Returns: Json }
       get_family_profiles_for_professional_chat: {
         Args: { professional_user_id: string }
         Returns: {
