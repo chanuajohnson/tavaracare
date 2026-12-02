@@ -29,6 +29,8 @@ interface Props {
   title?: string;
   /** Plan milestone dates rendered as pills above the payment chips. */
   milestoneDates?: { startDate?: string | null; endDate?: string | null };
+  /** Unframed payment section when the family banner supplies the shared frame. */
+  embedded?: boolean;
 }
 
 const fmtMoney = (n: number, currency = "TTD") =>
@@ -51,6 +53,7 @@ export const PaymentMilestoneTicker: React.FC<Props> = ({
   mode = "family",
   title,
   milestoneDates,
+  embedded = false,
 }) => {
   const [records, setRecords] = useState<FamilyPaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,10 +84,12 @@ export const PaymentMilestoneTicker: React.FC<Props> = ({
   const heading = title || (isAdmin ? "Payment Milestones" : "Your payment records");
 
   const selected = records.find((r) => r.id === openId) || null;
+  const Frame = embedded ? "section" : Card;
+  const Content = embedded ? "div" : CardContent;
 
   return (
-    <Card className="mb-4 border-emerald-200 bg-emerald-50/50">
-      <CardContent className="py-4 px-4">
+    <Frame className={embedded ? "min-w-0" : "mb-4 border-emerald-200 bg-emerald-50/50"}>
+      <Content className={embedded ? "py-1" : "py-4 px-4"}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
             <Receipt className="h-5 w-5 text-emerald-700" />
@@ -214,8 +219,8 @@ export const PaymentMilestoneTicker: React.FC<Props> = ({
             )}
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </Content>
+    </Frame>
   );
 };
 

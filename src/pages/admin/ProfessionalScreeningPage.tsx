@@ -6,15 +6,17 @@ import { ScreeningTemplateBuilder } from '@/components/admin/ScreeningTemplateBu
 import { ScreeningSessionManager } from '@/components/admin/ScreeningSessionManager';
 import { toast } from 'sonner';
 
+const SCREENING_REVIEW_NOTICE = "Tavara and families on paid plans looking to arrange care review your submitted answers. Please answer clearly and accurately, without sharing private details about people you have supported.";
+
 export default function ProfessionalScreeningPage() {
   const handleSendScreening = (candidateId: string, candidateName: string, link: string, phone: string, sessionPosition?: number, totalSessions?: number, templateName?: string) => {
     const cleanPhone = phone.replace(/\D/g, '');
     const templateLabel = templateName ? `: "${templateName}"` : '';
     const positionLine = (sessionPosition && totalSessions)
-      ? `\n📋 This is Template ${sessionPosition} of ${totalSessions}${templateLabel} — each template covers a different area and will be sent separately.\n`
+      ? `\n📋 Question set ${sessionPosition} of ${totalSessions}${templateLabel}. Each set covers a different area.\n`
       : '';
     const message = encodeURIComponent(
-      `Hi! It's the Tavara Team 💙\n\nWe'd like you to complete a brief screening questionnaire to help us finalize the evaluation for ${candidateName}.\n${positionLine}\nPlease tap the link below to answer a few quick questions (voice or text):\n${link}\n\nThank you! 🙏`
+      `Hi ${candidateName}! It's the Tavara Team 💙\n\nPlease complete this screening question set.\n${positionLine}\n${SCREENING_REVIEW_NOTICE}\n\nAnswer by voice or text here:\n${link}\n\nThank you! 🙏`
     );
     const whatsappUrl = `https://api.whatsapp.com/send/?phone=${cleanPhone}&text=${message}`;
     window.open(whatsappUrl, '_blank');
@@ -25,14 +27,14 @@ export default function ProfessionalScreeningPage() {
     const cleanPhone = phone.replace(/\D/g, '');
     const templateLabel = templateName ? `: "${templateName}"` : '';
     const positionLine = (sessionPosition && totalSessions)
-      ? `\n📋 This is Template ${sessionPosition} of ${totalSessions}${templateLabel} — each template covers a different area and will be sent separately.\n`
+      ? `\n📋 Question set ${sessionPosition} of ${totalSessions}${templateLabel}. Each set covers a different area.\n`
       : '';
     const message = encodeURIComponent(
-      `Hi ${candidateName}! It's the Tavara Team 💙\n\nWe'd like to kindly ask you to redo the screening questionnaire. We noticed a few areas we'd love more detail on before we proceed with the next steps.\n${positionLine}\nPlease tap the link below to complete a fresh set of questions (voice or text):\n${link}\n\nThank you for your patience and understanding! 🙏`
+      `Hi ${candidateName}! It's the Tavara Team 💙\n\nPlease redo this screening question set with a little more detail so your experience is clear.\n${positionLine}\n${SCREENING_REVIEW_NOTICE}\n\nAnswer by voice or text here:\n${link}\n\nThank you for your patience! 🙏`
     );
     const whatsappUrl = `https://api.whatsapp.com/send/?phone=${cleanPhone}&text=${message}`;
     window.open(whatsappUrl, '_blank');
-    toast.success(`Resubmission nudge sent to ${candidateName}`);
+    toast.success(`WhatsApp opened for ${candidateName}'s resubmission nudge`);
   };
 
   return (

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { PaymentMilestoneTicker } from '@/components/admin/care-plans/PaymentMilestoneTicker';
+import { FamilyPlanStatus } from './FamilyPlanStatus';
+import { Receipt } from 'lucide-react';
 
 type PlanRow = { id: string; title: string | null; status: string | null };
 
@@ -54,32 +56,31 @@ export const PaymentRecordsBanner: React.FC = () => {
 
   if (!user?.id || !resolved) return null;
 
-  // No care plans — preserve previous behavior with a single fallback ticker.
-  if (plans.length === 0) {
-    return (
+  return (
+    <section aria-label="Your payment records" className="mt-6 mb-4 rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-4">
+      <h2 className="flex items-center gap-2 text-sm font-semibold"><Receipt className="h-5 w-5 text-primary" />Your payment records</h2>
+      <FamilyPlanStatus embedded />
+      {plans.length === 0 ? (
       <PaymentMilestoneTicker
+        embedded
         familyUserId={user.id}
         carePlanId={null}
         mode="family"
-        title="Your payment records"
+        title="Care payments"
         milestoneDates={milestoneDates}
       />
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      {plans.map((plan) => (
+      ) : plans.map((plan) => (
         <PaymentMilestoneTicker
+          embedded
           key={plan.id}
           familyUserId={user.id}
           carePlanId={plan.id}
           mode="family"
-          title={`Your payment records — ${plan.title || 'Untitled care plan'}`}
+          title={plan.title || 'Untitled care plan'}
           milestoneDates={milestoneDates}
         />
       ))}
-    </div>
+    </section>
   );
 };
 

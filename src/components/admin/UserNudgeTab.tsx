@@ -283,8 +283,9 @@ const buildProfessionalNudgeMessage = (
   }
 
   // Be upfront about how families reach caregivers and the optional paid step.
-  message += `\n💡 How families reach you: families review your profile, documents, references and screening answers, then contact you once they pay for contact access.`;
-  message += `\n⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away: https://tavara.care/dashboard/professional#open-profile\n`;
+  message += `\n💡 Your submitted screening answers are reviewed by Tavara and families on paid plans looking to arrange care. Please answer clearly and accurately.`;
+  message += `\n📞 Paid families can contact you. Early reference and certificate review needs your active Open profile; active care teams keep verification access.`;
+  message += `\n⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) releases references and certificates and shows contact details to signed-in families: https://tavara.care/dashboard/professional#open-profile\n`;
 
   if (nextStep) {
     message += `\n👉 Your next step: ${nextStep.title}`;
@@ -306,9 +307,9 @@ const buildScreeningCompleteNudge = (userName: string): string => {
 Here's what happens next:
 
 ✅ Your screening is complete
-👀 Families now review your profile, documents, references and screening answers
+👀 Tavara and families on paid plans looking to arrange care review your submitted screening answers
 📞 Families contact you directly once they pay for contact access
-⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away
+⭐ Optional paid: Open profile ($25 USD / $169 TTD monthly) releases references and certificates for early review and shows contact details to signed-in families. Active care teams keep verification access.
 
 Could you please confirm:
 1. Are you still available to start?

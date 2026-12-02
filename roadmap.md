@@ -63,3 +63,10 @@
 - [x] Add a definite family match request visible in the existing caregiver inbox without replacing automated matches; enable scoped live request updates.
 - [x] Test access boundaries and preview behaviour; record signed-in verification limits in docs/caregiver-release-verification.md.
 - [ ] Verify signed-in subscription request, private-file opening and family request/acceptance end-to-end. Blocked: no sandbox sign-in for user-managed Supabase.
+
+## Compact family support and screening nudges
+- [x] Collapse Tavara support initially and match the progress-card presentation without changing step completion or access rules; payment-details links reopen it.
+- [x] Group the current support plan with payment records and add space below the dashboard header.
+- [x] Add a brief family-review disclosure to screening invitations, reminders and resubmission nudges.
+- [x] Confirm three active automatic matches and retained matching functions; pass 20 regression tests and sample-data desktop/mobile layout checks.
+- [ ] Verify real signed-in payment/support display and outgoing screening nudge. Blocked: no sandbox sign-in for user-managed Supabase. Sample-data layout checks are not authenticated verification.

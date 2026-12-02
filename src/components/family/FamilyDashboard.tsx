@@ -24,7 +24,6 @@ import { CaregiverMatchingModal } from "@/components/family/CaregiverMatchingMod
 import { useEnhancedJourneyProgress } from "@/hooks/useEnhancedJourneyProgress";
 import { toast } from "sonner";
 import { FamilyLayerCard } from "@/components/family/dashboard/FamilyLayerCard";
-import { FamilyPlanStatus } from "@/components/family/dashboard/FamilyPlanStatus";
 import { MissingWhatsAppBanner } from "@/components/shared/MissingWhatsAppBanner";
 
 /**
@@ -237,7 +236,6 @@ const FamilyDashboard = () => {
             FamilyReadinessQuickAccess renders at a time (gated on hasStage),
             and Stage4SupplyNudge only appears at stage 4. */}
         {user && <MissingWhatsAppBanner />}
-        {user && <FamilyPlanStatus />}
         {user && <div id="support-layer"><FamilyLayerCard /></div>}
         {user && <ReadinessQuizBanner />}
 

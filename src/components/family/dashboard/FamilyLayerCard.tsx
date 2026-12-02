@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Lock, ArrowRight, Landmark, Info, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Clock, Lock, ArrowRight, Landmark, Info, AlertTriangle, ChevronDown, HeartHandshake } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import { useEnhancedJourneyProgress } from "@/hooks/useEnhancedJourneyProgress";
 import { FAMILY_LAYERS, DIY_GUIDE_STEPS, getLayer, activeLayer, billingState, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
@@ -19,12 +20,23 @@ export function FamilyLayerCard() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [choosing, setChoosing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const reveal = () => { if (window.location.hash === "#support-layer") setExpanded(true); };
+    const openSupport = () => setExpanded(true);
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    window.addEventListener("tavara:open-support", openSupport);
+    return () => { window.removeEventListener("hashchange", reveal); window.removeEventListener("tavara:open-support", openSupport); };
+  }, []);
 
   const { data: row, isLoading, isError } = useQuery({
     queryKey: familyLayerKey(user?.id),
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await table().select("*").eq("family_id", user!.id).maybeSingle();
+      if (!user) return null;
+      const { data, error } = await table().select("*").eq("family_id", user.id).maybeSingle();
       if (error) throw error;
       return (data as unknown as FamilyLayerRow) ?? null;
     },
@@ -35,8 +47,9 @@ export function FamilyLayerCard() {
     queryKey: ["family-care-running", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
+      if (!user) return false;
       const { count } = await supabase.from("care_team_members").select("id", { count: "exact", head: true })
-        .eq("family_id", user!.id).eq("status", "active");
+        .eq("family_id", user.id).eq("status", "active");
       return (count ?? 0) > 0;
     },
   });
@@ -48,9 +61,10 @@ export function FamilyLayerCard() {
 
   const choose = useMutation({
     mutationFn: async (layer: FamilyLayerId) => {
+      if (!user) throw new Error("Sign in to choose your support.");
       const { error } = row
-        ? await table().update({ layer }).eq("family_id", user!.id)
-        : await table().insert({ family_id: user!.id, layer, status: "requested" });
+        ? await table().update({ layer }).eq("family_id", user.id)
+        : await table().insert({ family_id: user.id, layer, status: "requested" });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -75,21 +89,24 @@ export function FamilyLayerCard() {
   const billing = billingState(row, careIsRunning);
 
   return (
-    <Card className="mt-4 border-primary/30" data-testid="family-layer-card">
-      <CardHeader className="pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-lg">Your Tavara support</CardTitle>
-          {active && <Badge className="gap-1"><CheckCircle2 className="h-3 w-3" /> Unlocked: {active.name}</Badge>}
-          {pending && !active && <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" /> Waiting for payment</Badge>}
-        </div>
-        <CardDescription>
-          {active
-            ? "Follow the steps below. Tick through them at your own pace."
-            : pending
-              ? `You chose ${pending.name} (${pending.priceTtd} / ${pending.priceUsd} a month). It opens as soon as we confirm your transfer.`
-              : "Choose how much help you want. You can arrange care yourself, or let Tavara coordinate it for you."}
-        </CardDescription>
-      </CardHeader>
+    <Collapsible open={expanded} onOpenChange={setExpanded}>
+    <Card className="mt-4 border-primary/30 overflow-hidden" data-testid="family-layer-card">
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" className="w-full h-auto p-4 sm:p-6 text-left justify-between items-center gap-3 whitespace-normal rounded-none" aria-label="Your Tavara support">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="rounded-lg bg-primary/10 p-2 shrink-0"><HeartHandshake className="h-5 w-5 text-primary" /></span>
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2"><span className="text-base sm:text-lg font-semibold">Your Tavara support</span>
+                {active && <Badge variant="secondary" className="gap-1 whitespace-normal"><CheckCircle2 className="h-3 w-3 shrink-0" />{active.name}</Badge>}
+                {pending && !active && <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" />Waiting for payment</Badge>}
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground font-normal">{active ? "Your support and steps to arrange care" : pending ? `Payment steps for ${pending.name}` : "Choose your support and review the steps to arrange care"}</p>
+            </div>
+          </div>
+          <ChevronDown className={`h-5 w-5 text-muted-foreground shrink-0 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
       <CardContent className="space-y-4">
         {showPicker && (
           <div className="grid gap-3 md:grid-cols-3">
@@ -166,6 +183,8 @@ export function FamilyLayerCard() {
           </ol>
         </div>
       </CardContent>
+      </CollapsibleContent>
     </Card>
+    </Collapsible>
   );
 }
