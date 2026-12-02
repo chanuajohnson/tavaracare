@@ -6,7 +6,7 @@ export interface AdminProfile {
   id: string;
   created_at: string;
   updated_at: string;
-  role: 'family' | 'professional' | 'community' | 'admin';
+  role: 'family' | 'professional' | 'community' | 'agency' | 'admin';
   full_name: string | null;
   avatar_url: string | null;
   phone_number: string | null;

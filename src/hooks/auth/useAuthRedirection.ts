@@ -106,6 +106,8 @@ export const useAuthRedirection = (
           'family': '/dashboard/family',
           'professional': '/dashboard/professional',
           'community': '/dashboard/community',
+          // Agencies have no dashboard yet; they land on the community dashboard.
+          'agency': '/dashboard/community',
           'admin': '/dashboard/admin'
         };
         
@@ -123,6 +125,7 @@ export const useAuthRedirection = (
           'family': '/registration/family',
           'professional': '/registration/professional',
           'community': '/registration/community',
+          'agency': '/dashboard/community',
           'admin': '/dashboard/admin'
         };
 

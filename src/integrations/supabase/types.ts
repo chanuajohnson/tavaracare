@@ -8067,7 +8067,7 @@ export type Database = {
         | "assignment_confirmed"
         | "time_off_request"
         | "coverage_claimed"
-      user_role: "family" | "professional" | "community" | "admin"
+      user_role: "family" | "professional" | "community" | "admin" | "agency"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -8254,7 +8254,7 @@ export const Constants = {
         "time_off_request",
         "coverage_claimed",
       ],
-      user_role: ["family", "professional", "community", "admin"],
+      user_role: ["family", "professional", "community", "admin", "agency"],
     },
   },
 } as const

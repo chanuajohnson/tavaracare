@@ -231,6 +231,7 @@ export function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
             <SelectItem value="family">Family Member</SelectItem>
             <SelectItem value="professional">Care Professional</SelectItem>
             <SelectItem value="community">Community Member</SelectItem>
+            <SelectItem value="agency">Care Agency</SelectItem>
             <SelectItem value="admin">Administrator</SelectItem>
           </SelectContent>
         </Select>

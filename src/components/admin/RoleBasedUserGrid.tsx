@@ -37,6 +37,7 @@ export function RoleBasedUserGrid({ users, selectedUsers, onUserSelect, onRefres
       case 'family': return <Users className="h-5 w-5 text-blue-600" />;
       case 'professional': return <User className="h-5 w-5 text-green-600" />;
       case 'community': return <Building className="h-5 w-5 text-amber-600" />;
+      case 'agency': return <Building className="h-5 w-5 text-teal-600" />;
       case 'admin': return <Shield className="h-5 w-5 text-purple-600" />;
       default: return <User className="h-5 w-5 text-gray-600" />;
     }
@@ -47,6 +48,7 @@ export function RoleBasedUserGrid({ users, selectedUsers, onUserSelect, onRefres
       case 'family': return 'border-blue-200 bg-blue-50';
       case 'professional': return 'border-green-200 bg-green-50';
       case 'community': return 'border-amber-200 bg-amber-50';
+      case 'agency': return 'border-teal-200 bg-teal-50';
       case 'admin': return 'border-purple-200 bg-purple-50';
       default: return 'border-gray-200 bg-gray-50';
     }
@@ -61,6 +63,7 @@ export function RoleBasedUserGrid({ users, selectedUsers, onUserSelect, onRefres
     family: users.filter(user => user.role === 'family'),
     professional: users.filter(user => user.role === 'professional'),
     community: users.filter(user => user.role === 'community'),
+    agency: users.filter(user => user.role === 'agency'),
     admin: users.filter(user => user.role === 'admin')
   };
 
@@ -196,6 +199,7 @@ export function RoleBasedUserGrid({ users, selectedUsers, onUserSelect, onRefres
       {renderRoleCard('family', 'Family Members')}
       {renderRoleCard('professional', 'Professionals')}
       {renderRoleCard('community', 'Community Members')}
+      {renderRoleCard('agency', 'Agencies')}
       {renderRoleCard('admin', 'Administrators')}
       
       {users.length === 0 && (

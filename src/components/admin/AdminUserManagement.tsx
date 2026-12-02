@@ -45,7 +45,7 @@ export const AdminUserManagement = () => {
     id: profile.id,
     email: profile.email || 'No email',
     full_name: profile.full_name || 'Unnamed User',
-    role: profile.role as 'family' | 'professional' | 'community' | 'admin',
+    role: profile.role as 'family' | 'professional' | 'community' | 'agency' | 'admin',
     email_verified: true, // Assume verified for existing users
     last_login_at: profile.updated_at || profile.created_at,
     created_at: profile.created_at,
@@ -190,6 +190,7 @@ export const AdminUserManagement = () => {
       case 'professional': return 'bg-blue-100 text-blue-800';
       case 'family': return 'bg-green-100 text-green-800';
       case 'community': return 'bg-purple-100 text-purple-800';
+      case 'agency': return 'bg-teal-100 text-teal-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -200,7 +201,8 @@ export const AdminUserManagement = () => {
     admin: profiles.filter(p => p.role === 'admin').length,
     professional: profiles.filter(p => p.role === 'professional').length,
     family: profiles.filter(p => p.role === 'family').length,
-    community: profiles.filter(p => p.role === 'community').length
+    community: profiles.filter(p => p.role === 'community').length,
+    agency: profiles.filter(p => p.role === 'agency').length
   };
 
   if (loading) {
@@ -251,6 +253,7 @@ export const AdminUserManagement = () => {
               <SelectItem value="professional">Professional</SelectItem>
               <SelectItem value="family">Family</SelectItem>
               <SelectItem value="community">Community</SelectItem>
+              <SelectItem value="agency">Agency</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex gap-2">

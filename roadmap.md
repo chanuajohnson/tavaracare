@@ -70,3 +70,5 @@
 - [x] Add a brief family-review disclosure to screening invitations, reminders and resubmission nudges.
 - [x] Confirm three active automatic matches and retained matching functions; pass 20 regression tests and sample-data desktop/mobile layout checks.
 - [ ] Verify real signed-in payment/support display and outgoing screening nudge. Blocked: no sandbox sign-in for user-managed Supabase. Sample-data layout checks are not authenticated verification.
+- [x] Agency guide reel + Agency sign-up group and admin card (agency users land on community dashboard until an agency dashboard exists)
+- [x] Answered: where Kneisha's Open profile request came from

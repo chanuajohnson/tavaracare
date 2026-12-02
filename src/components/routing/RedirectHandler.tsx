@@ -365,6 +365,7 @@ export function RedirectHandler() {
           'family': '/dashboard/family',
           'professional': '/dashboard/professional',
           'community': '/dashboard/community',
+          'agency': '/dashboard/community',
           'admin': '/dashboard/admin'
         };
         

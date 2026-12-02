@@ -15,7 +15,7 @@ import { ProfessionalFamilyMatchModal } from '@/components/professional/Professi
 import { cn } from '@/lib/utils';
 
 interface RoleBasedContentProps {
-  role: 'family' | 'professional' | 'community' | 'admin' | 'guest' | null;
+  role: 'family' | 'professional' | 'community' | 'agency' | 'admin' | 'guest' | null;
   nudges: AssistantNudge[];
   onNudgeClick: (nudge: AssistantNudge) => void;
   isLoading: boolean;

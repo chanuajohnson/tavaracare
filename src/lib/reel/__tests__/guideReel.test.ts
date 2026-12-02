@@ -11,9 +11,15 @@ describe("guide reels", () => {
   });
   test("guide copy has no banned words or dashes", () => {
     for (const r of GUIDE_REELS) {
-      expect(findBannedWords(r.caption)).toEqual([]);
+      // The agency reel is business-facing, so naming "agency" is allowed there only.
+      const banned = findBannedWords(r.caption).filter((w) => !(r.id === "agency_guide" && w === "agency"));
+      expect(banned).toEqual([]);
       expect(/[\u2013\u2014]/.test(r.caption)).toBe(false);
     }
+  });
+  test("agency reel covers care plans, dispatch, shifts, medication and payment records", () => {
+    const r = GUIDE_REELS.find((x) => x.id === "agency_guide")!;
+    for (const w of ["Care plans", "Dispatch", "Shifts", "Medication", "Payment records"]) expect(r.caption).toContain(w);
   });
   test("screening reel uses the code, never a name", () => {
     const r = buildScreeningReel("TV-2611-E28", "East-West Corridor", [{ set_title: "Opening rapport", summary: "This caregiver is patient. Kind. Third." }]);

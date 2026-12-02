@@ -24,7 +24,7 @@ interface UserWithProgress {
   id: string;
   email: string;
   full_name: string;
-  role: 'family' | 'professional' | 'community' | 'admin';
+  role: 'family' | 'professional' | 'community' | 'agency' | 'admin';
   journey_progress?: {
     current_step: number;
     total_steps: number;

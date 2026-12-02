@@ -3,7 +3,7 @@ export interface TavaraState {
   isOpen: boolean;
   isMinimized: boolean;
   hasUnreadNudges: boolean;
-  currentRole: 'guest' | 'family' | 'professional' | 'community' | 'admin' | null;
+  currentRole: 'guest' | 'family' | 'professional' | 'community' | 'agency' | 'admin' | null;
 }
 
 export interface AssistantNudge {

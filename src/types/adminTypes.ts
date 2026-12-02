@@ -20,7 +20,7 @@ export interface UserWithProgress {
   id: string;
   email: string;
   full_name: string;
-  role: 'family' | 'professional' | 'community' | 'admin';
+  role: 'family' | 'professional' | 'community' | 'agency' | 'admin';
   email_verified: boolean;
   last_login_at: string;
   created_at: string;

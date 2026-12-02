@@ -28,7 +28,7 @@ export function AdminUserJourneyDashboard() {
     id: profile.id,
     email: profile.email || 'No email',
     full_name: profile.full_name || 'Unknown User',
-    role: profile.role as 'family' | 'professional' | 'community' | 'admin',
+    role: profile.role as 'family' | 'professional' | 'community' | 'agency' | 'admin',
     email_verified: true, // Assume verified for existing users
     last_login_at: profile.updated_at || profile.created_at,
     created_at: profile.created_at,

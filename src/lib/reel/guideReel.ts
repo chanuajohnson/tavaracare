@@ -145,7 +145,37 @@ Search tavara.care
 Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
 };
 
-export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, WHAT_IS_TAVARA];
+export const AGENCY_GUIDE: GuideReel = {
+  id: "agency_guide",
+  label: "Tavara for care agencies",
+  slides: [
+    { kicker: "For care agencies", title: "Run your care operations on Tavara", body: "Dispatch, shifts, medication and payments in one place." },
+    { kicker: "Care plans", title: "One care plan per family", body: "Care needs, schedule, duties and goals for each household. Every caregiver works from the same plan." },
+    { kicker: "Dispatch", title: "Assign the right caregiver", body: "See who is available by area and schedule. Assign caregivers to a family's care team in a few taps." },
+    { kicker: "Shifts", title: "Every shift on one calendar", body: "Plan day, evening and live-in shifts. Caregivers request cover and fill-ins claim open shifts." },
+    { kicker: "Medication", title: "Medication tracked dose by dose", body: "Medication lists per family. Caregivers record each dose with the time and who gave it." },
+    { kicker: "Daily care logs", title: "Families see each shift", body: "Caregivers complete a shift checklist and notes. Families read them and leave feedback." },
+    { kicker: "Payment records", title: "Clear records and payment slips", body: "Work logs, hours and expenses roll up into payment records per caregiver. Monthly summaries are ready for your accounts." },
+    { kicker: "Your team", title: "Screening and documents in one place", body: "Screening answers, references, ID and certificates stored securely for each caregiver." },
+    { kicker: "Try it", title: "Test Tavara with one family", body: "Set up one care plan and see how it runs." },
+    { kicker: "Start today", title: "tavara.care/auth", body: "Sign up and choose Care Agency." },
+  ],
+  caption: `Care agencies: run your day to day care operations on Tavara 🤝
+
+• Care plans for each family: needs, schedule and duties
+• Dispatch: assign available caregivers by area and schedule
+• Shifts on one calendar, with cover requests and fill-ins
+• Medication tracked dose by dose
+• Daily care logs families can read
+• Payment records and slips from work logs, hours and expenses
+• Caregiver screening, references and documents stored securely
+
+Test it with one family first.
+Sign up at tavara.care/auth and choose Care Agency.
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, WHAT_IS_TAVARA, AGENCY_GUIDE];
 
 /** Build a screening highlight reel from name-free summaries. */
 export function buildScreeningReel(ref: string, area: string, sets: { set_title: string; summary: string }[]): GuideReel {

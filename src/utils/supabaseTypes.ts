@@ -6,7 +6,7 @@ import { PostgrestError } from '@supabase/supabase-js';
 export type Json = string | number | boolean | null | { [key: string]: Json } | Json[];
 
 // Re-export UserRole from the correct location
-export type UserRole = 'family' | 'professional' | 'community' | 'admin';
+export type UserRole = 'family' | 'professional' | 'community' | 'agency' | 'admin';
 
 // Define generic Table Row types from Database definition
 export type Tables = Database['public']['Tables'];

@@ -1,5 +1,5 @@
 
-export type UserRole = 'family' | 'professional' | 'community' | 'admin';
+export type UserRole = 'family' | 'professional' | 'community' | 'agency' | 'admin';
 
 export interface Profile {
   id: string;
