@@ -54,3 +54,11 @@
 - [x] Check all six Kyra screening links under signed-out database access and preserve saved answers; add recovery actions and provide one combined response. Her exact failing link/browser state was unavailable, so the reported failure was not reproduced.
 - [x] Confirm recorded App tools payment on 1 December 2026, renewal on 1 January 2027, six active caregivers, and saved assessment/story; pass payment, document, completion and access regressions.
 - [ ] Verify real signed-in family/caregiver flows. Blocked: user-managed Supabase does not provide sandbox sign-in.
+
+## Caregiver-controlled release and family match requests
+- [ ] Add first-set screening disclosure explaining Tavara and paid-family review of submitted answers.
+- [ ] Keep screening accessible but require caregiver Open profile release for early certificate, police certificate and reference review; preserve ID readiness rules.
+- [ ] Offer optional monthly Open profile during document upload with clear consent, benefits and payment steps.
+- [ ] Repair document opening without leaving blank windows.
+- [ ] Add a definite family match request visible to the caregiver without replacing automated matches.
+- [ ] Test access boundaries, matching and preview behaviour; record signed-in verification limits.
