@@ -5,6 +5,13 @@ import { Heart, MessageCircle, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { activeLayer } from '@/lib/family/familyLayers';
+
+const openSupport = () => {
+  window.dispatchEvent(new Event('tavara:open-support'));
+  document.getElementById('support-layer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 /**
  * Shown when an admin has moved a family to the Free plan after a cancellation.
@@ -34,7 +41,16 @@ export const FreePlanReturnBanner: React.FC = () => {
     };
   }, [user?.id]);
 
-  if (status !== 'free_only') return null;
+  const { data: layerRow } = useQuery({
+    queryKey: ['family-layer', user?.id], enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await (supabase.from('family_layer_access' as any) as any).select('*').eq('family_id', user!.id).maybeSingle();
+      return data ?? null;
+    },
+  });
+
+  // Hidden once the family is on an active paid support layer: the plan card covers it.
+  if (status !== 'free_only' || activeLayer(layerRow as any)) return null;
 
   return (
     <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/10 mb-6">
@@ -46,18 +62,17 @@ export const FreePlanReturnBanner: React.FC = () => {
               We're still here for you{firstName ? `, ${firstName}` : ''} 💙
             </h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              Your active subscription is paused. Whenever you're ready, you can restart with a
-              one-time Caregiver Matching &amp; Placement and reactivate your weekly care
-              management plan. We'd love to walk this next step with you — at your pace.
+              Your plan is paused. Whenever you're ready, choose a support layer below to
+              see caregiver contact details again. We'd love to walk this next step with you, at your pace.
             </p>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-          <Button asChild size="sm">
-            <Link to="/family/billing">
+          <Button size="sm" asChild>
+            <a href="#support-layer" onClick={openSupport}>
               <RotateCcw className="h-4 w-4 mr-2" />
               Restart Matching
-            </Link>
+            </a>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link to="/support">

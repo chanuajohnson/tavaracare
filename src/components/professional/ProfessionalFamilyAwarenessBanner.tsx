@@ -54,7 +54,7 @@ export function ProfessionalFamilyAwarenessBanner() {
               </p>
             </div>
           </div>
-          <Link to="/caregiver/matching" className="shrink-0">
+          <Link to="/urgent-families" className="shrink-0">
             <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto">
               Browse Families
               <ArrowRight className="h-3 w-3 ml-1" />
