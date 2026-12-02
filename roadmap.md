@@ -56,9 +56,10 @@
 - [ ] Verify real signed-in family/caregiver flows. Blocked: user-managed Supabase does not provide sandbox sign-in.
 
 ## Caregiver-controlled release and family match requests
-- [ ] Add first-set screening disclosure explaining Tavara and paid-family review of submitted answers.
-- [ ] Keep screening accessible but require caregiver Open profile release for early certificate, police certificate and reference review; preserve ID readiness rules.
-- [ ] Offer optional monthly Open profile during document upload with clear consent, benefits and payment steps.
-- [ ] Repair document opening without leaving blank windows.
-- [ ] Add a definite family match request visible to the caregiver without replacing automated matches.
-- [ ] Test access boundaries, matching and preview behaviour; record signed-in verification limits.
+- [x] Add first-set screening disclosure explaining Tavara and paid-family review of submitted answers.
+- [x] Keep screening accessible but require caregiver Open profile release for early certificate, police certificate and reference review; preserve ID readiness rules and active-team access.
+- [x] Offer optional monthly Open profile during document upload with clear consent, benefits and payment steps.
+- [x] Replace blank popup navigation with permission-checked document download and an in-app viewer.
+- [x] Add a definite family match request visible in the existing caregiver inbox without replacing automated matches; enable scoped live request updates.
+- [x] Test access boundaries and preview behaviour; record signed-in verification limits in docs/caregiver-release-verification.md.
+- [ ] Verify signed-in subscription request, private-file opening and family request/acceptance end-to-end. Blocked: no sandbox sign-in for user-managed Supabase.

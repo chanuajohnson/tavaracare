@@ -64,7 +64,7 @@ export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }
   useEffect(() => () => { if (documentViewer) URL.revokeObjectURL(documentViewer.url); }, [documentViewer]);
 
   if (!data) return <div role="status" className="py-4 text-sm text-muted-foreground">{error ? <><p role="alert">{error}</p><Button variant="outline" size="sm" onClick={() => setRefresh(v => v + 1)}>Try again</Button></> : <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Loading review details</span>}</div>;
-  if (data.access === "locked") return <p className="border-y py-4 text-sm text-muted-foreground">Sign in with confirmed family support access to review contact details, screening answers, references and certificates. These are also available to signed-in families when the caregiver has an active Open profile. Identification stays private until you are ready to engage that caregiver.</p>;
+  if (data.access === "locked") return <p className="border-y py-4 text-sm text-muted-foreground">Sign in with confirmed family support access to review contact details and screening answers, or use access through an active caregiver Open profile. Early references and certificates require caregiver release through Open profile. Active care teams retain verification access. Identification stays private until you are ready to engage that caregiver.</p>;
 
   const stage = data.stage ?? "vetting";
   const released = canReviewMaterials(data.access, data.materials_released, data.active_care);

@@ -5,11 +5,20 @@ import { Button } from "@/components/ui/button";
 import { HeartHandshake, Loader2 } from "lucide-react";
 import { matchRequestLabel } from "@/lib/family/matchRequest";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 export function FamilyMatchRequestButton({ caregiverId }: { caregiverId: string }) {
   const { user, userRole } = useAuth();
   const qc = useQueryClient();
   const queryKey = ["family-match-request", user?.id, caregiverId];
+  useEffect(() => {
+    if (!user || userRole !== "family") return;
+    const channel = supabase.channel(`family-match-request-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "caregiver_chat_requests", filter: `family_user_id=eq.${user.id}` }, () => {
+        qc.invalidateQueries({ queryKey: ["family-match-request", user.id, caregiverId] });
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, userRole, caregiverId, qc]);
   const { data: request, isLoading, error } = useQuery({
     queryKey, enabled: Boolean(user && userRole === "family"),
     queryFn: async () => {
