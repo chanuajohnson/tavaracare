@@ -10,6 +10,8 @@ import { useAuthNavigation } from '@/hooks/auth/useAuthNavigation';
 import { useProfileCompletion } from '@/hooks/auth/useProfileCompletion';
 import { useAuthRedirection } from '@/hooks/auth/useAuthRedirection';
 import { useFeatureUpvote } from '@/hooks/auth/useFeatureUpvote';
+import { getViewAs, installViewAsGuard } from '@/lib/admin/viewAs';
+import { ViewAsBanner } from '@/components/admin/view-as/ViewAsBanner';
 import { shouldSkipRedirectForCurrentFlow, AUTH_FLOW_FLAGS, hasAuthFlowFlag } from '@/utils/authFlowUtils';
 
 interface AuthContextType {
@@ -404,6 +406,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       checkPendingUpvote,
       isProfileComplete
     }}>
+      {userRole === 'admin' && <ViewAsBanner />}
       {children}
     </AuthContext.Provider>
   );
@@ -413,6 +416,21 @@ export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
+  }
+  // Admin look-only "View as": only an admin session can switch the user shown.
+  const viewAs = context.userRole === 'admin' && context.user ? getViewAs() : null;
+  if (viewAs) {
+    installViewAsGuard();
+    return {
+      ...context,
+      user: {
+        ...context.user,
+        id: viewAs.userId,
+        email: viewAs.email ?? '',
+        user_metadata: { full_name: viewAs.name },
+      } as User,
+      userRole: viewAs.role as UserRole,
+    };
   }
   return context;
 };

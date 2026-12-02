@@ -1,3 +1,4 @@
+import { getViewAs } from '@/lib/admin/viewAs';
 import { useLocation } from 'react-router-dom';
 import { User } from '@supabase/supabase-js';
 import { UserRole } from '@/types/database';
@@ -17,6 +18,8 @@ export const useAuthRedirection = (
 
   const handlePostLoginRedirection = async () => {
     if (!user || isRedirectingRef.current) return;
+    // Admin look-only "View as": stay on the viewed user's dashboard.
+    if (getViewAs()) return;
 
     // Skip redirect on reset password page
     if (location.pathname.includes('/auth/reset-password/confirm')) {

@@ -17,7 +17,8 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Settings, Gift, Lock, Ban, Trash2, RotateCcw } from 'lucide-react';
+import { Settings, Gift, Lock, Ban, Trash2, RotateCcw, Eye } from 'lucide-react';
+import { startViewAs } from '@/lib/admin/viewAs';
 import {
   useUserAccountStatus,
   AccountActionType,
@@ -131,6 +132,13 @@ export const ManageUserMenu: React.FC<ManageUserMenuProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="w-56 z-50 bg-popover"
         >
+          <DropdownMenuItem
+            onSelect={() => startViewAs({ userId, role: userRole, name: userFullName })}
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            View as (look only)
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {ACTIONS.map((a) => (
             <DropdownMenuItem
               key={a.type}
