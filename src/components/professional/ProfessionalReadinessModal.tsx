@@ -1,4 +1,5 @@
 
+import { supabase } from '@/integrations/supabase/client';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useNavigate } from 'react-router-dom';
@@ -52,11 +53,12 @@ export const ProfessionalReadinessModal = ({
       setIsLoading(true);
       console.log('[ProfessionalReadinessModal] Starting status check for user:', user.id);
       
-      const [profile, documents, references, screenings] = await Promise.all([
+      const [profile, documents, references, screenings, sessionsRes] = await Promise.all([
         fetchProfileData(user.id),
         fetchDocuments(user.id),
         fetchReferences(user.id),
-        fetchScreenings(user.id)
+        fetchScreenings(user.id),
+        supabase.from('screening_sessions').select('status').eq('professional_id', user.id)
       ]);
 
       console.log('[ProfessionalReadinessModal] Fetched data:', {
@@ -77,7 +79,7 @@ export const ProfessionalReadinessModal = ({
       const hasCertificate = documentTypes.includes('certificate');
       const hasBackgroundCheck = documentTypes.includes('background_check');
       const refsComplete = hasRequiredReferences(references);
-      const screeningPassed = hasPassedScreening(screenings);
+      const screeningPassed = hasPassedScreening(screenings, (sessionsRes.data as { status: string }[] | null) ?? []);
       
       const newReadinessChecks = {
         profileComplete,
@@ -347,17 +349,21 @@ export const ProfessionalReadinessModal = ({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-gray-800 text-base">Screening Questions</p>
-                    <p className="text-sm text-gray-600">Families read your answers when choosing a caregiver</p>
+                    <p className="text-sm text-gray-600">
+                      {readinessChecks.hasScreeningPassed
+                        ? "Done. Families with paid access can read your answers. You don't need to do anything else here."
+                        : "Answer the question sets. Families with paid access read your answers when choosing a caregiver, so finishing them helps families decide."}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2 flex-shrink-0">
                   {readinessChecks.hasScreeningPassed ? (
                     <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
-                      Passed
+                      Answered
                     </Badge>
                   ) : (
                     <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-amber-200">
-                      Awaiting
+                      To do
                     </Badge>
                   )}
                 </div>
