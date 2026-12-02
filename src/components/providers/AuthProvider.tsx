@@ -412,6 +412,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+let viewAsUserCache: { key: string; user: User } | null = null;
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -421,14 +423,22 @@ export const useAuth = () => {
   const viewAs = context.userRole === 'admin' && context.user ? getViewAs() : null;
   if (viewAs) {
     installViewAsGuard();
+    // Reuse one viewed-user object so effects keyed on `user` don't re-run every render (infinite loading).
+    const key = `${context.user.id}:${viewAs.userId}`;
+    if (!viewAsUserCache || viewAsUserCache.key !== key) {
+      viewAsUserCache = {
+        key,
+        user: {
+          ...context.user,
+          id: viewAs.userId,
+          email: viewAs.email ?? '',
+          user_metadata: { full_name: viewAs.name },
+        } as User,
+      };
+    }
     return {
       ...context,
-      user: {
-        ...context.user,
-        id: viewAs.userId,
-        email: viewAs.email ?? '',
-        user_metadata: { full_name: viewAs.name },
-      } as User,
+      user: viewAsUserCache.user,
       userRole: viewAs.role as UserRole,
     };
   }
