@@ -178,6 +178,7 @@ export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: G
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const k = H < 1500 ? 0.78 : 1;
   const { index, slide, localT } = slideAt(reel, t);
+  if (!slide) { ctx.fillStyle = "#1b5e8a"; ctx.fillRect(0, 0, W, H); return; }
   const font = "Inter, system-ui, sans-serif";
   ctx.fillStyle = index % 2 ? "#0f3d5c" : "#1b5e8a";
   ctx.fillRect(0, 0, W, H);

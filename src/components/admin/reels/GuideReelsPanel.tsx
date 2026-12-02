@@ -62,7 +62,7 @@ export function GuideReelsPanel() {
 
   const [slides, setSlides] = useState<GuideSlide[]>([]);
   useEffect(() => { setCaption(baseReel?.caption ?? ""); setSlides(baseReel?.slides.map((x) => ({ ...x })) ?? []); setT(0); }, [baseReel]);
-  const reel: GuideReel | null = useMemo(() => (baseReel ? { ...baseReel, slides } : null), [baseReel, slides]);
+  const reel: GuideReel | null = useMemo(() => (baseReel ? { ...baseReel, slides: slides.length === baseReel.slides.length ? slides : baseReel.slides } : null), [baseReel, slides]);
   const [aspect, setAspect] = useState<GuideAspect>("vertical");
   const size = guideSize(aspect);
   const [sound, setSound] = useState<GuideSound>("soft_chimes");
