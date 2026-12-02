@@ -26,26 +26,27 @@ function tone(ac: BaseAudioContext, out: AudioNode, f: number, t0: number, dur: 
 
 /**
  * Schedule sound from reel time `from` to `total`. Returns a stop() function.
- * `slideSeconds` sets where transitions fall.
+ * `starts` holds each slide start time, so transitions follow slide timing.
  */
-export function playGuideSound(ac: AudioContext, dest: AudioNode, kind: GuideSound, from: number, total: number, slideSeconds: number): () => void {
+export function playGuideSound(ac: AudioContext, dest: AudioNode, kind: GuideSound, from: number, total: number, starts: number[]): () => void {
   if (kind === "none") return () => {};
   const master = ac.createGain(); master.gain.value = 0.9;
   const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
   master.connect(lp).connect(dest);
   const now = ac.currentTime + 0.05;
   const oscs: OscillatorNode[] = [];
-  const first = Math.floor(from / slideSeconds);
-  const last = Math.ceil(total / slideSeconds);
-  for (let i = first; i < last; i++) {
-    const start = Math.max(0, i * slideSeconds - from);
-    const t0 = now + start; const dur = Math.min(slideSeconds, total - i * slideSeconds) + 0.6;
+  for (let i = 0; i < starts.length - 1; i++) {
+    const s0 = starts[i], s1 = Math.min(total, starts[i + 1]);
+    if (s1 <= from) continue;
+    const slideSeconds = s1 - s0;
+    const start = Math.max(0, s0 - from);
+    const t0 = now + start; const dur = Math.min(slideSeconds, s1 - Math.max(from, s0)) + 0.6;
     const chord = CHORDS[i % CHORDS.length];
     if (kind === "warm_pad" || kind === "soft_chimes") {
       chord.forEach((f) => oscs.push(tone(ac, master, f / 2, t0, dur, 0.05, "sine", 0.8)));
       chord.slice(0, 2).forEach((f) => oscs.push(tone(ac, master, f, t0, dur, 0.02, "triangle", 1)));
     }
-    if (kind === "soft_chimes" && start >= 0 && i * slideSeconds >= from) {
+    if (kind === "soft_chimes" && start >= 0 && s0 >= from) {
       oscs.push(tone(ac, master, BELLS[i % BELLS.length] * 2, t0, 1.8, 0.05, "sine", 0.01));
     }
     if (kind === "gentle_pulse") {

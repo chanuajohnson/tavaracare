@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { containsUnsafe } from "@/lib/reel/redact";
 import { download } from "@/lib/reel/export";
 import {
-  GUIDE_REELS, guideSize, SLIDE_SECONDS, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
+  GUIDE_REELS, guideSize, slideStarts, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
 } from "@/lib/reel/guideReel";
 
 type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
@@ -85,7 +85,7 @@ export function GuideReelsPanel() {
     if (!playing || !reel) return;
     const a = ac(); a.resume();
     const from = tRef.current >= total ? 0 : tRef.current;
-    const stop = playGuideSound(a, a.destination, sound, from, total, SLIDE_SECONDS);
+    const stop = playGuideSound(a, a.destination, sound, from, total, slideStarts(reel));
     const start = performance.now() - from * 1000; let raf = 0;
     const tick = () => {
       const now = (performance.now() - start) / 1000;
@@ -111,7 +111,7 @@ export function GuideReelsPanel() {
     if (sound !== "none") {
       const a = ac(); await a.resume();
       const dest = a.createMediaStreamDestination();
-      stopSound = playGuideSound(a, dest, sound, 0, total, SLIDE_SECONDS);
+      stopSound = playGuideSound(a, dest, sound, 0, total, slideStarts(reel));
       audioTrack = dest.stream.getAudioTracks()[0] ?? null;
     }
     setBusy(0);
@@ -201,7 +201,7 @@ export function GuideReelsPanel() {
                   <div key={i} className="rounded-md border p-2 space-y-2">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold text-muted-foreground">Slide {i + 1}</p>
-                      <Button size="sm" variant="ghost" onClick={() => { setT(i * SLIDE_SECONDS + 0.5); setPlaying(false); }}>Show in preview</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { if (reel) setT(slideStarts(reel)[i] + 0.5); setPlaying(false); }}>Show in preview</Button>
                     </div>
                     <Input aria-label={`Slide ${i + 1} small label`} value={sl.kicker ?? ""} placeholder="Small label (optional)" onChange={(e) => editSlide(i, "kicker", e.target.value)} />
                     <Input aria-label={`Slide ${i + 1} title`} value={sl.title} placeholder="Title" onChange={(e) => editSlide(i, "title", e.target.value)} />

@@ -8,7 +8,23 @@ export type GuideReel = { id: string; label: string; slides: GuideSlide[]; capti
 export const GUIDE_W = 1080;
 export const GUIDE_H = 1920;
 export const SLIDE_SECONDS = 2.6;
-export const guideDuration = (r: GuideReel) => r.slides.length * SLIDE_SECONDS;
+/** Reading time per slide: about 3 words a second plus a pause, so longer slides stay on screen longer. */
+export function slideSeconds(sl: GuideSlide): number {
+  const words = `${sl.kicker ?? ""} ${sl.title ?? ""} ${sl.body ?? ""}`.trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(10, Math.max(SLIDE_SECONDS + 1, 2 + words / 3));
+}
+/** Start time of each slide, plus the total at the end. */
+export function slideStarts(r: GuideReel): number[] {
+  const out = [0];
+  for (const sl of r.slides) out.push(out[out.length - 1] + slideSeconds(sl));
+  return out;
+}
+export const guideDuration = (r: GuideReel) => slideStarts(r)[r.slides.length] ?? 0;
+/** Splits slide body text into short bullet points, one per sentence. */
+export function bodyBullets(body?: string): string[] {
+  if (!body) return [];
+  return body.split(/(?<=[.!?])\s+/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean);
+}
 
 const CHANNEL = "https://whatsapp.com/channel/0029VbALSFFKgsO0yyEfAA1H";
 
@@ -156,8 +172,10 @@ export function firstSentences(text: string, n: number): string {
 }
 
 export function slideAt(reel: GuideReel, t: number) {
-  const i = Math.min(reel.slides.length - 1, Math.max(0, Math.floor(t / SLIDE_SECONDS)));
-  return { index: i, slide: reel.slides[i], localT: (t - i * SLIDE_SECONDS) / SLIDE_SECONDS };
+  const starts = slideStarts(reel); let i = 0;
+  while (i < reel.slides.length - 1 && t >= starts[i + 1]) i++;
+  const len = (starts[i + 1] ?? starts[i] + 1) - starts[i];
+  return { index: i, slide: reel.slides[i], localT: Math.max(0, (t - starts[i]) / len) };
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
@@ -186,8 +204,12 @@ export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: G
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   const maxW = W - 180;
   ctx.font = `800 ${92 * k}px ${font}`; const titleLines = wrap(ctx, slide.title || "", maxW);
-  ctx.font = `500 ${54 * k}px ${font}`; const bodyLines = slide.body ? wrap(ctx, slide.body, maxW).slice(0, 8) : [];
-  const blockH = (slide.kicker ? 100 * k : 0) + titleLines.length * 110 * k + (bodyLines.length ? 30 * k + bodyLines.length * 72 * k : 0);
+  ctx.font = `500 ${54 * k}px ${font}`; const bullets = bodyBullets(slide.body);
+  const useBullets = bullets.length > 1;
+  const bodyLines: { text: string; bullet: boolean }[] = [];
+  for (const b of bullets) wrap(ctx, b, useBullets ? maxW - 70 * k : maxW).forEach((text, j) => bodyLines.push({ text, bullet: useBullets && j === 0 }));
+  bodyLines.splice(9);
+  const blockH = (slide.kicker ? 100 * k : 0) + titleLines.length * 110 * k + (bodyLines.length ? 30 * k + bodyLines.length * 72 * k + (useBullets ? bullets.length * 14 * k : 0) : 0);
   const footer = 300 * k;
   let y = Math.max(60, (H - footer - blockH) / 2) - (1 - a) * 40;
   ctx.globalAlpha = a;
@@ -196,7 +218,15 @@ export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: G
   for (const l of titleLines) { ctx.fillText(l, W / 2, y); y += 110 * k; }
   if (bodyLines.length) {
     y += 30 * k; ctx.font = `500 ${54 * k}px ${font}`; ctx.fillStyle = "#dbe9f4";
-    for (const l of bodyLines) { ctx.fillText(l, W / 2, y); y += 72 * k; }
+    if (useBullets) {
+      ctx.textAlign = "left";
+      const bx = Math.max(90, W / 2 - Math.max(...bodyLines.map((l) => ctx.measureText(l.text).width)) / 2 - 35 * k);
+      for (const l of bodyLines) {
+        if (l.bullet) { y += 14 * k; ctx.fillStyle = "#f6c560"; ctx.beginPath(); ctx.arc(bx + 14 * k, y + 30 * k, 10 * k, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#dbe9f4"; }
+        ctx.fillText(l.text, bx + 50 * k, y); y += 72 * k;
+      }
+      ctx.textAlign = "center";
+    } else for (const l of bodyLines) { ctx.fillText(l.text, W / 2, y); y += 72 * k; }
   }
   ctx.globalAlpha = 1;
   const n = reel.slides.length; const gap = 34 * k; const x0 = W / 2 - ((n - 1) * gap) / 2;

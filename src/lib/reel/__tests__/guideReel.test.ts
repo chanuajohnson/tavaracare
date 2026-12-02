@@ -26,3 +26,22 @@ describe("guide reels", () => {
     expect(r.caption).toContain("She is reliable.");
   });
 });
+
+import { slideSeconds as _ss, bodyBullets as _bb, slideAt as _sa, guideDuration as _gd } from "../guideReel";
+describe("guide reel reading time and bullets", () => {
+  test("wordier slides stay on screen longer", () => {
+    expect(_ss({ title: "Hi" })).toBeLessThan(_ss({ title: "Hi", body: "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen" }));
+  });
+  test("each slide shows for at least 3.6 seconds and at most 10", () => {
+    expect(_ss({ title: "Hi" })).toBeGreaterThanOrEqual(3.6);
+    expect(_ss({ title: "x ".repeat(200) })).toBe(10);
+  });
+  test("body sentences become bullets", () => {
+    expect(_bb("Pay by bank transfer. Once confirmed, details open.")).toEqual(["Pay by bank transfer", "Once confirmed, details open"]);
+  });
+  test("slideAt follows variable timing", () => {
+    const reel = { id: "x", title: "x", caption: "", slides: [{ title: "a" }, { title: "b" }] } as never;
+    expect(_sa(reel, _gd(reel) - 0.01).index).toBe(1);
+    expect(_sa(reel, 0).index).toBe(0);
+  });
+});
