@@ -106,7 +106,8 @@ function drawScene(ctx: CanvasRenderingContext2D, id: SceneId, lt: number, spec:
   background(ctx, id, lt, spec, a);
   const T = spec.text;
   if (id === "hook") {
-    headline(ctx, [T.hook1, T.hook2], 1000, 96, ink, font, easeOutCubic(ease(lt, 0.05, 0.4)));
+    // Opening text is fully drawn from frame 0 so the first frame works as the post cover.
+    headline(ctx, [T.hook1, T.hook2], 1000, 96, ink, font, 1);
   } else if (id === "map") {
     headline(ctx, [spec.need?.area ?? "Trinidad & Tobago"], SAFE_TOP + 40, 88, ink, font, easeOutCubic(ease(lt, 0, 0.25)));
     ctx.save();

@@ -232,7 +232,8 @@ export function drawGuideFrame(ctx: CanvasRenderingContext2D, t: number, reel: G
   const font = "Inter, system-ui, sans-serif";
   ctx.fillStyle = index % 2 ? "#0f3d5c" : "#1b5e8a";
   ctx.fillRect(0, 0, W, H);
-  const a = Math.min(1, localT * 5);
+  // First slide is fully drawn from frame 0 so platforms use the opening text as the cover, never a blank box.
+  const a = index === 0 ? 1 : Math.min(1, localT * 5);
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   const maxW = W - 180;
   ctx.font = `800 ${92 * k}px ${font}`; const titleLines = wrap(ctx, slide.title || "", maxW);
