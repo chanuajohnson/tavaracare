@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { MessageSquare, Users, Calendar, TrendingUp, BarChart, BarChart3, Clock, Video, MessageCircle, Settings, UserCheck, MapPin, Link2, Shield, HeartHandshake, ClipboardCheck, DollarSign, Tag, Calculator, FileText, ShieldCheck, Film } from "lucide-react";
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
+import { AdminFocusBoard } from "@/components/admin/AdminFocusBoard";
 import { QuizLeadsPanel } from "@/components/admin/QuizLeadsPanel";
 import { FeatureInterestTracker } from "@/components/admin/FeatureInterestTracker";
 import { FeedbackManagement } from "@/components/admin/FeedbackManagement";
@@ -142,6 +143,8 @@ export default function AdminDashboard() {
           Manage users, monitor engagement, and track platform health.
         </p>
       </div>
+
+      <AdminFocusBoard />
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-8">
