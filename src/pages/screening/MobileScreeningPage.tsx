@@ -142,6 +142,18 @@ export default function MobileScreeningPage() {
         }
       }
 
+      // Sets open one at a time: a signed-in caregiver who opens a later set
+      // before finishing an earlier one is sent back to their progress page.
+      if (data.siblings && data.status !== 'completed' && data.status !== 'reviewed') {
+        const idx = data.siblings.findIndex((s: any) => s.id === data.id);
+        const earlierOpen = data.siblings.slice(0, Math.max(idx, 0)).some((s: any) => s.status !== 'completed' && s.status !== 'reviewed');
+        const { data: authData } = await supabase.auth.getSession();
+        if (earlierOpen && authData?.session?.user?.id === data.professional_id) {
+          navigate('/professional/screening', { replace: true });
+          return;
+        }
+      }
+
       if (data.status === 'completed' || data.status === 'reviewed') {
         // Redirect authenticated users to the progress page
         // so they can see remaining sessions and continue

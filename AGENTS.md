@@ -19,3 +19,5 @@
 - Guide reel Open profile copy comes from OPEN_PROFILE_GUIDE in src/lib/professional/openProfile.ts, so reels update when the rules change; slide timing is auto (3-7s by text) unless the admin sets seconds.
 - Admin Today's focus board (src/lib/admin/focusBoard.ts + AdminFocusBoard on /dashboard/admin) classifies people by stage client-side and nudges by mailto/copy, because no email-sending service is connected yet.
 - Admin View as (src/lib/admin/viewAs.ts): look-only; useAuth swaps user only when the real role is admin, and a fetch guard blocks every non-read request, because admins must never change a user's data while viewing.
+- Screening sets are self-serve: ensure_my_screening_sessions creates a caregiver's missing sets in fixed order, and only the next unfinished set opens, because admins no longer send screening links by WhatsApp.
+- Admin visit-scheduling alert counts only families with an active 'coordination' layer, because other families arrange visits with caregivers themselves.

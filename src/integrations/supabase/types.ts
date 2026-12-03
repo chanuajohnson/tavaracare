@@ -7702,6 +7702,10 @@ export type Database = {
           issue: string
         }[]
       }
+      ensure_my_screening_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       ensure_reel_ref: { Args: { _profile_id: string }; Returns: string }
       family_can_view_caregiver_document: {
         Args: { p_path: string }

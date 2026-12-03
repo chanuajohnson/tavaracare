@@ -33,6 +33,9 @@ const ProfessionalScreeningLandingPage = () => {
 
   const fetchScreeningSessions = async () => {
     try {
+      // Caregivers no longer wait for an admin invite: create any missing
+      // question sets for this caregiver, in the standard order.
+      const { data: created } = await (supabase.rpc as any)("ensure_my_screening_sessions");
       const { data: sessionsData, error: sessionsError } = await supabase
         .from("screening_sessions")
         .select("id, status, access_token, template_id")
@@ -71,6 +74,11 @@ const ProfessionalScreeningLandingPage = () => {
       }));
 
       setSessions(enrichedSessions);
+      // First visit: sets were just created, so go straight to set 1.
+      if ((created ?? 0) > 0 && enrichedSessions.every(s => s.status === "pending")) {
+        navigate(`/screening/${enrichedSessions[0].access_token}`, { replace: true });
+        return;
+      }
     } catch (err) {
       console.error("Error:", err);
     } finally {
@@ -133,11 +141,10 @@ const ProfessionalScreeningLandingPage = () => {
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
                   <Clock className="h-8 w-8 text-amber-600" />
                 </div>
-                <CardTitle className="text-2xl">Screening Not Yet Assigned</CardTitle>
+                <CardTitle className="text-2xl">Screening questions not loaded</CardTitle>
                 <CardDescription className="text-base mt-2">
-                  Your screening interview has not been assigned yet. The Tavara team will prepare your 
-                  screening questions and notify you when it's time. In the meantime, make sure you've 
-                  completed all previous steps in your onboarding journey.
+                  We could not load your screening questions just now. Please go back to your dashboard
+                  and try again in a moment.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -294,8 +301,10 @@ const ProfessionalScreeningLandingPage = () => {
               const isCompleted = session.status === "completed" || session.status === "reviewed";
               const isInProgress = session.status === "in_progress";
               const isPending = session.status === "pending";
-              const canStart = isPending || isInProgress;
               const isNextSession = nextSession?.id === session.id;
+              // One set at a time: only the next unfinished set can be opened.
+              const canStart = (isPending || isInProgress) && isNextSession;
+              const isLocked = !isCompleted && !isNextSession;
 
               return (
                 <motion.div
@@ -317,7 +326,7 @@ const ProfessionalScreeningLandingPage = () => {
                             {session.question_count ? (
                               <span className="text-xs text-muted-foreground">{session.question_count} questions</span>
                             ) : null}
-                            {getStatusBadge(session.status)}
+                            {isLocked ? <span className="text-xs text-muted-foreground">Opens after the set before it</span> : getStatusBadge(session.status)}
                           </div>
                         </div>
                       </div>

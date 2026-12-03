@@ -4,9 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Copy, Mail, Target } from "lucide-react";
-import { toast } from "sonner";
-import { STAGES, stageOf, mailtoFor, firstName, type FocusPerson, type StageId } from "@/lib/admin/focusBoard";
+import { ChevronDown, Mail, MessageCircle, Target } from "lucide-react";
+import { STAGES, stageOf, mailtoFor, whatsappFor, type FocusPerson, type StageId } from "@/lib/admin/focusBoard";
 
 /** Daily view of where every family and caregiver is, sorted by what is closest to a paid plan. */
 export function AdminFocusBoard() {
@@ -46,17 +45,11 @@ export function AdminFocusBoard() {
     return [...g.entries()].sort((a, b) => STAGES[a[0]].priority - STAGES[b[0]].priority);
   }, [people]);
 
-  const copyEmail = async (p: FocusPerson) => {
-    const s = STAGES[stageOf(p)];
-    await navigator.clipboard.writeText(`To: ${p.email ?? ""}\nSubject: ${s.subject}\n\n${s.body(firstName(p.full_name))}`);
-    toast.success("Email copied. Paste it into Gmail.");
-  };
-
   return (
     <Card className="mb-8">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Target className="h-5 w-5" /> Today's focus</CardTitle>
-        <CardDescription>Where every family and caregiver is, with the stages closest to a paid plan first. Email opens a ready-made nudge in your mail app.</CardDescription>
+        <CardDescription>Where every family and caregiver is, with the stages closest to a paid plan first. WhatsApp and Email open a ready-made nudge for their stage.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {!people && <p className="text-sm text-muted-foreground">Loading…</p>}
@@ -77,6 +70,7 @@ export function AdminFocusBoard() {
               <CollapsibleContent className="border-t divide-y">
                 {list.map((p) => {
                   const mail = mailtoFor(p);
+                  const wa = whatsappFor(p);
                   return (
                     <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3">
                       <div className="min-w-0 text-sm">
@@ -85,7 +79,7 @@ export function AdminFocusBoard() {
                       </div>
                       <div className="flex gap-2 shrink-0">
                         {mail && <Button size="sm" variant="outline" asChild><a href={mail}><Mail className="h-4 w-4 mr-1" /> Email nudge</a></Button>}
-                        {p.email && <Button size="sm" variant="ghost" onClick={() => copyEmail(p)}><Copy className="h-4 w-4 mr-1" /> Copy</Button>}
+                        {wa && <Button size="sm" asChild><a href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 mr-1" /> WhatsApp nudge</a></Button>}
                       </div>
                     </div>
                   );

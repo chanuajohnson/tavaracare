@@ -73,3 +73,14 @@ export function mailtoFor(p: FocusPerson): string | null {
   const s = STAGES[stageOf(p)];
   return `mailto:${p.email}?subject=${encodeURIComponent(s.subject)}&body=${encodeURIComponent(s.body(firstName(p.full_name)))}`;
 }
+
+/** wa.me link with the same stage nudge; null when no usable WhatsApp number. */
+export function whatsappFor(p: FocusPerson): string | null {
+  let d = (p.phone ?? "").replace(/\D/g, "");
+  if (d.length === 7) d = "1868" + d;
+  else if (d.length === 10 && d.startsWith("868")) d = "1" + d;
+  if (d.length < 10) return null;
+  const s = STAGES[stageOf(p)];
+  const text = s.body(firstName(p.full_name)).replace(/\n\nWarm regards[\s\S]*$/, "\n\nChanua, Tavara.Care");
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}

@@ -33,7 +33,16 @@ export default function AdminDashboard() {
         .eq('visit_scheduling_status', 'ready_to_schedule');
 
       if (error) throw error;
-      setPendingSchedulingCount(data?.length || 0);
+      // Tavara only arranges visits for families paying for "Tavara coordinates
+      // for you"; every other family plans visits directly with the caregiver.
+      const ids = (data ?? []).map((r: any) => r.id);
+      let count = 0;
+      if (ids.length) {
+        const { data: paid } = await supabase.from('family_layer_access').select('family_id')
+          .in('family_id', ids).eq('layer', 'coordination').eq('status', 'active');
+        count = paid?.length ?? 0;
+      }
+      setPendingSchedulingCount(count);
     } catch (error) {
       console.error('Error fetching pending scheduling count:', error);
     }
@@ -355,10 +364,10 @@ export default function AdminDashboard() {
               <Clock className="h-5 w-5 text-orange-600" />
               <div className="flex-1">
                 <p className="font-medium text-orange-800">
-                  {pendingSchedulingCount} families waiting for visit scheduling
+                  {pendingSchedulingCount} paid coordination {pendingSchedulingCount === 1 ? 'family is' : 'families are'} waiting for a visit
                 </p>
                 <p className="text-sm text-orange-600">
-                  Click "Visit Schedule Management" to review and schedule visits.
+                  Only families on "Tavara coordinates for you" are counted. Other families arrange visits with caregivers themselves.
                 </p>
               </div>
               <Button 
