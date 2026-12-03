@@ -369,7 +369,7 @@ export const ProfessionalReadinessModal = ({
                     <p className="text-sm text-gray-600">
                       {readinessChecks.hasScreeningPassed
                         ? "Done. Families with paid access can read your answers. You don't need to do anything else here."
-                        : `${screening.total > 0 ? `${screening.done} of ${screening.total} sets answered. ` : ''}Answer the question sets. Families with paid access read your answers when choosing a caregiver, so finishing them helps families decide."}
+                        : `${screening.total > 0 ? `${screening.done} of ${screening.total} sets answered. ` : ''}Answer the question sets. Families with paid access read your answers when choosing a caregiver, so finishing them helps families decide.`}
                     </p>
                   </div>
                 </div>
