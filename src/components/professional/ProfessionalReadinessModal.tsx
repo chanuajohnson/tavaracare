@@ -10,6 +10,7 @@ import { Sparkles, CheckCircle2, Circle, FileText, User, ArrowRight, Unlock, Shi
 import { fetchProfileData, fetchDocuments, fetchReferences, fetchScreenings } from '@/hooks/professional/dataFetchers';
 import { isProfileComplete, getMissingDocumentTypes, hasAllRequiredDocuments, REQUIRED_DOCUMENT_TYPES, hasRequiredReferences, hasPassedScreening } from '@/hooks/professional/completionCheckers';
 import { getProfessionalRegistrationLink, getDocumentNavigationLink } from '@/hooks/professional/stepDefinitions';
+import { markReadinessReturn } from '@/lib/professional/readinessReturn';
 
 interface ProfessionalReadinessModalProps {
   open: boolean;
@@ -33,6 +34,7 @@ export const ProfessionalReadinessModal = ({
     hasReferences: false,
     hasScreeningPassed: false
   });
+  const [screening, setScreening] = useState<{ done: number; total: number; nextToken: string | null }>({ done: 0, total: 0, nextToken: null });
 
   console.log('[ProfessionalReadinessModal] Render with props:', {
     open,
@@ -58,7 +60,7 @@ export const ProfessionalReadinessModal = ({
         fetchDocuments(user.id),
         fetchReferences(user.id),
         fetchScreenings(user.id),
-        supabase.from('screening_sessions').select('status').eq('professional_id', user.id)
+        supabase.from('screening_sessions').select('status, access_token, created_at').eq('professional_id', user.id).order('created_at', { ascending: true })
       ]);
 
       console.log('[ProfessionalReadinessModal] Fetched data:', {
@@ -79,7 +81,14 @@ export const ProfessionalReadinessModal = ({
       const hasCertificate = documentTypes.includes('certificate');
       const hasBackgroundCheck = documentTypes.includes('background_check');
       const refsComplete = hasRequiredReferences(references);
-      const screeningPassed = hasPassedScreening(screenings, (sessionsRes.data as { status: string }[] | null) ?? []);
+      const sessionRows = ((sessionsRes.data as { status: string; access_token: string }[] | null) ?? []);
+      const doneSets = sessionRows.filter(s => s.status === 'completed' || s.status === 'reviewed').length;
+      const nextSet = sessionRows.find(s => s.status !== 'completed' && s.status !== 'reviewed');
+      setScreening({ done: doneSets, total: sessionRows.length, nextToken: nextSet?.access_token ?? null });
+      // All question sets must be answered before this step counts as done here.
+      const screeningPassed = sessionRows.length > 0
+        ? doneSets >= sessionRows.length
+        : hasPassedScreening(screenings, sessionRows);
       
       const newReadinessChecks = {
         profileComplete,
@@ -119,18 +128,26 @@ export const ProfessionalReadinessModal = ({
   const handleProfileAction = () => {
     console.log('[ProfessionalReadinessModal] Profile action clicked');
     const link = getProfessionalRegistrationLink(readinessChecks.profileComplete);
+    markReadinessReturn();
     navigate(link);
   };
 
   const handleDocumentAction = (documentType: string) => {
     console.log('[ProfessionalReadinessModal] Document action clicked:', documentType);
     const link = getDocumentNavigationLink(true);
+    markReadinessReturn();
     navigate(`${link}&type=${documentType}`);
   };
 
   const handleReferencesAction = () => {
     console.log('[ProfessionalReadinessModal] References action clicked');
+    markReadinessReturn();
     navigate('/professional/profile?tab=references');
+  };
+
+  const handleScreeningAction = () => {
+    markReadinessReturn();
+    navigate(screening.nextToken ? `/screening/${screening.nextToken}` : '/professional/screening');
   };
 
   const allReady = readinessChecks.profileComplete && 
@@ -237,7 +254,7 @@ export const ProfessionalReadinessModal = ({
                     className="flex items-center space-x-1"
                   >
                     <CreditCard className="h-4 w-4" />
-                    <span>{readinessChecks.hasIdentification ? 'Manage' : 'Upload'}</span>
+                    <span>{readinessChecks.hasIdentification ? 'Edit' : 'Upload'}</span>
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </div>
@@ -269,7 +286,7 @@ export const ProfessionalReadinessModal = ({
                     className="flex items-center space-x-1"
                   >
                     <Award className="h-4 w-4" />
-                    <span>{readinessChecks.hasCertificate ? 'Manage' : 'Upload'}</span>
+                    <span>{readinessChecks.hasCertificate ? 'Edit' : 'Upload'}</span>
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </div>
@@ -301,7 +318,7 @@ export const ProfessionalReadinessModal = ({
                     className="flex items-center space-x-1"
                   >
                     <Shield className="h-4 w-4" />
-                    <span>{readinessChecks.hasBackgroundCheck ? 'Manage' : 'Upload'}</span>
+                    <span>{readinessChecks.hasBackgroundCheck ? 'Edit' : 'Upload'}</span>
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </div>
@@ -333,7 +350,7 @@ export const ProfessionalReadinessModal = ({
                     className="flex items-center space-x-1"
                   >
                     <Users className="h-4 w-4" />
-                    <span>{readinessChecks.hasReferences ? 'View' : 'Add'}</span>
+                    <span>{readinessChecks.hasReferences ? 'Edit' : 'Add'}</span>
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </div>
@@ -352,7 +369,7 @@ export const ProfessionalReadinessModal = ({
                     <p className="text-sm text-gray-600">
                       {readinessChecks.hasScreeningPassed
                         ? "Done. Families with paid access can read your answers. You don't need to do anything else here."
-                        : "Answer the question sets. Families with paid access read your answers when choosing a caregiver, so finishing them helps families decide."}
+                        : `${screening.total > 0 ? `${screening.done} of ${screening.total} sets answered. ` : ''}Answer the question sets. Families with paid access read your answers when choosing a caregiver, so finishing them helps families decide."}
                     </p>
                   </div>
                 </div>
@@ -362,9 +379,15 @@ export const ProfessionalReadinessModal = ({
                       Answered
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-amber-200">
-                      To do
-                    </Badge>
+                    <Button size="sm" onClick={handleScreeningAction} className="flex items-center space-x-1">
+                      <Shield className="h-4 w-4" />
+                      <span>
+                        {screening.total > 0
+                          ? `${screening.done === 0 ? 'Begin' : 'Start'} set ${Math.min(screening.done + 1, screening.total)} of ${screening.total}`
+                          : 'Begin screening'}
+                      </span>
+                      <ArrowRight className="h-3 w-3" />
+                    </Button>
                   )}
                 </div>
               </div>

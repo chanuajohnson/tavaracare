@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+import { consumeReadinessReturn, READINESS_DASHBOARD } from '@/lib/professional/readinessReturn';
 
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -64,6 +66,7 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
   onUploadSuccess
 }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const [lastError, setLastError] = useState<string | null>(null);
@@ -121,6 +124,10 @@ export const DocumentUploadCard: React.FC<DocumentUploadCardProps> = ({
       
       toast.success(`Successfully uploaded ${uploadedFileNames.length} ${documentType} file(s)`);
       onUploadSuccess?.();
+      if (consumeReadinessReturn()) {
+        toast.info('Taking you back to your next steps...');
+        setTimeout(() => navigate(READINESS_DASHBOARD), 1500);
+      }
     } catch (error: any) {
       console.error('Upload error:', error);
       setLastError(error.message || `Failed to upload ${documentType} files`);

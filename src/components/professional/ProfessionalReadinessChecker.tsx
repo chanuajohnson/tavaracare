@@ -1,8 +1,9 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { fetchProfileData, fetchDocuments } from '@/hooks/professional/dataFetchers';
-import { isProfileComplete, hasDocuments } from '@/hooks/professional/completionCheckers';
+import { fetchProfileData, fetchDocuments, fetchReferences } from '@/hooks/professional/dataFetchers';
+import { isProfileComplete, hasDocuments, hasAllRequiredDocuments, hasRequiredReferences, countCompletedScreeningSets } from '@/hooks/professional/completionCheckers';
+import { supabase } from '@/integrations/supabase/client';
 import { DashboardFamilyMatches } from './DashboardFamilyMatches';
 import { ProfessionalReadinessModal } from './ProfessionalReadinessModal';
 
@@ -28,10 +29,21 @@ export const ProfessionalReadinessChecker = () => {
       });
       
       // Fetch profile and documents data in parallel
-      const [profile, documents] = await Promise.all([
+      const [profile, documents, references, sessionsRes] = await Promise.all([
         fetchProfileData(user.id),
-        fetchDocuments(user.id)
+        fetchDocuments(user.id),
+        fetchReferences(user.id),
+        supabase.from('screening_sessions').select('status').eq('professional_id', user.id)
       ]);
+      const sessions = (sessionsRes.data as { status: string }[] | null) ?? [];
+      // The next-steps pop-up stays until every setup step is done, including
+      // references and all screening question sets, so caregivers always land
+      // back on it with their next step after finishing one.
+      const setupComplete = isProfileComplete(profile)
+        && hasAllRequiredDocuments(documents).hasAll
+        && hasRequiredReferences(references)
+        && sessions.length > 0
+        && countCompletedScreeningSets(sessions) >= sessions.length;
 
       console.log('📊 [ProfessionalReadinessChecker] Data fetched:', {
         profile: profile ? 'exists' : 'null',
@@ -56,9 +68,8 @@ export const ProfessionalReadinessChecker = () => {
       setIsReady(ready);
       
       // Show modal if NOT ready - immediate display without delay
-      if (!ready) {
-        console.log('❌ [ProfessionalReadinessChecker] User not ready, showing modal immediately');
-        setShowModal(true);
+      if (!setupComplete) {
+        if (!forceRefresh) setShowModal(true);
       } else {
         console.log('🎉 [ProfessionalReadinessChecker] User is ready, hiding modal');
         setShowModal(false);

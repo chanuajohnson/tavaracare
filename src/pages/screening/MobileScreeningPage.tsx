@@ -1,3 +1,4 @@
+import { consumeReadinessReturn, READINESS_DASHBOARD } from '@/lib/professional/readinessReturn';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -270,8 +271,9 @@ export default function MobileScreeningPage() {
       // Auto-redirect authenticated users to progress page after brief delay
       const { data: authData } = await supabase.auth.getSession();
       if (authData?.session) {
+        const backToSteps = consumeReadinessReturn();
         setTimeout(() => {
-          navigate('/professional/screening');
+          navigate(backToSteps ? READINESS_DASHBOARD : '/professional/screening');
         }, 3000);
       }
 
