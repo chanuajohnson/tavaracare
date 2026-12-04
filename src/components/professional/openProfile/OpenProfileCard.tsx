@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, MinusCircle, Landmark, Info } from "lucide-react";
 import { toast } from "sonner";
 import { OPEN_PROFILE_PROS, OPEN_PROFILE_CONS, openProfilePriceLabel, isOpenProfile, type OpenProfileRow } from "@/lib/professional/openProfile";
@@ -36,6 +36,11 @@ export function OpenProfileCard({ id = "open-profile" }: { id?: string }) {
     onSuccess: () => { toast.success("Request saved. Follow the payment steps below."); qc.invalidateQueries({ queryKey: key }); },
     onError: (e: any) => toast.error(e.message || "Could not save your request. Please try again."),
   });
+  useEffect(() => {
+    if (!user || window.location.hash !== `#${id}`) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [user?.id, id]);
   if (!user) return null;
   const active = isOpenProfile(row);
   const pending = row?.status === "requested";

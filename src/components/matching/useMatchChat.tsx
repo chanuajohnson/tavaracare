@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { normalizeWhatsApp } from "@/lib/matching/matchChat";
+import { useNavigate } from "react-router-dom";
 
 
 
@@ -19,6 +20,7 @@ interface Pending { label: string; onTavara: () => void }
  * (including the existing Tavara coordinates tier). No free introductions.
  */
 export function useMatchChat(viewer: Viewer) {
+  const navigate = useNavigate();
   const [locked, setLocked] = useState<Pending | null>(null);
 
   const startChat = async (otherId: string, label: string, onTavara: () => void) => {
@@ -43,8 +45,13 @@ export function useMatchChat(viewer: Viewer) {
   const goUnlock = () => {
     setLocked(null);
     if (viewer === "professional") {
-      window.location.hash = "open-profile";
-      document.getElementById("open-profile")?.scrollIntoView({ behavior: "smooth" });
+      const section = document.getElementById("open-profile");
+      if (section) {
+        window.location.hash = "open-profile";
+        section.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navigate("/dashboard/professional#open-profile");
+      }
     } else {
       window.dispatchEvent(new Event("tavara:open-support"));
       window.location.hash = "support-layer";

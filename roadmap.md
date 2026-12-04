@@ -74,6 +74,7 @@
 - [x] Answered: where Kneisha's Open profile request came from
 
 ## Caregiver contact trial
-- [ ] Add a one-time seven-day trial request wherever Open profile is offered, explaining contact-only access and no automatic charge.
-- [ ] Show pending requests in admin and permit manual approval/decline with expiry dates.
-- [ ] Test request, approval, expiry and unchanged private-record gates; verify available real-user flows.
+- [x] Add a one-time seven-day trial request wherever Open profile is offered, explaining contact-only access and no automatic charge.
+- [x] Show pending requests in admin and permit manual approval/decline with expiry dates.
+- [x] Test display approval/expiry rules, signed-out denial and unchanged private-record gates.
+- [ ] Verify real signed-in caregiver request, admin approval and direct family chat on mobile/desktop. Blocked: external Supabase does not allow a sandbox sign-in session.
