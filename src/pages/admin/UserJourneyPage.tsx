@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Search, Calendar, ArrowUpRight, Clock, Activity, Plus } from "lucide-react";
+const EVENT_LABELS: Record<string, string> = {
+  chat_with_family_click: "Tapped Chat with Family",
+  match_chat_opened: "Chat opened: WhatsApp launched with the match",
+  match_chat_locked: "Chat blocked: saw the locked screen",
+  match_chat_no_number: "Chat not possible: match has no WhatsApp number",
+  family_matches_view: "Viewed family matches",
+};
 import { useAuth } from "@/components/providers/AuthProvider";
 import { JourneyVisualSummary } from "@/components/admin/JourneyVisualSummary";
 import { FamilyJourneyProgressPanel } from "@/components/admin/FamilyJourneyProgressPanel";
@@ -250,7 +257,7 @@ const UserJourneyPage = () => {
                       <div className="flex-1">
                         <div className="flex justify-between items-start">
                           <h3 className="font-medium text-lg capitalize">
-                            {event.action_type.replace(/_/g, ' ')}
+                            {EVENT_LABELS[event.action_type] ?? event.action_type.replace(/_/g, ' ')}
                           </h3>
                           <span className="text-xs text-gray-500">
                             {new Date(event.created_at).toLocaleString()}

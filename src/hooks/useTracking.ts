@@ -1,3 +1,4 @@
+import { getViewAs } from "@/lib/admin/viewAs";
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -193,6 +194,9 @@ export function useTracking(options: TrackingOptions = {}) {
       isAuthenticated: !!user,
       userId: user?.id || 'anonymous'
     });
+
+    // Admin "View as" clicks must never be recorded as the viewed user's activity.
+    if (getViewAs()) return;
 
     // Skip tracking if disabled in options
     if (options.disabled) {

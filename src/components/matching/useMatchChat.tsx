@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { normalizeWhatsApp } from "@/lib/matching/matchChat";
 import { useNavigate } from "react-router-dom";
 import { getViewAs } from "@/lib/admin/viewAs";
+import { useTracking } from "@/hooks/useTracking";
 
 
 
@@ -23,6 +24,8 @@ interface Pending { label: string; onTavara: () => void }
 export function useMatchChat(viewer: Viewer) {
   const navigate = useNavigate();
   const [locked, setLocked] = useState<Pending | null>(null);
+  const { trackEngagement } = useTracking();
+  const track = (outcome: string, otherId: string) => trackEngagement(`match_chat_${outcome}` as any, { other_id: otherId, viewer });
 
   const startChat = async (otherId: string, label: string, onTavara: () => void) => {
     // Admin "View as": check the viewed user's access, never open their chat.
@@ -43,13 +46,16 @@ export function useMatchChat(viewer: Viewer) {
       const text = viewer === "professional"
         ? "Hi, I'm a caregiver on Tavara.Care and we were matched. I'd love to hear about your loved one's care needs."
         : "Hi, I'm a family on Tavara.Care and we were matched. I'd love to talk about care for my loved one.";
+      track("opened", otherId);
       window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank");
       return;
     }
     if (row?.allowed && !digits) {
+      track("no_number", otherId);
       toast.message("They haven't added a WhatsApp number yet, so direct chat is unavailable. You can return to your matches and choose another family or caregiver.");
       return;
     }
+    track("locked", otherId);
     setLocked({ label, onTavara });
   };
 
