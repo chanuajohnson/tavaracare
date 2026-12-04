@@ -506,7 +506,9 @@ export const useUnifiedMatches = (userRole: 'family' | 'professional', showOnlyB
           };
         });
 
-        setAssignments(processedAssignments);
+        const eligibleFamilies = await filterWorkAreaMatches(processedAssignments.map(assignment => ({ id: assignment.family_user_id })), user.id);
+        const eligibleIds = new Set(eligibleFamilies.map(family => family.id));
+        setAssignments(processedAssignments.filter(assignment => eligibleIds.has(assignment.family_user_id)));
       }
 
     } catch (error: any) {

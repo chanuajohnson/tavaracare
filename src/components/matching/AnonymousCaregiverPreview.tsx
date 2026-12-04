@@ -4,18 +4,22 @@ import { MapPin, Lock, Briefcase } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { filterWorkAreaMatches } from "@/lib/matching/filterWorkAreaMatches";
 
 /**
  * Anonymous preview of caregivers who are available now, shown to families
  * before they pay for contact access. No names, photos or contact details.
  */
 export const AnonymousCaregiverPreview = ({ onUnlock }: { onUnlock?: () => void }) => {
+  const { user } = useAuth();
   const { data = [], isLoading } = useQuery({
-    queryKey: ["anon-available-caregivers"],
+    queryKey: ["anon-available-caregivers", user?.id],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("list_public_available_caregivers" as any);
       if (error) throw error;
-      return (data as any[]) || [];
+      const rows = ((data as any[]) || []).map(row => ({ ...row, id: row.caregiver_id }));
+      return user ? filterWorkAreaMatches(rows, user.id) : rows;
     },
   });
 

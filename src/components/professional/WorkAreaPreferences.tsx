@@ -25,6 +25,11 @@ export function WorkAreaPreferences() {
     },
   });
   useEffect(() => { if (query.data) { setAllowed(query.data.allowed_areas ?? []); setExcluded(query.data.excluded_areas); } }, [query.data]);
+  useEffect(() => {
+    if (query.isLoading || !user || window.location.hash !== "#work-areas") return;
+    const frame = window.requestAnimationFrame(() => document.getElementById("work-areas")?.scrollIntoView({ behavior: "smooth" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [query.isLoading, user?.id]);
   const save = useMutation({
     mutationFn: async () => {
       if (!user || !allowed.length) throw new Error("Select at least one town you are willing to work in.");
