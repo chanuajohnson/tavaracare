@@ -15,6 +15,7 @@ import { useTracking } from "@/hooks/useTracking";
 import { toast } from "sonner";
 import { useFamilyMatches } from "@/hooks/useFamilyMatches";
 import { openFamilyWhatsApp } from '@/utils/whatsapp/openFamilyWhatsApp';
+import { useMatchChat } from '@/components/matching/useMatchChat';
 import { VideoAvailabilityToggle } from "./VideoAvailabilityToggle";
 import { ProfessionalFamilyMatchModal } from "./ProfessionalFamilyMatchModal";
 
@@ -29,6 +30,7 @@ export const DashboardFamilyMatches = () => {
   
   // Use the family matches hook with shift compatibility
   const { families, isLoading, dataLoaded } = useFamilyMatches(false);
+  const matchChat = useMatchChat('professional');
   const [filteredFamilies, setFilteredFamilies] = useState(families);
   
   const [careTypes, setCareTypes] = useState<string[]>([]);
@@ -138,7 +140,8 @@ export const DashboardFamilyMatches = () => {
       family_id: family.id,
       source: 'dashboard_widget'
     });
-    openFamilyWhatsApp(`${getInitials(family.full_name)} · ${familyListingLabel(family.location)}`, family.match_score, family.location);
+    const label = `${getInitials(family.full_name)} · ${familyListingLabel(family.location)}`;
+    matchChat.startChat(family.id, label, () => openFamilyWhatsApp(label, family.match_score, family.location));
   };
 
   const getCompatibilityColor = (score: number) => {
@@ -412,7 +415,7 @@ export const DashboardFamilyMatches = () => {
         </CardContent>
       </Card>
 
-      {/* Chat now routes directly to WhatsApp via openFamilyWhatsApp */}
+      {matchChat.dialog}
 
       {/* Professional Family Match Modal */}
       <ProfessionalFamilyMatchModal

@@ -8,6 +8,7 @@ import { MatchBrowserModal } from "./MatchBrowserModal";
 import { MatchDetailModal } from "./MatchDetailModal";
 import { MatchLoadingState } from "@/components/ui/match-loading-state";
 import { openCaregiverWhatsApp } from "@/utils/whatsapp/openCaregiverWhatsApp";
+import { useMatchChat } from "@/components/matching/useMatchChat";
 
 export const DashboardCaregiverMatches = () => {
   const { user } = useAuth();
@@ -16,6 +17,7 @@ export const DashboardCaregiverMatches = () => {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedCaregiver, setSelectedCaregiver] = useState<any>(null);
   const [isLoadingComplete, setIsLoadingComplete] = useState(false);
+  const matchChat = useMatchChat("family");
 
   if (!user) return null;
 
@@ -80,7 +82,7 @@ export const DashboardCaregiverMatches = () => {
   const handleChatWhatsApp = (cg: any) => {
     const label = professionalLabel(cg);
     const matchScore = cg?.match_score ?? 90;
-    openCaregiverWhatsApp(label, matchScore, cg?.location);
+    matchChat.startChat(cg.id, label, () => openCaregiverWhatsApp(label, matchScore, cg?.location));
   };
 
   return (
@@ -274,6 +276,7 @@ export const DashboardCaregiverMatches = () => {
           }
         }}
       />
+      {matchChat.dialog}
     </>
   );
 };

@@ -7858,6 +7858,14 @@ export type Database = {
         }[]
       }
       get_feature_vote_count: { Args: { feature_id: string }; Returns: number }
+      get_match_chat_access: {
+        Args: { _other_id: string }
+        Returns: {
+          allowed: boolean
+          phone: string
+          reason: string
+        }[]
+      }
       get_my_best_match_preview: { Args: { _user_id?: string }; Returns: Json }
       get_professional_accessible_family_profiles: {
         Args: { professional_id: string }

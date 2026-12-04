@@ -13,6 +13,7 @@ import { MatchDetailModal } from "@/components/family/MatchDetailModal";
 import { MatchLoadingState } from "@/components/ui/match-loading-state";
 import { FamilyMatchGrid } from "@/components/family/FamilyMatchGrid";
 import { openCaregiverWhatsApp } from "@/utils/whatsapp/openCaregiverWhatsApp";
+import { useMatchChat } from "@/components/matching/useMatchChat";
 
 const FamilyMatchingPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -25,6 +26,8 @@ const FamilyMatchingPage = () => {
     { label: "Family Dashboard", path: "/dashboard/family" },
     { label: "Caregiver Matching", path: "/family/matching" },
   ];
+
+  const matchChat = useMatchChat("family");
 
   const getDisplayLabel = (cg: any) => {
     const typeMap: Record<string, string> = {
@@ -54,7 +57,7 @@ const FamilyMatchingPage = () => {
 
     const label = getDisplayLabel(caregiver);
     const matchScore = caregiver.match_score ?? 90;
-    openCaregiverWhatsApp(label, matchScore, caregiver.location);
+    matchChat.startChat(caregiver.id, label, () => openCaregiverWhatsApp(label, matchScore, caregiver.location));
   };
 
   const handleViewDetails = (caregiverId: string) => {
@@ -180,6 +183,7 @@ const FamilyMatchingPage = () => {
           }
         }}
       />
+      {matchChat.dialog}
     </div>
   );
 };
