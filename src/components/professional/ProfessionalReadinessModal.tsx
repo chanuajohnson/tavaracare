@@ -399,6 +399,7 @@ export const ProfessionalReadinessModal = ({
                   <li>Families review your profile, documents, references and screening answers.</li>
                   <li>Families contact you directly once they pay for contact access.</li>
                   <li><span className="font-medium">Optional paid:</span> Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away.</li>
+                  <li><span className="font-medium">Or request a free contact trial:</span> Seven days from Tavara's manual approval. Contact-only, no private-record release, automatic charge or guarantee of work. Request it in the Open profile section of your dashboard.</li>
                 </ol>
                 <p className="text-sm font-semibold text-amber-800 mt-3 mb-1">Things you can do now, free</p>
                 <ul className="list-disc pl-4 space-y-1 text-sm text-amber-900">
@@ -428,7 +429,7 @@ export const ProfessionalReadinessModal = ({
         <div className="pt-4 border-t">
           <div className="flex items-center justify-between">
             <p className="text-xs text-gray-500">
-              Submit accurate, verifiable documents. Want families to see your details right away? Add an Open profile from your dashboard.
+              Submit accurate, verifiable documents. Choose monthly Open profile or request a seven-day contact-only trial from your dashboard.
             </p>
             <Button
               variant="ghost"

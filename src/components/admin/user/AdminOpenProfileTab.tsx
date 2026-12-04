@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import type { OpenProfileRow, OpenProfileStatus } from "@/lib/professional/openProfile";
+import { AdminContactTrials } from "./AdminContactTrials";
 
 const table = () => supabase.from("caregiver_open_profile" as any);
 
@@ -40,6 +41,7 @@ export function AdminOpenProfileTab({ userId }: { userId: string }) {
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   return (
     <div className="space-y-4">
+      <AdminContactTrials userId={userId} />
       <div className="rounded-md border p-3 text-sm">
         {!row ? "This caregiver has not asked for Open profile." :
           row.status === "active" ? <Badge>On since {row.paid_at ? new Date(row.paid_at).toLocaleDateString() : ""}</Badge> :

@@ -94,8 +94,8 @@ export const baseSteps = [
   },
   {
     id: 11,
-    title: "Optional paid: Open profile",
-    description: "Pay monthly so signed-in families see your contact details and documents right away, before they pay for contact access",
+    title: "Optional: Open profile or contact trial",
+    description: "Choose monthly Open profile, or request a one-time seven-day contact-only trial starting after Tavara approves it. The trial does not release private records or guarantee work",
     link: "/dashboard/professional#open-profile",
     category: "visibility",
     stage: "vetting",

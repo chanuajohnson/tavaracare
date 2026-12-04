@@ -33,7 +33,10 @@ export function useMatchChat(viewer: Viewer) {
       window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank");
       return;
     }
-    if (row?.allowed && !digits) toast.message("They haven't added a WhatsApp number yet, so Tavara will pass on your message.");
+    if (row?.allowed && !digits) {
+      toast.message("They haven't added a WhatsApp number yet, so direct chat is unavailable. You can return to your matches and choose another family or caregiver.");
+      return;
+    }
     setLocked({ label, onTavara });
   };
 
@@ -55,12 +58,12 @@ export function useMatchChat(viewer: Viewer) {
           <DialogTitle className="flex items-center gap-2"><Lock className="h-4 w-4" />Direct chat isn't open yet</DialogTitle>
           <DialogDescription>
             {viewer === "professional"
-              ? `${locked?.label ?? "This family"} is actively looking for a caregiver. Direct chat opens once the family opens contact access, or right away when you add an Open profile. Open profile doesn't guarantee work; families choose who they engage.`
+              ? `Direct chat with ${locked?.label ?? "this family"} opens with qualifying paid access. You can also request a one-time seven-day contact trial, which starts only after Tavara approves it. The trial does not release private records or guarantee a reply or care arrangement.`
               : `${locked?.label ?? "This caregiver"} hasn't opened their profile for direct contact yet. Choose a support plan to chat with matched caregivers directly, or subscribe to Tavara coordinates and we arrange it for you. Access doesn't guarantee a match.`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Button className="w-full" onClick={goUnlock}>{viewer === "professional" ? "See Open profile" : "See support options"}</Button>
+          <Button className="w-full h-auto whitespace-normal" onClick={goUnlock}>{viewer === "professional" ? "Open profile or seven-day free trial" : "See support options"}</Button>
           {viewer === "family" && (
             <Button variant="outline" className="w-full gap-2 h-auto whitespace-normal py-2" onClick={goUnlock}>
               <MessageCircle className="h-4 w-4 shrink-0" />

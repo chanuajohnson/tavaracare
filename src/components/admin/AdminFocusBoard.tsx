@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, Mail, MessageCircle, Target } from "lucide-react";
 import { STAGES, stageOf, mailtoFor, whatsappFor, type FocusPerson, type StageId } from "@/lib/admin/focusBoard";
+import { AdminContactTrials } from "./user/AdminContactTrials";
 
 /** Daily view of where every family and caregiver is, sorted by what is closest to a paid plan. */
 export function AdminFocusBoard() {
@@ -52,6 +53,7 @@ export function AdminFocusBoard() {
         <CardDescription>Where every family and caregiver is, with the stages closest to a paid plan first. WhatsApp and Email open a ready-made nudge for their stage.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
+        <AdminContactTrials />
         {!people && <p className="text-sm text-muted-foreground">Loading…</p>}
         {groups.map(([id, list]) => {
           const s = STAGES[id];

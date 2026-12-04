@@ -259,8 +259,8 @@ export const DashboardFamilyMatches = () => {
             <div className="space-y-4">
               <div className="rounded-lg border-2 border-primary bg-primary/5 p-3 space-y-2" data-testid="family-matches-unlock">
                 <p className="text-sm font-medium">These are real families on Tavara who need care now. Names and contact details stay private.</p>
-                <p className="text-sm text-muted-foreground">With Open profile, signed-in families see your contact details, references and certificates right away, so they can vet you and reach you sooner. Families choose who they engage, so it does not guarantee work.</p>
-                <Button size="sm" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>See Open profile</Button>
+                <p className="text-sm text-muted-foreground">Choose monthly Open profile, or request a one-time seven-day contact-only trial with manual Tavara approval. The trial lets you chat with eligible families but does not release private records, documents or references. Neither option guarantees work.</p>
+                <Button size="sm" className="h-auto whitespace-normal" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>Open profile or free trial</Button>
               </div>
               {filteredFamilies.map(family => (
                 <div key={family.id} className={`p-4 rounded-lg border ${family.is_premium ? 'border-amber-300' : 'border-gray-200'} relative`}>

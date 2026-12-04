@@ -72,3 +72,8 @@
 - [ ] Verify real signed-in payment/support display and outgoing screening nudge. Blocked: no sandbox sign-in for user-managed Supabase. Sample-data layout checks are not authenticated verification.
 - [x] Agency guide reel + Agency sign-up group and admin card (agency users land on community dashboard until an agency dashboard exists)
 - [x] Answered: where Kneisha's Open profile request came from
+
+## Caregiver contact trial
+- [ ] Add a one-time seven-day trial request wherever Open profile is offered, explaining contact-only access and no automatic charge.
+- [ ] Show pending requests in admin and permit manual approval/decline with expiry dates.
+- [ ] Test request, approval, expiry and unchanged private-record gates; verify available real-user flows.

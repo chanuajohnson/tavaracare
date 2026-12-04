@@ -9,6 +9,7 @@ import { useState } from "react";
 import { CheckCircle2, MinusCircle, Landmark, Info } from "lucide-react";
 import { toast } from "sonner";
 import { OPEN_PROFILE_PROS, OPEN_PROFILE_CONS, openProfilePriceLabel, isOpenProfile, type OpenProfileRow } from "@/lib/professional/openProfile";
+import { ContactTrialOffer } from "./ContactTrialOffer";
 
 const table = () => supabase.from("caregiver_open_profile" as any);
 
@@ -64,6 +65,7 @@ export function OpenProfileCard({ id = "open-profile" }: { id?: string }) {
             <ul className="space-y-1">{OPEN_PROFILE_CONS.map((p) => <li key={p} className="flex gap-2"><MinusCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />{p}</li>)}</ul></div>
         </div>
         <p className="text-muted-foreground">You don't need this to be seen or chosen. Your profile stays visible to families either way.</p>
+        <ContactTrialOffer paidActive={active} />
         {active && <p className="font-medium text-primary">Open profile is on. Your references, certificates and police certificates are released to families with review access.</p>}
         {(!row || row.status === "ended") && <><label className="flex items-start gap-3"><Checkbox checked={consent} onCheckedChange={checked => setConsent(checked === true)} className="mt-1" /><span>I choose Open profile and authorise family review of my references, certificates and police certificates after payment confirmation. I have permission to share my references' contact details.</span></label><Button onClick={() => request.mutate()} disabled={request.isPending || !consent}>{request.isPending ? "Saving request" : "Request monthly Open profile"}</Button></>}
         {pending && (
