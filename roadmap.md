@@ -78,3 +78,6 @@
 - [x] Show pending requests in admin and permit manual approval/decline with expiry dates.
 - [x] Test display approval/expiry rules, signed-out denial and unchanged private-record gates.
 - [ ] Verify real signed-in caregiver request, admin approval and direct family chat on mobile/desktop. Blocked: external Supabase does not allow a sandbox sign-in session.
+- [ ] Let admins start a caregiver trial from Manage without a prior request; activate Kneisha's trial and confirm its dates.
+- [ ] Add contact-only family trial requests and manual admin activation in family Manage, retaining existing private-record/payment gates.
+- [ ] Draft Kneisha's message after her trial activation is confirmed.
