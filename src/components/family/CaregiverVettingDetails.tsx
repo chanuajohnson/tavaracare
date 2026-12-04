@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { FileText, Phone, ShieldCheck, Loader2, Mail, Lock } from "lucide-react";
+import { FamilyFirstVisitPlanner } from "@/components/visits/FamilyFirstVisitPlanner";
 import { canReviewDocument, canReviewMaterials, screeningAnswerText, type CaregiverVetting } from "@/lib/family/caregiverVetting";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -82,6 +83,7 @@ export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }
       <p className="text-sm text-muted-foreground">Review the caregiver's submitted answers and documents, contact their references and arrange a home visit before care begins. Tavara carries out this stage only when your family chooses Tavara coordinates.</p>
       {data.phone && <a href={`tel:${data.phone}`} className="flex items-center gap-2 text-sm font-medium"><Phone className="h-4 w-4" />{data.phone}</a>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {(data.access === "family_paid" || data.access === "open_profile") && <FamilyFirstVisitPlanner caregiverId={caregiverId} caregiverName={data.full_name} caregiverPhone={data.phone} />}
       <Tabs defaultValue="screening" className="min-w-0">
         <TabsList className="grid grid-cols-3 w-full h-auto">
           <TabsTrigger value="screening" className="whitespace-normal text-xs sm:text-sm">Screening ({screening.length})</TabsTrigger>
@@ -92,7 +94,7 @@ export const CaregiverVettingDetails = ({ caregiverId }: { caregiverId: string }
           {!screening.length && <p className="py-3 text-sm text-muted-foreground">No submitted screening answers are available yet.</p>}
           {screening.map(set => <details key={set.id} open className="border-b pb-3">
             <summary className="cursor-pointer py-2 font-medium break-words">{set.title}<span className="block text-xs font-normal text-muted-foreground">Submitted {dateLabel(set.submitted_at)} · {set.answers.length} answers</span></summary>
-            <div className="space-y-4 pt-3">{set.answers.map((answer, index) => <div key={index} className="space-y-1 min-w-0"><h4 className="text-sm font-medium break-words">{index + 1}. {answer.question}</h4><p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{screeningAnswerText(answer) || "No written answer or transcript is available for this question."}</p></div>)}</div>
+            <div className="space-y-4 pt-3">{set.answers.map((answer, index) => <div key={index} className="space-y-1 min-w-0"><h4 className="text-sm font-medium break-words">{index + 1}. {answer.question}</h4><p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{screeningAnswerText(answer) || "No written answer or transcript is available for this question."}</p>{answer.edits?.length ? <details className="text-xs"><summary className="cursor-pointer text-muted-foreground">Edited {dateLabel(answer.edits[answer.edits.length - 1].edited_at)} · See edits ({answer.edits.length})</summary><ol className="mt-2 space-y-2 border-l-2 pl-3">{answer.edits.map((e, i) => <li key={i} className="space-y-0.5"><p className="text-muted-foreground">{dateLabel(e.edited_at)}, earlier answer:</p><p className="whitespace-pre-wrap break-words line-through decoration-muted-foreground/50">{e.previous_text || "(no earlier text)"}</p></li>)}</ol></details> : null}</div>)}</div>
           </details>)}
         </TabsContent>
         <TabsContent value="references" className="space-y-4">

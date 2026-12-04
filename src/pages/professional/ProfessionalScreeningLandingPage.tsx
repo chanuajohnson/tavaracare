@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Shield, Clock, CheckCircle2, Mic, PlayCircle, ArrowRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
+import { ScreeningAnswerEditor } from "@/components/professional/ScreeningAnswerEditor";
 
 interface ScreeningSession {
   id: string;
@@ -24,6 +25,7 @@ const ProfessionalScreeningLandingPage = () => {
   const [sessions, setSessions] = useState<ScreeningSession[]>([]);
   const [tipsShown, setTipsShown] = useState(true);
   const nextSessionRef = useRef<HTMLDivElement>(null);
+  const [editingSession, setEditingSession] = useState<ScreeningSession | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -330,6 +332,11 @@ const ProfessionalScreeningLandingPage = () => {
                           </div>
                         </div>
                       </div>
+                      {isCompleted && (
+                        <Button size="sm" variant="outline" className="shrink-0 ml-3" onClick={() => setEditingSession(session)}>
+                          View or edit
+                        </Button>
+                      )}
                       {canStart && (
                         <Button 
                           size="sm" 
@@ -347,6 +354,9 @@ const ProfessionalScreeningLandingPage = () => {
               );
             })}
           </div>
+
+          {completedSessions > 0 && <p className="text-xs text-muted-foreground">You can go back and improve a finished answer with "View or edit". Families see that an answer was edited and can open the earlier version.</p>}
+          {editingSession && <ScreeningAnswerEditor sessionId={editingSession.id} title={formatTemplateName(editingSession.template_name || "")} open onOpenChange={o => { if (!o) setEditingSession(null); }} />}
 
           {/* Back to Dashboard */}
           <Button variant="outline" className="w-full" onClick={() => navigate("/dashboard/professional")}>

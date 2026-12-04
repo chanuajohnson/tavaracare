@@ -21,6 +21,8 @@ export interface ScreeningAnswer {
   question: string;
   text_response: string | null;
   transcript: string | null;
+  edited_at?: string | null;
+  edits?: { previous_text: string | null; new_text: string; edited_at: string }[];
 }
 export interface ScreeningReview {
   id: string;

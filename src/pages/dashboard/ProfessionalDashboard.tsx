@@ -12,6 +12,7 @@ import { ManualMatchNotification } from "@/components/professional/ManualMatchNo
 import { CurrentAssignmentsSection } from "@/components/professional/CurrentAssignmentsSection";
 import { ProfessionalPaymentRecordsBanner } from "@/components/professional/ProfessionalPaymentRecordsBanner";
 import { LimitedAccessBanner } from "@/components/shared/LimitedAccessBanner";
+import { CaregiverFirstVisits } from "@/components/visits/CaregiverFirstVisits";
 import { ActiveChatSessionsSection } from "@/components/professional/ActiveChatSessionsSection";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,6 +158,9 @@ const ProfessionalDashboard = () => {
 
             {/* Manual Match Notifications */}
             <ManualMatchNotification />
+
+            {/* Family-led first visits awaiting the caregiver */}
+            <CaregiverFirstVisits />
             
             {/* Current Assignments Section */}
             <CurrentAssignmentsSection />

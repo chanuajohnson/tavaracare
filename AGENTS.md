@@ -21,3 +21,5 @@
 - Admin View as (src/lib/admin/viewAs.ts): look-only; useAuth swaps user only when the real role is admin, and a fetch guard blocks every non-read request, because admins must never change a user's data while viewing.
 - Screening sets are self-serve: ensure_my_screening_sessions creates a caregiver's missing sets in fixed order, and only the next unfinished set opens, because admins no longer send screening links by WhatsApp.
 - Admin visit-scheduling alert counts only families with an active 'coordination' layer, because other families arrange visits with caregivers themselves.
+- Screening answer edits go only through edit_screening_answer, which logs the earlier text in screening_answer_edits; families see "Edited" plus history via get_caregiver_vetting_details, because families rely on answers and changes must stay transparent.
+- First visits (src/lib/family/firstVisit.ts + first_visit_plans) are family-led and RPC-only (propose/update/list_my_first_visits); sending needs every SAFETY_CHECKS item, because families invite strangers into their homes.

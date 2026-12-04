@@ -3111,6 +3111,58 @@ export type Database = {
           },
         ]
       }
+      first_visit_plans: {
+        Row: {
+          caregiver_id: string
+          caregiver_note: string | null
+          checklist: NonNullable<Json>
+          created_at: string
+          duration_hours: number
+          family_id: string
+          family_notes: string | null
+          id: string
+          outcome: string | null
+          start_time: string
+          status: string
+          updated_at: string
+          visit_date: string
+          visit_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          caregiver_note?: string | null
+          checklist?: NonNullable<Json>
+          created_at?: string
+          duration_hours?: number
+          family_id: string
+          family_notes?: string | null
+          id?: string
+          outcome?: string | null
+          start_time: string
+          status?: string
+          updated_at?: string
+          visit_date: string
+          visit_type?: string
+        }
+        Update: {
+          caregiver_id?: string
+          caregiver_note?: string | null
+          checklist?: NonNullable<Json>
+          created_at?: string
+          duration_hours?: number
+          family_id?: string
+          family_notes?: string | null
+          id?: string
+          outcome?: string | null
+          start_time?: string
+          status?: string
+          updated_at?: string
+          visit_date?: string
+          visit_type?: string
+        }
+        Relationships: []
+      }
       flyer_locations: {
         Row: {
           address: string | null
@@ -5562,6 +5614,48 @@ export type Database = {
         }
         Relationships: []
       }
+      screening_answer_edits: {
+        Row: {
+          edited_at: string
+          id: string
+          new_text: string
+          previous_text: string | null
+          professional_id: string
+          question: string | null
+          question_index: number
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          edited_at?: string
+          id?: string
+          new_text: string
+          previous_text?: string | null
+          professional_id: string
+          question?: string | null
+          question_index: number
+          session_id: string
+        }
+        Update: {
+          edited_at?: string
+          id?: string
+          new_text?: string
+          previous_text?: string | null
+          professional_id?: string
+          question?: string | null
+          question_index?: number
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_answer_edits_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "screening_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       screening_question_templates: {
         Row: {
           created_at: string
@@ -7702,6 +7796,10 @@ export type Database = {
           issue: string
         }[]
       }
+      edit_screening_answer: {
+        Args: { p_question_index: number; p_session: string; p_text: string }
+        Returns: undefined
+      }
       ensure_my_screening_sessions: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -7903,6 +8001,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      list_my_first_visits: { Args: Record<PropertyKey, never>; Returns: Json }
       list_public_available_caregivers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -7937,6 +8036,18 @@ export type Database = {
           care_type: string
           request_ref: string
         }[]
+      }
+      propose_first_visit: {
+        Args: {
+          p_caregiver: string
+          p_checklist: Json
+          p_date: string
+          p_hours: number
+          p_notes: string
+          p_time: string
+          p_type: string
+        }
+        Returns: string
       }
       recalculate_all_journey_progress: {
         Args: Record<PropertyKey, never>
@@ -7992,6 +8103,10 @@ export type Database = {
       }
       update_care_plan_status: {
         Args: { new_status: string; plan_id: string }
+        Returns: undefined
+      }
+      update_first_visit: {
+        Args: { p_id: string; p_note: string; p_status: string }
         Returns: undefined
       }
       update_site_visit_status: {
