@@ -1,6 +1,3 @@
--- Anonymous "best match" preview from the existing automatic matching system.
--- Returns no names, ids, contact details or free text: only area, care labels,
--- schedule tokens and the match score, so it is safe to show before payment.
 CREATE OR REPLACE FUNCTION public.get_my_best_match_preview(_user_id uuid DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 DECLARE uid uuid; me record; m record;
@@ -10,7 +7,7 @@ BEGIN
   SELECT role::text AS role INTO me FROM profiles WHERE id = uid;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF me.role = 'professional' THEN
-    SELECT aa.match_score, aa.shift_compatibility_score,
+    SELECT aa.match_score,
            coalesce(tavara_region(p.location), tavara_region(p.address)) AS region,
            p.care_types, p.special_needs, p.care_schedule,
            (SELECT count(*) FROM automatic_assignments x WHERE x.caregiver_id = uid AND x.is_active IS TRUE) AS total
@@ -21,7 +18,7 @@ BEGIN
     IF NOT FOUND THEN RETURN jsonb_build_object('kind','caregiver','total',0); END IF;
     RETURN jsonb_build_object('kind','caregiver','total',m.total,'score',round(m.match_score),
       'region',m.region,'care',to_jsonb(coalesce(m.care_types,'{}'::text[])),
-      'needs',to_jsonb(coalesce(m.special_needs,'{}'::text[])),'schedule',tavara_tokens(m.care_schedule));
+      'needs',to_jsonb(coalesce(m.special_needs,'{}'::text[])),'schedule',to_jsonb(tavara_tokens(m.care_schedule)));
   ELSIF me.role = 'family' THEN
     SELECT aa.match_score,
            coalesce(tavara_region(p.location), tavara_region(p.address), tavara_region(p.preferred_work_locations::text)) AS region,

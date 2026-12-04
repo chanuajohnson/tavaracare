@@ -17,6 +17,14 @@ export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
       return (data ?? null) as Record<string, any> | null;
     },
   });
+  const { data: best } = useQuery({
+    queryKey: ["best-match-preview", kind, user?.id], enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("get_my_best_match_preview", { _user_id: getViewAs()?.userId ?? null });
+      if (error) throw error;
+      return (data ?? null) as Record<string, any> | null;
+    },
+  });
   if (isError) return <p className="text-xs text-muted-foreground">Match counts are not available right now. Please refresh in a moment.</p>;
   if (!data) return null;
   const area = data.region || "your area";
@@ -44,8 +52,32 @@ export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
           </li>
         ))}
       </ul>
+      <BestMatch kind={kind} best={best} />
       {!data.region && <p className="text-xs text-muted-foreground">Add your town to your profile so we can count people near you.</p>}
       <p className="text-xs text-muted-foreground">These are counts only, with no names. Tavara does not guarantee a match or work. Families and caregivers decide for themselves who to contact.</p>
+    </div>
+  );
+}
+
+const nice = (v: string) => v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Anonymous top result from the automatic matching: no names, no contact details. */
+function BestMatch({ kind, best }: { kind: "caregiver" | "family"; best?: Record<string, any> | null }) {
+  if (!best) return null;
+  if (!best.total) return (
+    <p className="text-xs text-muted-foreground border-t pt-2">Our automatic matching has not paired you with a {kind === "caregiver" ? "family" : "caregiver"} yet. Keep your profile complete so it can.</p>
+  );
+  const details: string[] = kind === "caregiver"
+    ? [best.region && `Area: ${best.region}`, (best.care?.length ? `Care needed: ${best.care.slice(0, 3).map(nice).join(", ")}` : ""), (best.needs?.length ? `Conditions: ${best.needs.slice(0, 2).map(nice).join(", ")}` : "")].filter(Boolean)
+    : [best.professional_type && `Type: ${nice(best.professional_type)}`, best.experience && `Experience: ${best.experience} years`, best.region && `Area: ${best.region}`, `Screening sets answered: ${best.screening_sets_done ?? 0} of 6`, best.open_profile ? "Open profile is on" : ""].filter(Boolean);
+  return (
+    <div className="border-t pt-2 space-y-1" data-testid="best-match-preview">
+      <p className="text-sm font-semibold">Your best match right now{best.score != null ? ` · ${best.score}% fit` : ""}</p>
+      <p className="text-xs text-muted-foreground">Our automatic matching found {best.total} {kind === "caregiver" ? "family" : "caregiver"}{best.total === 1 ? "" : "s"} for you. Top one, shown without names:</p>
+      <ul className="list-disc pl-5 text-sm">{details.map((d) => <li key={d}>{d}</li>)}</ul>
+      <p className="text-xs text-muted-foreground">{kind === "caregiver"
+        ? "Paying does not give you a job. Families choose and arrange care directly. Open profile lets this family and others see your contact details and documents so they can vet you."
+        : "Paying does not place a caregiver with you. It opens contact details so you can vet and arrange care directly."}</p>
     </div>
   );
 }

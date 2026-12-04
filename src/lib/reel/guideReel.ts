@@ -175,7 +175,71 @@ Sign up at tavara.care/auth and choose Care Agency.
 Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
 };
 
-export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, WHAT_IS_TAVARA, AGENCY_GUIDE];
+
+export const OPEN_PROFILE_EXPLAINED: GuideReel = {
+  id: "open_profile_explained",
+  label: "Open profile explained (caregivers)",
+  slides: [
+    { kicker: "For caregivers", title: "What is Open profile?", body: "An optional monthly plan. Here is what it does, and what it does not." },
+    { kicker: "First, what Tavara is", title: "A matching and coordination platform", body: "We connect families in need with caregivers available now. We are not an agency." },
+    { kicker: "Who chooses", title: "Families arrange care directly", body: "The family decides who comes into their home. The arrangement is between you and them." },
+    { kicker: "Free", title: "Your profile is free to build", body: "Registration, screening, documents and references cost nothing." },
+    { kicker: "Without Open profile", title: "You stay anonymous", body: OP.withoutIt },
+    { kicker: "With Open profile", title: "Families can reach you", body: `${OP.withIt} ${OP.releases}` },
+    { kicker: "Why it matters", title: "Families vet before they invite you in", body: "They read your answers, check references and documents, then visit before care starts." },
+    { kicker: "Be clear", title: "No guaranteed work", body: "Paying does not give you a job. It makes you visible to motivated families seeking care now." },
+    { kicker: "Where the fee goes", title: "Keeping the platform running", body: "Hosting, matching, secure documents and support all cost money each month." },
+    { kicker: "Before you decide", title: "Check your dashboard", body: "See how many families in your area need care, and your best anonymous match." },
+    { kicker: "Start today", title: "tavara.care/caregiver", body: "Follow Tavara.Care on WhatsApp." },
+  ],
+  caption: `Caregivers: what is Open profile? 💙
+
+Tavara is a matching and coordination platform. We connect families in need with caregivers available now. Families arrange care with you directly. We are not an agency.
+
+Building your profile is free: registration, screening, documents and references.
+
+${OP.withoutIt}
+Optional monthly Open profile: ${OP.withIt} ${OP.releases}
+
+Families vet you before inviting you into their home: they read your screening answers, check references and documents, and visit before care starts.
+
+No guaranteed work. Paying makes you visible to motivated families seeking care now. The fee keeps the platform running: hosting, matching, secure documents and support.
+
+Before you decide, check your dashboard for families in your area and your best anonymous match.
+
+tavara.care/caregiver
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const FAMILY_ACCESS_EXPLAINED: GuideReel = {
+  id: "family_access_explained",
+  label: "What families subscribe to",
+  slides: [
+    { kicker: "For families", title: "What your plan opens", body: "Here is what you are paying for, and what you are not." },
+    { kicker: "First, what Tavara is", title: "A matching and coordination platform", body: "We connect you with caregivers available now. You arrange care directly." },
+    { kicker: "Free", title: "Set up and browse first", body: "Sign up, describe your loved one's needs and see anonymous caregiver profiles." },
+    { kicker: "See before you pay", title: "Your best match, anonymously", body: "Your dashboard shows matching caregivers and your top match, without names." },
+    { kicker: "After payment", title: "Contact details open", body: "Talk to caregivers, read screening answers and review their documents." },
+    { kicker: "You vet", title: "Do your due diligence", body: "Check ID, references and certificates. Visit in person before care starts." },
+    { kicker: "Be clear", title: "No guaranteed placement", body: "Your plan gives access and tools. You and the caregiver decide together." },
+    { kicker: "Where the fee goes", title: "Keeping the platform running", body: "Hosting, matching, secure documents and support all cost money each month." },
+    { kicker: "Start today", title: "tavara.care/register", body: "Follow Tavara.Care on WhatsApp." },
+  ],
+  caption: `Families: what does your Tavara plan open? 💙
+
+Tavara is a matching and coordination platform. You arrange care with caregivers directly.
+
+Free: sign up, describe your loved one's needs and browse anonymous caregiver profiles. Your dashboard shows matching caregivers and your top match, without names.
+
+After payment: contact details open, so you can talk to caregivers, read screening answers and review documents. You vet: check ID, references and certificates, and visit before care starts.
+
+No guaranteed placement. The fee keeps the platform running: hosting, matching, secure documents and support. Tavara coordinates for you only on that layer.
+
+tavara.care/register
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, OPEN_PROFILE_EXPLAINED, FAMILY_ACCESS_EXPLAINED, WHAT_IS_TAVARA, AGENCY_GUIDE];
 
 /** Build a screening highlight reel from name-free summaries. */
 export function buildScreeningReel(ref: string, area: string, sets: { set_title: string; summary: string }[]): GuideReel {
