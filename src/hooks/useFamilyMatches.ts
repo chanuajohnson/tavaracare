@@ -266,7 +266,9 @@ export const useFamilyMatches = (showOnlyBestMatch: boolean = false) => {
           id: familyProfile.id,
           full_name: familyProfile.full_name || `${familyProfile.care_recipient_name || ''} Family`,
           avatar_url: familyProfile.avatar_url,
-          location: familyProfile.location || 'Trinidad and Tobago',
+          // Use the same server-resolved general area as the public listing;
+          // never expose the private address from a manual assignment profile.
+          location: familyUsers.find(family => family.id === familyProfile.id)?.location || familyProfile.location || 'Trinidad and Tobago',
           care_types: careTypes,
           special_needs: familyProfile.special_needs || [],
           care_schedule: familyProfile.care_schedule || 'Weekdays',

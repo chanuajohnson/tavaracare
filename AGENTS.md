@@ -1,5 +1,6 @@
 
 - Reel Studio (src/lib/reel): renderer is a pure drawFrame(ctx,t,spec,assets); family and caregiver data reach it only via admin-checked consent-gated RPCs (get_reel_safe_need, get_reel_safe_caregiver) plus client redact(), so no PII can enter reels, captions or logs.
+- Family discovery and match cards use get_public_family_profiles for general areas, falling back to a recognised town from saved addresses server-side, because missing location fields must not hide a known area or expose a street address.
 - Family support layers live in `src/lib/family/familyLayers.ts` + `family_layer_access` table; only admins set status `active` (RLS), because access must open only after a confirmed bank transfer.
 - Professional journey step ids stay stable; display order comes from `PROFESSIONAL_STEP_ORDER` in `src/hooks/professional/stepDefinitions.ts`, because many checks key off numeric ids.
 - Caregiver dashboard and bottom-left TAV consume the canonical professional definitions through the shared progress hook; optional Open profile is excluded from next-required-step selection to avoid payment blocking setup.
