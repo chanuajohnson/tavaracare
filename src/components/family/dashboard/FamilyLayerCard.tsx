@@ -11,6 +11,7 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/component
 import { toast } from "sonner";
 import { useEnhancedJourneyProgress } from "@/hooks/useEnhancedJourneyProgress";
 import { FAMILY_LAYERS, DIY_GUIDE_STEPS, getLayer, activeLayer, billingState, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
+import { ContactTrialOffer } from "@/components/professional/openProfile/ContactTrialOffer";
 
 const table = () => supabase.from("family_layer_access" as any);
 
@@ -108,6 +109,7 @@ export function FamilyLayerCard() {
       </CollapsibleTrigger>
       <CollapsibleContent>
       <CardContent className="space-y-4">
+        <ContactTrialOffer kind="family" paidActive={!!active} />
         {showPicker && (
           <div className="grid gap-3 md:grid-cols-3">
             {FAMILY_LAYERS.map((l) => (

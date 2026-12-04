@@ -1,5 +1,6 @@
 export interface ContactTrialRow {
-  professional_id: string;
+  professional_id?: string;
+  family_id?: string;
   status: string;
   requested_at: string;
   approved_at: string | null;
@@ -17,3 +18,4 @@ export function contactTrialState(row?: ContactTrialRow | null, now = Date.now()
 }
 
 export const CONTACT_TRIAL_TERMS = "One free seven-day contact trial, starting when Tavara approves your request. Chat directly with eligible families on WhatsApp where a number is saved. No automatic charge and no guarantee of replies or care arrangements. This does not activate paid Open profile or release private records, documents or references.";
+export const FAMILY_CONTACT_TRIAL_TERMS = "One free seven-day contact trial, starting when Tavara approves your request. Chat directly with eligible caregivers on WhatsApp where a number is saved. No automatic charge or guarantee of a care arrangement. This is not a paid support layer or Tavara coordination, and does not change private-record, reference or document access.";

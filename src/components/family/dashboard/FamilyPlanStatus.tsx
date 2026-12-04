@@ -5,10 +5,13 @@ import { getLayer, type FamilyLayerRow } from "@/lib/family/familyLayers";
 import { fmtDate, nextRenewal } from "@/lib/billing/planPeriod";
 import { familyLayerKey } from "./FamilyLayerCard";
 import { CreditCard } from "lucide-react";
+import { useContactTrial } from "@/hooks/professional/useContactTrial";
+import { Button } from "@/components/ui/button";
 
 /** Top-of-dashboard summary: free or paid, which layer, start and renewal dates. */
 export function FamilyPlanStatus({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
+  const trial = useContactTrial(user?.id, "family");
   const { data: row } = useQuery({
     queryKey: familyLayerKey(user?.id),
     enabled: !!user?.id,
@@ -21,7 +24,7 @@ export function FamilyPlanStatus({ embedded = false }: { embedded?: boolean }) {
   });
   const layer = getLayer(row?.layer);
   const paid = row?.status === "active";
-  const label = !row ? "Free plan" : paid ? `Paid: ${layer?.name}` : `${layer?.name}: waiting for payment`;
+  const label = paid ? `Paid: ${layer?.name}` : trial.state === "active" ? "Free contact trial active" : trial.state === "pending" ? "Free contact trial awaiting approval" : !row ? "Free plan" : `${layer?.name}: waiting for payment`;
   return (
     <div className={`${embedded ? "border-b pb-4" : "mt-4 rounded-lg border bg-card p-4"} flex flex-col sm:flex-row sm:items-center gap-3`} data-testid="family-plan-status">
       <CreditCard className="h-5 w-5 text-primary shrink-0" />
@@ -34,8 +37,9 @@ export function FamilyPlanStatus({ embedded = false }: { embedded?: boolean }) {
               ? "Access opens once your bank transfer is confirmed. Setup tools stay open meanwhile."
               : "Steps 1 and 2 are free. Choose a support layer below when you are ready to see caregiver contact details."}
         </p>
+        {!paid && trial.state === "active" && <p className="text-sm">Contact-only trial ends {new Date(trial.data?.expires_at ?? "").toLocaleString()}. Private-record and document access is unchanged.</p>}
       </div>
-      <a href="#support-layer" onClick={() => window.dispatchEvent(new Event("tavara:open-support"))} className="text-sm font-medium text-primary underline shrink-0">Payment details</a>
+      <Button variant="link" className="h-auto whitespace-normal shrink-0" asChild><a href="#support-layer" onClick={() => window.dispatchEvent(new Event("tavara:open-support"))}>{paid ? "Payment details" : "Support options or free trial"}</a></Button>
     </div>
   );
 }

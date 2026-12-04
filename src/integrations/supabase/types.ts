@@ -2782,6 +2782,48 @@ export type Database = {
         }
         Relationships: []
       }
+      family_contact_trials: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          expires_at: string | null
+          family_id: string
+          requested_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          family_id: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          family_id?: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_contact_trials_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_layer_access: {
         Row: {
           admin_notes: string | null
@@ -7742,6 +7784,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_start_contact_trial: {
+        Args: { _kind: string; _user_id: string }
+        Returns: undefined
+      }
       calculate_and_update_journey_progress: {
         Args: { target_user_id: string }
         Returns: undefined
@@ -8120,6 +8166,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      request_my_family_contact_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reschedule_visit_booking: {
         Args: {
           booking_id: string
@@ -8136,6 +8186,10 @@ export type Database = {
       }
       review_contact_trial: {
         Args: { _approve: boolean; _professional_id: string }
+        Returns: undefined
+      }
+      review_family_contact_trial: {
+        Args: { _approve: boolean; _family_id: string }
         Returns: undefined
       }
       save_screening_session_by_token: {

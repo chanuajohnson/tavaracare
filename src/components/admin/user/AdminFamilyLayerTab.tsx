@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { FAMILY_LAYERS, getLayer, type FamilyLayerRow, type FamilyLayerId } from "@/lib/family/familyLayers";
+import { AdminContactTrials } from "./AdminContactTrials";
 
 const table = () => supabase.from("family_layer_access" as any);
 
@@ -51,6 +52,7 @@ export function AdminFamilyLayerTab({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
+      <AdminContactTrials userId={userId} kind="family" />
       <div className="rounded-md border p-3 text-sm">
         {row ? (
           <>Family chose <b>{current?.name}</b> ({current?.priceTtd}).{" "}

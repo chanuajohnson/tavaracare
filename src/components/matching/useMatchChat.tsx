@@ -53,8 +53,14 @@ export function useMatchChat(viewer: Viewer) {
         navigate("/dashboard/professional#open-profile");
       }
     } else {
-      window.dispatchEvent(new Event("tavara:open-support"));
-      window.location.hash = "support-layer";
+      const section = document.getElementById("support-layer");
+      if (section) {
+        window.dispatchEvent(new Event("tavara:open-support"));
+        window.location.hash = "support-layer";
+        section.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navigate("/dashboard/family#support-layer");
+      }
     }
   };
 
@@ -66,11 +72,11 @@ export function useMatchChat(viewer: Viewer) {
           <DialogDescription>
             {viewer === "professional"
               ? `Direct chat with ${locked?.label ?? "this family"} opens with qualifying paid access. You can also request a one-time seven-day contact trial, which starts only after Tavara approves it. The trial does not release private records or guarantee a reply or care arrangement.`
-              : `${locked?.label ?? "This caregiver"} hasn't opened their profile for direct contact yet. Choose a support plan to chat with matched caregivers directly, or subscribe to Tavara coordinates and we arrange it for you. Access doesn't guarantee a match.`}
+              : `Direct chat with ${locked?.label ?? "this caregiver"} needs qualifying contact access. Choose a support layer, or request a one-time seven-day contact trial that starts after Tavara approves it. The trial is contact-only and does not include private-record access or Tavara coordination. Neither option guarantees a care arrangement.`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Button className="w-full h-auto whitespace-normal" onClick={goUnlock}>{viewer === "professional" ? "Open profile or seven-day free trial" : "See support options"}</Button>
+          <Button className="w-full h-auto whitespace-normal" onClick={goUnlock}>{viewer === "professional" ? "Open profile or seven-day free trial" : "Support options or seven-day free trial"}</Button>
           {viewer === "family" && (
             <Button variant="outline" className="w-full gap-2 h-auto whitespace-normal py-2" onClick={goUnlock}>
               <MessageCircle className="h-4 w-4 shrink-0" />

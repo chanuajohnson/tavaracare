@@ -4,14 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { contactTrialState, type ContactTrialRow } from "@/lib/professional/contactTrial";
 import { toast } from "sonner";
 
-export function useContactTrial(userId?: string) {
+export function useContactTrial(userId?: string, kind: "professional" | "family" = "professional") {
   const qc = useQueryClient();
   const [now, setNow] = useState(Date.now());
   const query = useQuery({
-    queryKey: ["contact-trial", userId], enabled: !!userId,
+    queryKey: ["contact-trial", userId, kind], enabled: !!userId,
     queryFn: async () => {
       if (!userId) return null;
-      const { data, error } = await supabase.from("caregiver_contact_trials").select("*").eq("professional_id", userId).maybeSingle();
+      const result = kind === "family"
+        ? await supabase.from("family_contact_trials").select("*").eq("family_id", userId).maybeSingle()
+        : await supabase.from("caregiver_contact_trials").select("*").eq("professional_id", userId).maybeSingle();
+      const { data, error } = result;
       if (error) throw error;
       return data as ContactTrialRow | null;
     },
@@ -23,7 +26,7 @@ export function useContactTrial(userId?: string) {
   }, []);
   const request = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("request_my_contact_trial");
+      const { error } = await supabase.rpc(kind === "family" ? "request_my_family_contact_trial" : "request_my_contact_trial");
       if (error) throw error;
     },
     onSuccess: () => {

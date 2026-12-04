@@ -54,6 +54,7 @@ export function AdminFocusBoard() {
       </CardHeader>
       <CardContent className="space-y-2">
         <AdminContactTrials />
+        <AdminContactTrials kind="family" />
         {!people && <p className="text-sm text-muted-foreground">Loading…</p>}
         {groups.map(([id, list]) => {
           const s = STAGES[id];
