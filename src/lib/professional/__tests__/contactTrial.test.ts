@@ -26,4 +26,13 @@ describe("one-time contact trial display", () => {
     expect(contactTrialState(trial, Date.parse(start))).toBe("active");
     expect(isOpenProfile({ professional_id: "caregiver", status: "requested" })).toBe(false);
   });
+  it("family requests also wait for manual approval", () => {
+    const family: ContactTrialRow = { family_id: "family", status: "requested", requested_at: start, approved_at: null, expires_at: null };
+    expect(contactTrialState(family, Date.parse(start))).toBe("pending");
+  });
+  it("an admin-started family trial begins on activation and ends after seven days", () => {
+    const family: ContactTrialRow = { family_id: "family", status: "active", requested_at: start, approved_at: start, expires_at: end };
+    expect(contactTrialState(family, Date.parse(start))).toBe("active");
+    expect(contactTrialState(family, Date.parse(end))).toBe("expired");
+  });
 });
