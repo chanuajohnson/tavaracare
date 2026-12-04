@@ -4,6 +4,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { useTracking } from "@/hooks/useTracking";
 import { toast } from "sonner";
+import { filterWorkAreaMatches } from "@/lib/matching/filterWorkAreaMatches";
 
 interface Caregiver {
   id: string;
@@ -188,9 +189,10 @@ export const useCaregiverMatches = (showOnlyBestMatch: boolean = true) => {
       
       console.log('Loaded caregiver assignments:', realCaregivers.length);
 
-      const finalCaregivers = showOnlyBestMatch 
-        ? realCaregivers.slice(0, 1) 
-        : realCaregivers;
+      const eligibleCaregivers = await filterWorkAreaMatches(realCaregivers, user.id);
+      const finalCaregivers = showOnlyBestMatch
+        ? eligibleCaregivers.slice(0, 1)
+        : eligibleCaregivers;
 
       await trackEngagement('caregiver_matches_view', {
         data_source: 'unified_assignments',

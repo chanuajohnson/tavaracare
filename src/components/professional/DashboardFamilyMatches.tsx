@@ -258,6 +258,7 @@ export const DashboardFamilyMatches = () => {
           ) : filteredFamilies.length > 0 ? (
             <div className="space-y-4">
               <div className="rounded-lg border-2 border-primary bg-primary/5 p-3 space-y-2" data-testid="family-matches-unlock">
+                <Button variant="link" size="sm" onClick={() => document.getElementById("work-areas")?.scrollIntoView({ behavior: "smooth" })}>Review willing-to-work towns</Button>
                 <p className="text-sm font-medium">These are real families on Tavara who need care now. Names and contact details stay private.</p>
                 <p className="text-sm text-muted-foreground">Choose monthly Open profile, or request a one-time seven-day contact-only trial with manual Tavara approval. The trial lets you chat with eligible families but does not release private records, documents or references. Neither option guarantees work.</p>
                 <Button size="sm" className="h-auto whitespace-normal" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>Open profile or free trial</Button>

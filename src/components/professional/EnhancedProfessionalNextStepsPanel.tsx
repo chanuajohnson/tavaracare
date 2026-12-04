@@ -1,6 +1,7 @@
 import { OpenProfileCard } from "@/components/professional/openProfile/OpenProfileCard";
 import { scrollToOpenProfile } from "@/components/professional/openProfile/OpenProfileStatus";
 import { MissingWhatsAppBanner } from "@/components/shared/MissingWhatsAppBanner";
+import { WorkAreaPreferences } from "./WorkAreaPreferences";
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -332,6 +333,7 @@ export const EnhancedProfessionalNextStepsPanel = () => {
       )}
 
       <OpenProfileCard />
+      <WorkAreaPreferences />
 
       {/* Daily Checklist Dialog */}
       <Dialog open={showChecklist} onOpenChange={setShowChecklist}>

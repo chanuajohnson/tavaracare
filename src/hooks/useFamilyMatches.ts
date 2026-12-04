@@ -3,6 +3,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { useTracking } from "@/hooks/useTracking";
 import { toast } from "sonner";
+import { filterWorkAreaMatches } from "@/lib/matching/filterWorkAreaMatches";
 
 interface Family {
   id: string;
@@ -345,7 +346,7 @@ export const useFamilyMatches = (showOnlyBestMatch: boolean = false) => {
       const filteredRegularFamilies = regularFamilies.filter(family => !adminMatchedFamilyIds.has(family.id));
       
       // Combine admin matches first (priority), then regular families
-      const allFamilies = [...adminMatchedFamilies, ...filteredRegularFamilies];
+      const allFamilies = await filterWorkAreaMatches([...adminMatchedFamilies, ...filteredRegularFamilies], user.id);
       
       // Sort by final match score (admin matches will be at the top due to higher scores)
       allFamilies.sort((a, b) => b.match_score - a.match_score);
@@ -405,6 +406,12 @@ export const useFamilyMatches = (showOnlyBestMatch: boolean = false) => {
       return () => clearTimeout(timer);
     }
   }, [user?.id, showOnlyBestMatch]); // Remove loadFamilies from dependencies to fix infinite loop
+
+  useEffect(() => {
+    const refresh = () => { processedFamiliesRef.current = null; void loadFamilies(); };
+    window.addEventListener("tavara:work-areas-updated", refresh);
+    return () => window.removeEventListener("tavara:work-areas-updated", refresh);
+  }, [loadFamilies]);
 
   return {
     families,

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { filterWorkAreaMatches } from '@/lib/matching/filterWorkAreaMatches';
 
 export interface EnhancedMatchData {
   overall_score: number;
@@ -451,7 +452,8 @@ export const useUnifiedMatches = (userRole: 'family' | 'professional', showOnlyB
             }))
           );
           
-          const finalMatches = showOnlyBestMatch ? processedMatches.slice(0, 1) : processedMatches;
+          const eligibleMatches = await filterWorkAreaMatches(processedMatches, user.id);
+          const finalMatches = showOnlyBestMatch ? eligibleMatches.slice(0, 1) : eligibleMatches;
           console.log('useUnifiedMatches: Final matches to display:', finalMatches);
           setMatches(finalMatches);
         }

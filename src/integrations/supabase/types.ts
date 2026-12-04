@@ -2132,6 +2132,39 @@ export type Database = {
           },
         ]
       }
+      caregiver_work_areas: {
+        Row: {
+          allowed_areas: string[] | null
+          created_at: string
+          excluded_areas: string[]
+          professional_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed_areas?: string[] | null
+          created_at?: string
+          excluded_areas?: string[]
+          professional_id: string
+          updated_at?: string
+        }
+        Update: {
+          allowed_areas?: string[] | null
+          created_at?: string
+          excluded_areas?: string[]
+          professional_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_work_areas_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_conversation_flows: {
         Row: {
           created_at: string | null
@@ -8078,6 +8111,13 @@ export type Database = {
           years_of_experience: string
         }[]
       }
+      get_work_area_match_eligibility: {
+        Args: { _other_ids: string[]; _viewer_id?: string }
+        Returns: {
+          eligible: boolean
+          other_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -8252,6 +8292,11 @@ export type Database = {
         Args: { phone_input: string }
         Returns: boolean
       }
+      work_area_allowed: {
+        Args: { _allowed: string[]; _area: string; _excluded: string[] }
+        Returns: boolean
+      }
+      work_area_key: { Args: { _area: string }; Returns: string }
     }
     Enums: {
       admin_status_enum:
