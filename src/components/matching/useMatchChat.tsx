@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { normalizeWhatsApp } from "@/lib/matching/matchChat";
 import { useNavigate } from "react-router-dom";
+import { getViewAs } from "@/lib/admin/viewAs";
 
 
 
@@ -24,6 +25,16 @@ export function useMatchChat(viewer: Viewer) {
   const [locked, setLocked] = useState<Pending | null>(null);
 
   const startChat = async (otherId: string, label: string, onTavara: () => void) => {
+    // Admin "View as": check the viewed user's access, never open their chat.
+    const viewAs = getViewAs();
+    if (viewAs) {
+      const { data, error } = await supabase.rpc("get_match_chat_access_as" as any, { _other_id: otherId, _as_user: viewAs.userId });
+      if (error) { toast.error("Couldn't check chat access for this user."); return; }
+      const r = Array.isArray(data) ? data[0] : data;
+      if (r?.allowed) toast.success(`${viewAs.name} can chat with this match directly on WhatsApp (${r.reason === "contact_trial" ? "contact trial" : "paid access"}). Look-only mode, so it won't open here.`);
+      else setLocked({ label, onTavara });
+      return;
+    }
     const { data, error } = await supabase.rpc("get_match_chat_access" as any, { _other_id: otherId });
     if (error) { toast.error("We couldn't open this chat right now. Please try again."); return; }
     const row = Array.isArray(data) ? data[0] : data;
