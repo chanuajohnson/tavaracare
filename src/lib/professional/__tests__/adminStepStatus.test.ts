@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+// @ts-ignore bun test runner types
+import { describe, it, expect } from 'bun:test';
 import { openProfileStepStatus, matchChatNote } from '../adminStepStatus';
 const now = new Date('2026-12-05T12:00:00Z');
 describe('openProfileStepStatus', () => {
