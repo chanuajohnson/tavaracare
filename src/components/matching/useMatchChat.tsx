@@ -6,9 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { normalizeWhatsApp } from "@/lib/matching/matchChat";
 
-/** Tavara-arranged introduction is a paid admin-help stage (TTD $600), never free. */
-export const PAID_INTRO_TTD = 600;
-const TAVARA_WA = "18687865357";
+
 
 type Viewer = "professional" | "family";
 interface Pending { label: string; onTavara: () => void }
@@ -17,7 +15,8 @@ interface Pending { label: string; onTavara: () => void }
  * Direct WhatsApp chat between a matched family and caregiver. Opens only when
  * the family has active paid access or the caregiver has an active Open profile
  * (checked server-side by get_match_chat_access). Otherwise explains why and
- * offers two paid paths: unlock direct chat, or a paid Tavara-arranged introduction.
+ * invites them to subscribe: caregivers to Open profile, families to a support layer
+ * (including the existing Tavara coordinates tier). No free introductions.
  */
 export function useMatchChat(viewer: Viewer) {
   const [locked, setLocked] = useState<Pending | null>(null);
@@ -56,23 +55,18 @@ export function useMatchChat(viewer: Viewer) {
           <DialogTitle className="flex items-center gap-2"><Lock className="h-4 w-4" />Direct chat isn't open yet</DialogTitle>
           <DialogDescription>
             {viewer === "professional"
-              ? `${locked?.label ?? "This family"} is actively looking for a caregiver. Direct chat opens once the family opens contact access, or right away when you add an Open profile. Or pay for Tavara to make the introduction for you. Neither guarantees work; families choose who they engage.`
-              : `${locked?.label ?? "This caregiver"} hasn't opened their profile for direct contact yet. Open contact access to chat with matched caregivers directly. Or pay for Tavara to make the introduction for you. Neither guarantees a placement.`}
+              ? `${locked?.label ?? "This family"} is actively looking for a caregiver. Direct chat opens once the family opens contact access, or right away when you add an Open profile. Open profile doesn't guarantee work; families choose who they engage.`
+              : `${locked?.label ?? "This caregiver"} hasn't opened their profile for direct contact yet. Choose a support plan to chat with matched caregivers directly, or subscribe to Tavara coordinates and we arrange it for you. Access doesn't guarantee a match.`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <Button className="w-full" onClick={goUnlock}>{viewer === "professional" ? "See Open profile" : "See support options"}</Button>
-          <Button variant="outline" className="w-full gap-2 h-auto whitespace-normal py-2" onClick={() => {
-            const who = locked?.label ?? (viewer === "professional" ? "a matched family" : "a matched caregiver");
-            const text = viewer === "professional"
-              ? `Hi Tavara, I'm a caregiver and I'd like a paid Tavara introduction (TTD $${PAID_INTRO_TTD}) to ${who}. Please send me the payment details.`
-              : `Hi Tavara, I'm a family and I'd like a paid Tavara introduction (TTD $${PAID_INTRO_TTD}) to ${who}. Please send me the payment details.`;
-            window.open(`https://wa.me/${TAVARA_WA}?text=${encodeURIComponent(text)}`, "_blank");
-            setLocked(null);
-          }}>
-            <MessageCircle className="h-4 w-4 shrink-0" />
-            Have Tavara introduce you (TTD ${PAID_INTRO_TTD}, paid)
-          </Button>
+          {viewer === "family" && (
+            <Button variant="outline" className="w-full gap-2 h-auto whitespace-normal py-2" onClick={goUnlock}>
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              Have Tavara coordinate for you (from $1,019 TTD / $150 USD a month)
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
