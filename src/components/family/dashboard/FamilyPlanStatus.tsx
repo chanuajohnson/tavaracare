@@ -39,7 +39,7 @@ export function FamilyPlanStatus({ embedded = false }: { embedded?: boolean }) {
         </p>
         {!paid && trial.state === "active" && <p className="text-sm">Contact-only trial ends {new Date(trial.data?.expires_at ?? "").toLocaleString()}. Private-record and document access is unchanged.</p>}
       </div>
-      <Button variant="link" className="h-auto whitespace-normal shrink-0" asChild><a href="#support-layer" onClick={() => window.dispatchEvent(new Event("tavara:open-support"))}>{paid ? "Payment details" : "Support options or free trial"}</a></Button>
+      <Button variant="link" className="h-auto whitespace-normal shrink-0" asChild><a href="#support-layer" onClick={() => window.dispatchEvent(new Event("tavara:open-support"))}>{paid ? "Payment details" : trial.state === "active" ? "Your trial is active" : "Support options or free trial"}</a></Button>
     </div>
   );
 }

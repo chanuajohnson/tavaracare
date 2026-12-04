@@ -40,7 +40,7 @@ export function OpenProfileStatus() {
             : "Paid families can review screening and contact you. Early reference and certificate access requires your Open profile subscription; active care teams keep verification access."}
         </p>
       </div>
-      <Button variant="link" onClick={scrollToOpenProfile} className="h-auto whitespace-normal shrink-0 text-left">{active ? "Details" : "Open profile or free trial"}</Button>
+      <Button variant="link" onClick={scrollToOpenProfile} className="h-auto whitespace-normal shrink-0 text-left">{active ? "Details" : trial.state === "active" ? "Your trial is active" : "Open profile or free trial"}</Button>
     </div>
     {!active && trial.state === "active" && <p className="text-sm">Contact-only trial ends {new Date(trial.data?.expires_at ?? "").toLocaleString()}. Private-record access is unchanged.</p>}
     {!active && <MatchOutlook kind="caregiver" />}
