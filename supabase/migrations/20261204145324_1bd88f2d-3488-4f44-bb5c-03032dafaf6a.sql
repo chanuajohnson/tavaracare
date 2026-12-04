@@ -1,0 +1,11 @@
+ALTER FUNCTION public.request_my_contact_trial() SET SCHEMA app_vetting_private;
+ALTER FUNCTION public.review_contact_trial(uuid,boolean) SET SCHEMA app_vetting_private;
+CREATE FUNCTION public.request_my_contact_trial() RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.request_my_contact_trial(); $$;
+CREATE FUNCTION public.review_contact_trial(_professional_id uuid,_approve boolean) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT app_vetting_private.review_contact_trial(_professional_id,_approve); $$;
+REVOKE ALL ON FUNCTION public.request_my_contact_trial() FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.review_contact_trial(uuid,boolean) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.request_my_contact_trial() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.review_contact_trial(uuid,boolean) TO authenticated;
+GRANT USAGE ON SCHEMA app_vetting_private TO authenticated;
+GRANT EXECUTE ON FUNCTION app_vetting_private.request_my_contact_trial() TO authenticated;
+GRANT EXECUTE ON FUNCTION app_vetting_private.review_contact_trial(uuid,boolean) TO authenticated;
