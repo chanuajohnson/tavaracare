@@ -15,7 +15,6 @@ import { ProfessionalShortcutMenuBar } from "@/components/professional/Professio
 import { CaregiverHealthCard } from "@/components/professional/CaregiverHealthCard";
 import { ChatRequestsSection } from "@/components/professional/ChatRequestsSection";
 import { ProfessionalReadinessChecker } from "@/components/professional/ProfessionalReadinessChecker";
-import { ProfessionalFamilyAwarenessBanner } from "@/components/professional/ProfessionalFamilyAwarenessBanner";
 import { ProfessionalMatchingReadinessBanner } from "@/components/professional/ProfessionalMatchingReadinessBanner";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { LeadCaptureModal } from "@/components/family/LeadCaptureModal";
@@ -98,9 +97,12 @@ const ProfessionalDashboard = () => {
         {/* Family Awareness & Matching Readiness Banners */}
         {user && (
           <div className="mt-6 space-y-4">
-            <ErrorBoundary level="component" name="FamilyAwarenessBanner">
-              <ProfessionalFamilyAwarenessBanner />
-            </ErrorBoundary>
+            {/* Family Matches sits at the top (replaces the "N families are actively looking" banner) */}
+            <div id="family-matches">
+              <ErrorBoundary level="component" name="ProfessionalReadinessChecker">
+                <ProfessionalReadinessChecker />
+              </ErrorBoundary>
+            </div>
             <ErrorBoundary level="component" name="MatchingReadinessBanner">
               <ProfessionalMatchingReadinessBanner />
             </ErrorBoundary>
@@ -294,12 +296,6 @@ const ProfessionalDashboard = () => {
 
         <CaregiverMatchingCard />
 
-        {/* Professional Readiness-Gated Family Matches Section */}
-        <div id="family-matches" className="mt-8">
-          <ErrorBoundary level="component" name="ProfessionalReadinessChecker">
-            <ProfessionalReadinessChecker />
-          </ErrorBoundary>
-        </div>
 
         {/* Professional Agency */}
         <div className="mt-8">
