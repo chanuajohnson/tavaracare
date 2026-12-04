@@ -1864,6 +1864,48 @@ export type Database = {
         }
         Relationships: []
       }
+      caregiver_contact_trials: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          expires_at: string | null
+          professional_id: string
+          requested_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          professional_id: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          professional_id?: string
+          requested_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_contact_trials_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caregiver_notifications: {
         Row: {
           caregiver_id: string
@@ -8074,6 +8116,10 @@ export type Database = {
         Args: { p_caregiver: string }
         Returns: string
       }
+      request_my_contact_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reschedule_visit_booking: {
         Args: {
           booking_id: string
@@ -8086,6 +8132,10 @@ export type Database = {
       }
       reset_user_assignments: {
         Args: { target_family_user_id: string }
+        Returns: undefined
+      }
+      review_contact_trial: {
+        Args: { _approve: boolean; _professional_id: string }
         Returns: undefined
       }
       save_screening_session_by_token: {
