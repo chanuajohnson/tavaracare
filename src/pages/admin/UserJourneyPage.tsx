@@ -18,6 +18,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { JourneyVisualSummary } from "@/components/admin/JourneyVisualSummary";
 import { FamilyJourneyProgressPanel } from "@/components/admin/FamilyJourneyProgressPanel";
 import { ActiveCaregiverMatchesPanel } from "@/components/admin/ActiveCaregiverMatchesPanel";
+import { JourneyCommandCenter } from "@/components/admin/JourneyCommandCenter";
 
 const UserJourneyPage = () => {
   const [userId, setUserId] = useState<string>("");
@@ -166,7 +167,7 @@ const UserJourneyPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-hud-bg text-hud-text bg-[radial-gradient(ellipse_at_top,hsl(var(--hud-cyan)/0.08),transparent_60%)]">
       <div className="container px-4 py-8">
         <DashboardHeader breadcrumbItems={breadcrumbItems} />
 
@@ -176,15 +177,15 @@ const UserJourneyPage = () => {
           transition={{ duration: 0.5 }}
           className="mb-8"
         >
-          <h1 className="text-3xl font-bold text-gray-900">User Journey Analytics</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="font-mono text-3xl font-bold tracking-tight text-hud-cyan">USER JOURNEY // COMMAND CENTER</h1>
+          <p className="font-mono text-sm text-hud-dim mt-2">
             Track and analyze user journey across the platform.
           </p>
         </motion.div>
 
-        <Card className="mb-8">
+        <Card className="mb-8 border-hud-line bg-hud-panel text-hud-text">
           <CardHeader>
-            <CardTitle>User Lookup</CardTitle>
+            <CardTitle className="font-mono text-sm uppercase tracking-widest text-hud-cyan">User Lookup</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-4">
@@ -193,7 +194,7 @@ const UserJourneyPage = () => {
                   placeholder="Enter User ID"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  className="w-full"
+                  className="w-full border-hud-line bg-hud-bg font-mono text-hud-text"
                 />
               </div>
               <Button 
@@ -234,48 +235,7 @@ const UserJourneyPage = () => {
               </>
             )}
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-            <h2 className="text-xl font-semibold mb-4">User Journey Timeline</h2>
-            <div className="space-y-4">
-              {journeyData.map((event, index) => (
-                <Card key={index} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="bg-primary-100 p-2 rounded-full">
-                        {event.action_type.includes('click') ? (
-                          <ArrowUpRight className="h-5 w-5 text-primary-600" />
-                        ) : event.action_type.includes('view') ? (
-                          <Activity className="h-5 w-5 text-indigo-600" />
-                        ) : (
-                          <Clock className="h-5 w-5 text-amber-600" />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <h3 className="font-medium text-lg capitalize">
-                            {EVENT_LABELS[event.action_type] ?? event.action_type.replace(/_/g, ' ')}
-                          </h3>
-                          <span className="text-xs text-gray-500">
-                            {new Date(event.created_at).toLocaleString()}
-                          </span>
-                        </div>
-                        <div className="mt-2 bg-gray-50 p-3 rounded-md">
-                          <h4 className="text-sm font-medium text-gray-700 mb-1">Context Data:</h4>
-                          <pre className="text-xs bg-gray-100 p-2 rounded overflow-x-auto">
-                            {JSON.stringify(event.additional_data, null, 2)}
-                          </pre>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </motion.div>
+            <JourneyCommandCenter events={journeyData} labels={EVENT_LABELS} />
           </>
         )}
 
@@ -289,17 +249,17 @@ const UserJourneyPage = () => {
           </div>
         )}
 
-        <Card className="mt-8">
+        <Card className="mt-8 border-hud-line bg-hud-panel text-hud-dim">
           <CardHeader>
-            <CardTitle>Implementation Guide</CardTitle>
+            <CardTitle className="font-mono text-sm uppercase tracking-widest text-hud-cyan">Implementation Guide</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="prose max-w-none">
+            <div className="prose prose-invert max-w-none text-sm">
               <p>
                 To track user journeys across your application, you can use the <code>UserJourneyTracker</code> component.
                 Here's how to implement it:
               </p>
-              <pre className="bg-gray-100 p-4 rounded text-sm overflow-x-auto">
+              <pre className="bg-hud-bg text-hud-green p-4 rounded text-sm overflow-x-auto">
 {`<UserJourneyTracker 
   journeyStage="feature_discovery" 
   additionalData={{ feature: "caregiver_matching" }}

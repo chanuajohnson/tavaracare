@@ -7,6 +7,9 @@
 
 @layer base {
   :root {
+    --hud-bg: 222 47% 3%; --hud-panel: 222 40% 7%; --hud-line: 200 60% 18%;
+    --hud-text: 190 30% 92%; --hud-dim: 200 15% 55%; --hud-cyan: 186 100% 50%;
+    --hud-green: 150 90% 50%; --hud-amber: 40 100% 55%; --hud-red: 350 90% 60%; --hud-violet: 265 90% 70%;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;

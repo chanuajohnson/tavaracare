@@ -15,6 +15,11 @@ export default {
     },
     extend: {
       colors: {
+        hud: {
+          bg: 'hsl(var(--hud-bg))', panel: 'hsl(var(--hud-panel))', line: 'hsl(var(--hud-line))',
+          text: 'hsl(var(--hud-text))', dim: 'hsl(var(--hud-dim))', cyan: 'hsl(var(--hud-cyan))',
+          green: 'hsl(var(--hud-green))', amber: 'hsl(var(--hud-amber))', red: 'hsl(var(--hud-red))', violet: 'hsl(var(--hud-violet))',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
