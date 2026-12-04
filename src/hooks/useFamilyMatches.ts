@@ -273,7 +273,7 @@ export const useFamilyMatches = (showOnlyBestMatch: boolean = false) => {
           match_score: adminMatchScore,
           is_premium: true, // Admin matches are treated as premium
           distance: parseFloat((Math.random() * 19 + 1).toFixed(1)),
-          budget_preferences: familyProfile.budget_preferences || '$15-30/hr',
+          budget_preferences: familyProfile.budget_preferences || null,
           shift_compatibility_score: shiftCompatibility,
           match_explanation: `Manual Assignment: ${matchExplanation}`,
           schedule_overlap_details: scheduleOverlapDetails
@@ -331,7 +331,7 @@ export const useFamilyMatches = (showOnlyBestMatch: boolean = false) => {
           match_score: finalMatchScore,
           is_premium: isPremium,
           distance: parseFloat((Math.random() * 19 + 1).toFixed(1)),
-          budget_preferences: '$15-30/hr',
+          budget_preferences: null,
           shift_compatibility_score: shiftCompatibility,
           match_explanation: matchExplanation,
           schedule_overlap_details: scheduleOverlapDetails

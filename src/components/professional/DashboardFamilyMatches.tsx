@@ -33,8 +33,8 @@ export const DashboardFamilyMatches = () => {
   const [careTypes, setCareTypes] = useState<string[]>([]);
   const [specialNeeds, setSpecialNeeds] = useState<string[]>([]);
   const [scheduleType, setScheduleType] = useState<string>("all");
-  const [maxDistance, setMaxDistance] = useState<number>(30);
-  const [budgetRange, setBudgetRange] = useState<[number, number]>([35, 60]);
+  const [maxDistance, setMaxDistance] = useState<number>(50);
+  const [budgetRange, setBudgetRange] = useState<[number, number]>([0, 100]);
   const [minCompatibility, setMinCompatibility] = useState<number>(0);
 
   const careTypeOptions = ["Elderly Care", "Child Care", "Special Needs", "Medical Support", "Overnight Care", "Companionship", "Housekeeping"];
@@ -137,7 +137,7 @@ export const DashboardFamilyMatches = () => {
       family_id: family.id,
       source: 'dashboard_widget'
     });
-    openFamilyWhatsApp(family.full_name, family.match_score, family.location);
+    openFamilyWhatsApp(`Family ${family.id?.substring(0, 8)}`, family.match_score, family.location);
   };
 
   const getCompatibilityColor = (score: number) => {
@@ -253,6 +253,11 @@ export const DashboardFamilyMatches = () => {
             </div>
           ) : filteredFamilies.length > 0 ? (
             <div className="space-y-4">
+              <div className="rounded-lg border-2 border-primary bg-primary/5 p-3 space-y-2" data-testid="family-matches-unlock">
+                <p className="text-sm font-medium">These are real families on Tavara who need care now. Names and contact details stay private.</p>
+                <p className="text-sm text-muted-foreground">With Open profile, signed-in families see your contact details, references and certificates right away, so they can vet you and reach you sooner. Families choose who they engage, so it does not guarantee work.</p>
+                <Button size="sm" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>See Open profile</Button>
+              </div>
               {filteredFamilies.map(family => (
                 <div key={family.id} className={`p-4 rounded-lg border ${family.is_premium ? 'border-amber-300' : 'border-gray-200'} relative`}>
                   {family.is_premium && <div className="absolute top-0 right-0">
@@ -264,16 +269,11 @@ export const DashboardFamilyMatches = () => {
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex flex-col items-center sm:items-start sm:w-1/4">
                       <Avatar className="h-16 w-16 border-2 border-primary/20">
-                        <AvatarImage src={family.avatar_url || undefined} />
-                        <AvatarFallback className="bg-primary-100 text-primary-800 text-xl">
-                          {family.full_name
-                            ? family.full_name.split(' ').filter(Boolean).map((p: string) => p[0]).join('').substring(0, 2).toUpperCase()
-                            : 'FM'}
-                        </AvatarFallback>
+                        <AvatarFallback className="bg-primary-100 text-primary-800 text-xl">FM</AvatarFallback>
                       </Avatar>
                       
                       <div className="mt-2 text-center sm:text-left">
-                        <h3 className="font-semibold">{family.full_name?.split(' ')[0] || 'Family'}</h3>
+                        <h3 className="font-semibold">Family {String.fromCharCode(65 + (filteredFamilies.indexOf(family) % 26))}</h3>
                         <div className="text-xs text-muted-foreground mt-1">
                           Family seeking care
                         </div>
