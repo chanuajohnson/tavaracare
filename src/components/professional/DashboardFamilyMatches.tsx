@@ -16,11 +16,14 @@ import { toast } from "sonner";
 import { useFamilyMatches } from "@/hooks/useFamilyMatches";
 import { openFamilyWhatsApp } from '@/utils/whatsapp/openFamilyWhatsApp';
 import { useMatchChat } from '@/components/matching/useMatchChat';
+import { useContactTrial } from '@/hooks/professional/useContactTrial';
 import { VideoAvailabilityToggle } from "./VideoAvailabilityToggle";
 import { ProfessionalFamilyMatchModal } from "./ProfessionalFamilyMatchModal";
 
 export const DashboardFamilyMatches = () => {
   const { user } = useAuth();
+  const trial = useContactTrial(user?.id);
+  const trialActive = trial.state === 'active';
   const navigate = useNavigate();
   const [showFilters, setShowFilters] = useState(false);
   const [showChatModal, setShowChatModal] = useState(false);
@@ -264,8 +267,17 @@ export const DashboardFamilyMatches = () => {
                   else navigate("/dashboard/professional#work-areas");
                 }}>Review willing-to-work towns</Button>
                 <p className="text-sm font-medium">These are real families on Tavara who need care now. Names and contact details stay private.</p>
-                <p className="text-sm text-muted-foreground">Choose monthly Open profile, or request a one-time seven-day contact-only trial with manual Tavara approval. The trial lets you chat with eligible families but does not release private records, documents or references. Neither option guarantees work.</p>
-                <Button size="sm" className="h-auto whitespace-normal" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>Open profile or free trial</Button>
+                {trialActive ? (
+                  <>
+                    <span className="inline-block rounded-full bg-primary px-3 py-0.5 text-xs font-medium text-primary-foreground">Your trial is active</span>
+                    <p className="text-sm text-muted-foreground">Ends {new Date(trial.data!.expires_at!).toLocaleString()}. Tap Chat with Family to message a family on WhatsApp. Private records, documents and references stay private, and replies are not guaranteed.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground">Choose monthly Open profile, or request a one-time seven-day contact-only trial with manual Tavara approval. The trial lets you chat with eligible families but does not release private records, documents or references. Neither option guarantees work.</p>
+                    <Button size="sm" className="h-auto whitespace-normal" onClick={() => { window.location.hash = 'open-profile'; document.getElementById('open-profile')?.scrollIntoView({ behavior: 'smooth' }); }}>Open profile or free trial</Button>
+                  </>
+                )}
               </div>
               {filteredFamilies.map(family => (
                 <div key={family.id} className={`p-4 rounded-lg border ${family.is_premium ? 'border-amber-300' : 'border-gray-200'} relative`}>
