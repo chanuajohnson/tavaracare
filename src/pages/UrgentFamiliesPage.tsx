@@ -1,3 +1,4 @@
+import { getInitials, getGeneralArea } from "@/lib/matching/anonymousLabels";
 import { motion } from "framer-motion";
 import { Heart, Users, MapPin, Clock, ArrowLeft, AlertCircle, MessageCircle, Award, Stethoscope } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,24 +26,7 @@ interface UrgentFamily {
   chronic_illness_type: string | null;
 }
 
-const getInitials = (name: string): string => {
-  const parts = name.trim().split(' ').filter(Boolean);
-  if (parts.length === 0) return "F";
-  if (parts.length === 1) return parts[0][0]?.toUpperCase() || "F";
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
 
-const getGeneralArea = (location: string | null): string => {
-  if (!location) return "Trinidad & Tobago";
-  const parts = location.split(',').map(p => p.trim());
-  if (parts.length >= 3) return parts.slice(-2).join(', ');
-  if (parts.length === 2) {
-    const streetPattern = /\d|drive|street|road|avenue|block|lane|crescent|close|terrace/i;
-    if (streetPattern.test(parts[0])) return parts[1];
-    return location;
-  }
-  return location;
-};
 
 const useUrgentFamilies = () => {
   return useQuery<UrgentFamily[]>({

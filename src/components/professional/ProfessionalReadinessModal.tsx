@@ -400,6 +400,13 @@ export const ProfessionalReadinessModal = ({
                   <li>Families contact you directly once they pay for contact access.</li>
                   <li><span className="font-medium">Optional paid:</span> Open profile ($25 USD / $169 TTD monthly) lets signed-in families see your details right away.</li>
                 </ol>
+                <p className="text-sm font-semibold text-amber-800 mt-3 mb-1">Things you can do now, free</p>
+                <ul className="list-disc pl-4 space-y-1 text-sm text-amber-900">
+                  <li>Check your availability: the days, hours and areas you can work are up to date.</li>
+                  <li>Keep your profile current: experience, care types and a friendly bio.</li>
+                  <li>Share that you are listed on tavara.care on your WhatsApp status, Instagram and Facebook stories.</li>
+                  <li>Follow the Tavara.Care WhatsApp channel and invite caregivers you trust to join.</li>
+                </ul>
               </div>
 
               {/* Success State */}

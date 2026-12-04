@@ -239,7 +239,27 @@ tavara.care/register
 Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
 };
 
-export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, OPEN_PROFILE_EXPLAINED, FAMILY_ACCESS_EXPLAINED, WHAT_IS_TAVARA, AGENCY_GUIDE];
+export const CAREGIVER_LISTED: GuideReel = {
+  id: "caregiver_listed",
+  label: "I'm a caregiver listed on Tavara (for caregivers to share)",
+  slides: [
+    { kicker: "Hi, I'm a caregiver", title: "I'm listed on tavara.care", body: "Families in Trinidad & Tobago can find me there." },
+    { kicker: "What families see", title: "My experience and screening answers", body: "Plus my area, availability and the care I give." },
+    { kicker: "Care with heart", title: "Ready to support your loved one", body: "Personal care, companionship and daily support." },
+    { kicker: "Are you a family?", title: "Find a caregiver", body: "Search tavara.care/register" },
+    { kicker: "Are you a caregiver or care professional?", title: "Join free", body: "Search tavara.care/caregiver" },
+    { kicker: "Everyone", title: "Follow Tavara.Care on WhatsApp", body: "New families and caregivers every week." },
+  ],
+  caption: `I'm a caregiver and I'm listed on tavara.care 💙
+
+Families can see my experience, availability and screening answers, and reach out to arrange care.
+
+Families: search tavara.care/register
+Caregivers and care professionals: join free at tavara.care/caregiver
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
+};
+
+export const GUIDE_REELS = [FAMILY_GUIDE, CAREGIVER_GUIDE, CAREGIVER_LISTED, OPEN_PROFILE_EXPLAINED, FAMILY_ACCESS_EXPLAINED, WHAT_IS_TAVARA, AGENCY_GUIDE];
 
 /** Build a screening highlight reel from name-free summaries. */
 export function buildScreeningReel(ref: string, area: string, sets: { set_title: string; summary: string }[]): GuideReel {

@@ -1,3 +1,4 @@
+import { getInitials } from "@/lib/matching/anonymousLabels";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Lock, Briefcase } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,12 +33,15 @@ export const AnonymousCaregiverPreview = ({ onUnlock }: { onUnlock?: () => void 
     <div className="space-y-3" data-testid="anon-caregiver-preview">
       <div>
         <h3 className="text-lg font-semibold">{data.length} caregivers are available now</h3>
-        <p className="text-sm text-muted-foreground">Real caregivers on Tavara today. Names and contact details stay private until you open access.</p>
+        <p className="text-sm text-muted-foreground">Real caregivers on Tavara today. Contact details stay private until you open access.</p>
       </div>
       {shown.map((c, i) => (
         <div key={c.caregiver_id} className="rounded-lg border bg-white p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-medium">Caregiver {String.fromCharCode(65 + i)}</span>
+            <span className="flex items-center gap-2 font-medium">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs text-primary">{getInitials(c.first_name, "C")}</span>
+              {c.first_name || "Caregiver"}
+            </span>
             <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" />Private</Badge>
           </div>
           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">

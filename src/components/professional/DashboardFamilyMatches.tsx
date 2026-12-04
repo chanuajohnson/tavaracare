@@ -1,3 +1,4 @@
+import { getInitials, familyListingLabel } from "@/lib/matching/anonymousLabels";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -137,7 +138,7 @@ export const DashboardFamilyMatches = () => {
       family_id: family.id,
       source: 'dashboard_widget'
     });
-    openFamilyWhatsApp(`Family ${family.id?.substring(0, 8)}`, family.match_score, family.location);
+    openFamilyWhatsApp(`${getInitials(family.full_name)} · ${familyListingLabel(family.location)}`, family.match_score, family.location);
   };
 
   const getCompatibilityColor = (score: number) => {
@@ -269,11 +270,11 @@ export const DashboardFamilyMatches = () => {
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex flex-col items-center sm:items-start sm:w-1/4">
                       <Avatar className="h-16 w-16 border-2 border-primary/20">
-                        <AvatarFallback className="bg-primary-100 text-primary-800 text-xl">FM</AvatarFallback>
+                        <AvatarFallback className="bg-primary-100 text-primary-800 text-xl">{getInitials(family.full_name)}</AvatarFallback>
                       </Avatar>
                       
                       <div className="mt-2 text-center sm:text-left">
-                        <h3 className="font-semibold">Family {String.fromCharCode(65 + (filteredFamilies.indexOf(family) % 26))}</h3>
+                        <h3 className="font-semibold">{familyListingLabel(family.location)}</h3>
                         <div className="text-xs text-muted-foreground mt-1">
                           Family seeking care
                         </div>
