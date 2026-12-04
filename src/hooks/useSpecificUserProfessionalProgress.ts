@@ -1,3 +1,5 @@
+import { openProfileStepStatus, matchChatNote, type ChatEvent } from '@/lib/professional/adminStepStatus';
+import { supabase } from '@/lib/supabase';
 
 import { useState, useEffect } from 'react';
 import { fetchProfileData, fetchDocuments, fetchAssignments, fetchReferences, fetchScreenings, fetchScreeningSessions, fetchProfessionalOnboarding } from './professional/dataFetchers';
@@ -42,6 +44,17 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
         fetchScreeningSessions(userId),
         fetchProfessionalOnboarding(userId)
       ]);
+
+      // Admin journey: optional Open profile / contact trial status and match chat activity
+      const [opRes, trialRes, chatRes] = await Promise.all([
+        supabase.from('caregiver_open_profile' as any).select('status, paid_at').eq('professional_id', userId).maybeSingle(),
+        supabase.from('caregiver_contact_trials' as any).select('status, approved_at, expires_at, requested_at').eq('professional_id', userId).maybeSingle(),
+        supabase.from('cta_engagement_tracking').select('action_type, created_at').eq('user_id', userId)
+          .in('action_type', ['chat_with_family_click', 'match_chat_opened', 'match_chat_locked', 'match_chat_no_number'])
+          .order('created_at', { ascending: false }).limit(200),
+      ]);
+      const openStatus = openProfileStepStatus((opRes.data as any) || null, (trialRes.data as any) || null);
+      const chatNote = matchChatNote(((chatRes.data as any[]) || []) as ChatEvent[]);
 
       // Determine screening session status
       const totalSessions = screeningSessions?.length || 0;
@@ -92,6 +105,9 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
           case 8:
             completed = hasCertifications(profile);
             break;
+          case 11:
+            completed = openStatus.completed;
+            break;
         }
 
         console.log(`📊 Step ${baseStep.id} final result: ${completed ? '✅' : '❌'} ${baseStep.title} (accessible: ${accessible})`);
@@ -103,6 +119,8 @@ export const useSpecificUserProfessionalProgress = (userId: string): SpecificUse
           ...baseStep,
           description: baseStep.id === 6 && totalSessions > 0
             ? `${setsDone} of ${totalSessions} question sets completed`
+            : baseStep.id === 11 ? openStatus.note
+            : baseStep.id === 7 ? `${baseStep.description}. ${chatNote}`
             : baseStep.description,
           link,
           completed,
