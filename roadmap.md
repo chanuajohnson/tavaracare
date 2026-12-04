@@ -82,3 +82,9 @@
 - [x] Add contact-only family trial requests and manual admin activation in family Manage, retaining existing private-record/payment gates.
 - [x] Draft Kneisha's message after her trial activation is confirmed; not sent.
 - [ ] Verify signed-in family trial request and admin-start buttons end-to-end. Blocked: external Supabase does not allow a sandbox sign-in session.
+
+## Exact caregiver work areas
+- [ ] Add searchable work-area checkboxes using the same town choices as family locations, without editing protected registration pages.
+- [ ] Apply exact area eligibility before new match selection, preserving active care teams and other scoring.
+- [ ] Record Kneisha's explicit Maloney exclusion and test exact town matching and unknown-area handling.
+- [ ] Verify available flows and report real-account testing limits.

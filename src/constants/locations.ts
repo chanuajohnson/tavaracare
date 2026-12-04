@@ -146,6 +146,7 @@ export const TRINIDAD_TOBAGO_LOCATIONS: Location[] = [
   { value: 'mairao_village', label: 'Rio Claro–Mayaro - Mairao Village', region: 'trinidad', administrative_region: 'Rio Claro–Mayaro' },
   { value: 'malabar', label: 'Borough of Arima - Malabar', region: 'trinidad', administrative_region: 'Borough of Arima' },
   { value: 'malick', label: 'San Juan–Laventille - Malick', region: 'trinidad', administrative_region: 'San Juan–Laventille' },
+  { value: 'maloney', label: 'Tunapuna-Piarco - Maloney', region: 'trinidad', administrative_region: 'Tunapuna-Piarco' },
   { value: 'manzanilla', label: 'Sangre Grande - Manzanilla', region: 'trinidad', administrative_region: 'Sangre Grande' },
   { value: 'marabella', label: 'City of San Fernando - Marabella', region: 'trinidad', administrative_region: 'City of San Fernando' },
   { value: 'maracas', label: 'San Juan–Laventille - Maracas', region: 'trinidad', administrative_region: 'San Juan–Laventille' },
