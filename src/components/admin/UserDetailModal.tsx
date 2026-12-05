@@ -334,18 +334,22 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
     setDeleteLoading(true);
     try {
-      // Use the new SQL function for safe deletion
-      const { data, error } = await supabase.rpc('admin_delete_user', {
-        target_user_id: user.id
+      // Use the complete removal action; the legacy RPC removes only the profile.
+      const { data, error } = await supabase.functions.invoke('admin-users', {
+        body: { action: 'delete-user', user_id: user.id }
       });
 
       if (error) {
+        if (error.context instanceof Response) {
+          const details = await error.context.clone().json().catch(() => null);
+          if (details?.error) throw new Error(details.error);
+        }
         throw error;
       }
 
       // Handle response from the SQL function - cast data to any to access properties
       const result = data as any;
-      if (result?.success) {
+      if (result?.ok) {
         toast.success(`User ${userName} deleted successfully`);
         onClose(); // Close the modal
         onUserUpdate(); // Refresh the list

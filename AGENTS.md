@@ -31,3 +31,4 @@
 - Low hours overlap (shift_compatibility_score < LOW_SCHEDULE_OVERLAP) shows a warning on match cards and never hides the match, because the owner chose warn-not-hide.
 - Match alert reels (buildMatchStoryReel + admin-only list_reel_match_stories) take only reel codes plus consent-gated get_reel_safe_need/get_reel_safe_caregiver payloads, so outreach reels never carry names or contact details.
 - Contact-trial nudge completion uses the existing custom communication category and a role-specific marker for both reads and writes, because admin_communications rejects new message categories and unrelated nudges must not count as completion.
+- Admin account deletion checks protected user_roles, removes UUID-scoped uploads through Storage API and clears non-cascading dependencies before Auth deletion; preserve the profile until Auth succeeds so failed removal does not hide a surviving login account.

@@ -1,6 +1,8 @@
 
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { removeUserUploads } from "./deleteUserUploads.ts";
+import { requireAdmin, requireDeletableTarget } from "./deletePermissions.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -9,9 +11,9 @@ const cors = {
     "authorization, x-client-info, x-client-env, x-app-version, apikey, content-type",
 };
 
-const url = Deno.env.get("SUPABASE_URL")!;
-const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-const service = Deno.env.get("SERVICE_ROLE_KEY")!;
+const url = Deno.env.get("SUPABASE_URL") ?? "";
+const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_ROLE_KEY") ?? "";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -30,36 +32,41 @@ Deno.serve(async (req) => {
     const { data: userData, error: userErr } = await supa.auth.getUser();
     if (userErr || !userData?.user) throw new Error("Unauthenticated");
 
-    let isAdmin = false;
-    const metadata = userData.user.user_metadata || userData.user.app_metadata;
-    if (metadata?.role === 'admin') {
-      isAdmin = true;
-    } else {
-      const { data: profile } = await admin
-        .from('profiles')
-        .select('role')
-        .eq('id', userData.user.id)
-        .single();
-      isAdmin = profile?.role === 'admin';
-    }
-    if (!isAdmin) throw new Error("Forbidden: admin only");
+    // Privileges come from protected roles, never editable signup metadata.
+    const { data: role, error: roleError } = await admin.from("user_roles")
+      .select("role").eq("user_id", userData.user.id).eq("role", "admin").maybeSingle();
+    requireAdmin(role, roleError);
 
     if (action === "delete-user") {
       const user_id = body.user_id ?? new URL(req.url).searchParams.get("user_id");
-      if (!user_id) throw new Error("Missing 'user_id'");
+      if (typeof user_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id)) throw new Error("Invalid user ID");
+      const { data: targetRole, error: targetRoleError } = await admin.from("user_roles")
+        .select("role").eq("user_id", user_id).eq("role", "admin").maybeSingle();
+      if (targetRoleError) throw targetRoleError;
+      requireDeletableTarget(userData.user.id, user_id, targetRole);
+
+      // Supabase Auth refuses hard deletion while the user still owns Storage objects.
+      await removeUserUploads(admin, user_id);
 
       console.log(`Admin ${userData.user.id} deleting user ${user_id}`);
 
-      // Helper: delete and log errors without blocking
+      // Stop on dependency errors; never silently remove the profile after a failed cleanup.
       const del = async (table: string, filter: () => any) => {
-        try {
-          const { error } = await filter();
-          if (error) console.warn(`Warning deleting from ${table}:`, error.message);
-          else console.log(`Deleted from ${table}`);
-        } catch (e: any) {
-          console.warn(`Exception deleting from ${table}:`, e.message);
-        }
+        const { error } = await filter();
+        if (error) throw new Error(`Could not remove linked ${table} records: ${error.message}`);
       };
+
+      // Non-cascading Auth dependencies must be cleared before deleting the login account.
+      for (const table of ["user_events", "registration_progress", "user_subscriptions", "professional_locations", "user_journey", "feature_interest_tracking", "cta_engagement_tracking", "journey_analytics", "support_requests", "user_feedback", "whatsapp_api_consent"]) {
+        await del(table, () => admin.from(table).delete().eq("user_id", user_id));
+      }
+      for (const [table, column] of [["professional_documents", "verified_by"], ["professional_references", "verified_by"], ["professional_screening", "created_by"], ["daily_care_log_feedback", "acknowledged_by"], ["work_logs", "submitted_by_user_id"], ["whatsapp_api_message_delivery", "sent_by"], ["whatsapp_api_templates", "created_by"], ["journey_steps", "created_by"]]) {
+        await del(table, () => admin.from(table).update({ [column]: null }).eq(column, user_id));
+      }
+      await del("whatsapp_api_care_notes", () => admin.from("whatsapp_api_care_notes").delete().or(`family_id.eq.${user_id},caregiver_id.eq.${user_id}`));
+      await del("grocery_shares", () => admin.from("grocery_shares").delete().eq("shared_by", user_id));
+      await del("grocery_lists", () => admin.from("grocery_lists").delete().or(`user_id.eq.${user_id},created_by.eq.${user_id}`));
+      await del("admin_availability_slots", () => admin.from("admin_availability_slots").delete().eq("admin_id", user_id));
 
       // 1. Chat messages (via session IDs)
       const { data: cgSessions } = await admin.from('caregiver_chat_sessions')
@@ -129,17 +136,12 @@ Deno.serve(async (req) => {
       // 11. Misc
       await del('assistant_nudges', () =>
         admin.from('assistant_nudges').delete().eq('user_id', user_id));
-      await del('whatsapp_auth', () =>
-        admin.from('whatsapp_auth').delete().eq('user_id', user_id));
       await del('professional_documents', () =>
         admin.from('professional_documents').delete().eq('user_id', user_id));
       await del('payment_transactions', () =>
         admin.from('payment_transactions').delete().eq('user_id', user_id));
 
-      // 12. Profile
-      await del('profiles', () =>
-        admin.from('profiles').delete().eq('id', user_id));
-
+      // Keep the profile until Auth succeeds; its existing FK cascades on Auth deletion.
       // 13. Auth user
       const { error: authDeleteError } = await admin.auth.admin.deleteUser(user_id);
       if (authDeleteError) {

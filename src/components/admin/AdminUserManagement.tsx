@@ -107,6 +107,10 @@ export const AdminUserManagement = () => {
 
       if (error) {
         console.error('Edge function error:', error);
+        if (error.context instanceof Response) {
+          const details = await error.context.clone().json().catch(() => null);
+          if (details?.error) throw new Error(details.error);
+        }
         throw error;
       }
 
