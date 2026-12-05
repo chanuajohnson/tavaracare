@@ -30,3 +30,4 @@
 - Match milestones (match_milestones table + src/lib/matching/milestones.ts): families/caregivers self-record outcomes per match on match cards; admins see them on User Journey, because chat outcomes happen off-platform on WhatsApp.
 - Low hours overlap (shift_compatibility_score < LOW_SCHEDULE_OVERLAP) shows a warning on match cards and never hides the match, because the owner chose warn-not-hide.
 - Match alert reels (buildMatchStoryReel + admin-only list_reel_match_stories) take only reel codes plus consent-gated get_reel_safe_need/get_reel_safe_caregiver payloads, so outreach reels never carry names or contact details.
+- Contact-trial nudge completion uses the existing custom communication category and a role-specific marker for both reads and writes, because admin_communications rejects new message categories and unrelated nudges must not count as completion.

@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { contactTrialState } from "@/lib/professional/contactTrial";
 import { normalizeWhatsApp } from "@/lib/matching/matchChat";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
+import { TRIAL_NUDGE_TYPE, trialNudgeMarker, trialNudgeRecord } from "@/lib/admin/contactTrialNudge";
 
-const NUDGE_TYPE = "contact_trial_nudge";
 /** Trial start = 7 days before expiry; a nudge counts as done for this trial only if logged after it started. */
 const trialStart = (expires: string) => new Date(new Date(expires).getTime() - 7 * 864e5);
 
@@ -43,20 +43,22 @@ export function AdminContactTrials({ userId, kind = "professional" }: { userId?:
   const nudges = useQuery({
     queryKey: ["admin-trial-nudges", kind, ids.join(",")], enabled: ids.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("admin_communications").select("id,target_user_id,sent_at").eq("message_type", NUDGE_TYPE).in("target_user_id", ids).order("sent_at", { ascending: false });
+      const { data, error } = await supabase.from("admin_communications").select("id,target_user_id,sent_at").eq("message_type", TRIAL_NUDGE_TYPE).eq("custom_message", trialNudgeMarker(kind)).in("target_user_id", ids).order("sent_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
   });
-  const doneFor = (row: { subjectId: string; expires_at?: string | null }) => row.expires_at
-    ? nudges.data?.find(n => n.target_user_id === row.subjectId && n.sent_at && new Date(n.sent_at) >= trialStart(row.expires_at!))
-    : undefined;
+  const doneFor = (row: { subjectId: string; expires_at?: string | null }) => {
+    if (!row.expires_at) return undefined;
+    const startedAt = trialStart(row.expires_at);
+    return nudges.data?.find(n => n.target_user_id === row.subjectId && n.sent_at && new Date(n.sent_at) >= startedAt);
+  };
   const markDone = useMutation({
     mutationFn: async ({ subjectId, undoId }: { subjectId: string; undoId?: string }) => {
       if (undoId) { const { error } = await supabase.from("admin_communications").delete().eq("id", undoId); if (error) throw error; return; }
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error("Sign in again to save this.");
-      const { error } = await supabase.from("admin_communications").insert({ admin_id: u.user.id, target_user_id: subjectId, message_type: NUDGE_TYPE, custom_message: `${kind} contact trial nudge`, sent_at: new Date().toISOString(), delivery_status: "sent" });
+      const { error } = await supabase.from("admin_communications").insert(trialNudgeRecord(u.user.id, subjectId, kind));
       if (error) throw error;
     },
     onSuccess: (_d, v) => { toast.success(v.undoId ? "Marked as not nudged." : "Marked as nudged."); qc.invalidateQueries({ queryKey: ["admin-trial-nudges"] }); },
@@ -106,7 +108,7 @@ export function AdminContactTrials({ userId, kind = "professional" }: { userId?:
           ? <Button asChild variant="outline" className="gap-2"><a href={`https://wa.me/${digits}?text=${encodeURIComponent(trialNudge(kind, row.profiles?.full_name, row.expires_at))}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" />Nudge on WhatsApp</a></Button>
           : <p className="text-muted-foreground">No WhatsApp number saved, so no nudge link.</p>}
           {done
-            ? <><Badge className="gap-1 bg-green-600 hover:bg-green-600"><CheckCircle2 className="h-3 w-3" />Nudged {new Date(done.sent_at!).toLocaleString("en-US", { timeZone: "America/Port_of_Spain", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</Badge><Button variant="ghost" size="sm" disabled={markDone.isPending} onClick={() => markDone.mutate({ subjectId: row.subjectId, undoId: done.id })}>Undo</Button></>
+            ? <><Badge className="gap-1 bg-green-600 hover:bg-green-600"><CheckCircle2 className="h-3 w-3" />Nudged {done.sent_at && new Date(done.sent_at).toLocaleString("en-US", { timeZone: "America/Port_of_Spain", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</Badge><Button variant="ghost" size="sm" disabled={markDone.isPending} onClick={() => markDone.mutate({ subjectId: row.subjectId, undoId: done.id })}>Undo</Button></>
             : <Button variant="secondary" className="gap-2" disabled={markDone.isPending} onClick={() => markDone.mutate({ subjectId: row.subjectId })}><CheckCircle2 className="h-4 w-4" />Mark nudge done</Button>}
         </div>;
       })()}
