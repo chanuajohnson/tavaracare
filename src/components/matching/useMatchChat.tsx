@@ -46,8 +46,12 @@ export function useMatchChat(viewer: Viewer) {
       const text = viewer === "professional"
         ? "Hi, I'm a caregiver on Tavara.Care and we were matched. I'd love to hear about your loved one's care needs."
         : "Hi, I'm a family on Tavara.Care and we were matched. I'd love to talk about care for my loved one.";
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+      // Phone browsers block window.open after an awaited access check (no longer a direct tap),
+      // so fall back to navigating this tab, which hands off to the WhatsApp app.
+      const win = window.open(url, "_blank");
       track("opened", otherId);
-      window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank");
+      if (!win) window.location.href = url;
       return;
     }
     if (row?.allowed && !digits) {
