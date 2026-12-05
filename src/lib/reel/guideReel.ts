@@ -1,4 +1,4 @@
-import { containsUnsafe } from "./redact";
+import { containsUnsafe, summarizeSchedule } from "./redact";
 import { OPEN_PROFILE_GUIDE as OP } from "@/lib/professional/openProfile";
 // Guide reels: simple timed slides (title + body) for pinned explainer reels and
 // screening highlight reels. Pure drawing, no personal data enters here except
@@ -423,4 +423,67 @@ Want to help? Join the community.
 Search tavara.care
 Follow Tavara.Care on WhatsApp: ${CHANNEL}`,
   };
+}
+
+/** Match story outreach reel. Inputs are the consent-gated, name-free safe need/caregiver payloads only. */
+export type MatchStoryNeed = { requestRef?: string; area?: string; region?: string; careTypes?: string[]; skills?: string[]; schedule?: string } | null;
+export type MatchStoryCaregiver = { requestRef?: string; area?: string; region?: string; skills?: string[]; qualifications?: string[]; schedule?: string } | null;
+const MATCH_OUTCOME: Record<string, { title: string; good: boolean; why?: string }> = {
+  contacted: { title: "A caregiver and a family connected", good: true },
+  spoke: { title: "They spoke about care", good: true },
+  visit_arranged: { title: "A first visit is arranged", good: true },
+  care_started: { title: "Care has started", good: true },
+  not_a_fit_hours: { title: "They connected, but the hours didn't line up", good: false, why: "hours" },
+  not_a_fit_location: { title: "They connected, but the distance didn't work", good: false, why: "location" },
+  not_a_fit_other: { title: "They connected, but it wasn't the right fit", good: false, why: "other" },
+};
+const listOrNull = (a?: string[]) => (a && a.length ? a.slice(0, 4).join(", ") : "");
+const hoursOf = (codes?: string) => { if (!codes) return ""; const s = summarizeSchedule(codes); return s.label || s.hours || ""; };
+
+export function buildMatchStoryReel(milestone: string, need: MatchStoryNeed, cg: MatchStoryCaregiver): GuideReel {
+  const o = MATCH_OUTCOME[milestone] ?? MATCH_OUTCOME.contacted;
+  const area = need?.area || need?.region || cg?.area || cg?.region || "Trinidad and Tobago";
+  const familyHours = hoursOf(need?.schedule), cgHours = hoursOf(cg?.schedule);
+  const needs = listOrNull(need?.careTypes?.length ? need.careTypes : need?.skills);
+  const cgSkills = listOrNull([...(cg?.qualifications ?? []), ...(cg?.skills ?? [])]);
+  const slides: GuideSlide[] = [
+    { kicker: "Match alert on Tavara", title: area, body: o.title },
+    { kicker: "The family", title: needs || "Care at home", body: [familyHours && `Hours: ${familyHours}`, need?.requestRef && `Ref ${need.requestRef}`].filter(Boolean).join("\n") || undefined },
+    { kicker: "The caregiver", title: cgSkills || "Professional caregiver", body: [cgHours && `Available: ${cgHours}`, cg?.requestRef && `Ref ${cg.requestRef}`].filter(Boolean).join("\n") || undefined },
+  ];
+  if (o.good) {
+    slides.push({ kicker: "This is how it works", title: "Families and caregivers connect directly", body: "Matched on Tavara. Talking on WhatsApp. No agency in between." });
+    slides.push({ kicker: `More care for ${area}`, title: "Need care nearby? Caregivers are here", body: "Caregivers in this area: get listed. Families: see who is available." });
+  } else {
+    slides.push({ kicker: "Still open", title: "This caregiver is still available", body: [area, cgHours && `Available ${cgHours}`, cgSkills].filter(Boolean).join("\n") });
+    slides.push({ kicker: "Still open", title: "This family still needs care", body: [area, familyHours && `Hours ${familyHours}`, needs].filter(Boolean).join("\n") });
+    slides.push({ kicker: `Rally around ${area}`, title: o.why === "hours" ? "Can you cover these hours?" : "Could you be the right fit?", body: "Families: support is available. Caregivers: you are needed here." });
+  }
+  slides.push({ kicker: "Join free", title: "tavara.care/register", body: "Follow Tavara.Care on WhatsApp" });
+  const refs = [need?.requestRef && `family ${need.requestRef}`, cg?.requestRef && `caregiver ${cg.requestRef}`].filter(Boolean).join(" and ");
+  const caption = o.good
+    ? `Match alert in ${area} 💙
+
+${o.title}.
+The family needs: ${needs || "care at home"}${familyHours ? `, ${familyHours}` : ""}.
+The caregiver offers: ${cgSkills || "professional care"}${cgHours ? `, ${cgHours}` : ""}.
+
+Families in ${area}: caregivers are here. Caregivers: families nearby need you.
+Matches and outcomes are never guaranteed. Families and caregivers decide together.
+
+Join free: tavara.care/register${refs ? `\nQuote ${refs}` : ""}
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`
+    : `Match alert in ${area} 💙
+
+${o.title}. Both are still open:
+
+👩‍⚕️ Caregiver still available: ${cgSkills || "professional caregiver"}${cgHours ? `, ${cgHours}` : ""}
+🏡 Family still needs care: ${needs || "care at home"}${familyHours ? `, ${familyHours}` : ""}
+
+${o.why === "hours" ? "Caregivers who can cover these hours, this is your sign." : "Could you be the right fit?"} Families nearby, support is available.
+Matches and outcomes are never guaranteed.
+
+Join free: tavara.care/register${refs ? `\nQuote ${refs}` : ""}
+Follow Tavara.Care on WhatsApp: ${CHANNEL}`;
+  return { id: `match_${milestone}_${need?.requestRef ?? ""}_${cg?.requestRef ?? ""}`, label: "Match alert", slides, caption };
 }

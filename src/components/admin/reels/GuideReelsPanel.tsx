@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Download, Loader2, Play, Pause, Square, RotateCcw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { GUIDE_SOUNDS, playGuideSound, type GuideSound } from "@/lib/reel/guideSound";
+import { milestoneLabel } from "@/lib/matching/milestones";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { containsUnsafe } from "@/lib/reel/redact";
 import { download } from "@/lib/reel/export";
 import {
-  GUIDE_REELS, guideSize, slideStarts, slideSeconds, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
+  GUIDE_REELS, guideSize, slideStarts, slideSeconds, RecordingCancelled, type GuideAspect, type GuideSlide, buildScreeningReel, buildGrowthReel, buildMatchStoryReel, type MatchStoryNeed, type MatchStoryCaregiver, type GrowthStats, drawGuideFrame, guideDuration, recordGuideReel, type GuideReel,
 } from "@/lib/reel/guideReel";
 
 type Candidate = { request_ref: string; area: string; care_type: string; admin_name?: string };
@@ -51,14 +52,38 @@ export function GuideReelsPanel() {
     });
   }, [kind, ref]);
 
+  // Match alert reels: recorded milestones, reel codes only; details come from consent-gated safe RPCs.
+  type Story = { id: string; milestone: string; created_at: string; family_ref: string | null; caregiver_ref: string | null };
+  const [stories, setStories] = useState<Story[]>([]);
+  const [storyId, setStoryId] = useState("");
+  const [storyData, setStoryData] = useState<{ need: MatchStoryNeed; cg: MatchStoryCaregiver } | null>(null);
+  useEffect(() => {
+    if (kind !== "match" || stories.length) return;
+    (supabase as any).rpc("list_reel_match_stories").then(({ data, error }: any) => {
+      if (error) toast.error("Could not load match milestones: " + error.message);
+      setStories(data ?? []);
+      if (data?.[0]) setStoryId(data[0].id);
+    });
+  }, [kind, stories.length]);
+  const story = stories.find((x) => x.id === storyId);
+  useEffect(() => {
+    setStoryData(null);
+    if (kind !== "match" || !story) return;
+    Promise.all([
+      story.family_ref ? (supabase as any).rpc("get_reel_safe_need", { ref: story.family_ref }) : Promise.resolve({ data: null }),
+      story.caregiver_ref ? (supabase as any).rpc("get_reel_safe_caregiver", { ref: story.caregiver_ref }) : Promise.resolve({ data: null }),
+    ]).then(([n, c]: any[]) => setStoryData({ need: n.data ?? null, cg: c.data ?? null }));
+  }, [kind, story?.id]);
+
   const baseReel: GuideReel | null = useMemo(() => {
+    if (kind === "match") return story && storyData ? buildMatchStoryReel(story.milestone, storyData.need, storyData.cg) : null;
     if (kind === "growth") return growth ? buildGrowthReel(growth) : null;
     if (kind !== "screening") return GUIDE_REELS.find((r) => r.id === kind) ?? null;
     if (!ref || sets.length === 0) return null;
     const picked = setChoice === "all" ? sets : [sets[Number(setChoice)]].filter(Boolean);
     const area = caregivers.find((c) => c.request_ref === ref)?.area ?? "";
     return buildScreeningReel(ref, area, picked);
-  }, [kind, ref, sets, setChoice, caregivers, growth]);
+  }, [kind, ref, sets, setChoice, caregivers, growth, story, storyData]);
 
   const [slides, setSlides] = useState<GuideSlide[]>([]);
   // Saved edits (text, seconds, caption) per guide reel, kept on this device so they survive reloads.
@@ -75,7 +100,7 @@ export function GuideReelsPanel() {
     loadedKey.current = editKey;
   }, [baseReel, editKey]);
   useEffect(() => {
-    if (!editKey || loadedKey.current !== editKey || kind === "screening" || kind === "growth") return;
+    if (!editKey || loadedKey.current !== editKey || kind === "screening" || kind === "growth" || kind === "match") return;
     try { localStorage.setItem(editKey, JSON.stringify({ caption, slides })); } catch { /* storage full */ }
   }, [caption, slides, editKey, kind]);
   const resetEdits = () => {
@@ -164,11 +189,26 @@ export function GuideReelsPanel() {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {GUIDE_REELS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
+                <SelectItem value="match">Match alert (from recorded milestones)</SelectItem>
                 <SelectItem value="growth">Tavara is growing (live numbers)</SelectItem>
                 <SelectItem value="screening">Caregiver screening answers</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {kind === "match" && (
+            <div className="space-y-1">
+              <Label>Match milestone</Label>
+              <Select value={storyId} onValueChange={setStoryId}>
+                <SelectTrigger><SelectValue placeholder="Choose a milestone" /></SelectTrigger>
+                <SelectContent>
+                  {stories.map((x) => <SelectItem key={x.id} value={x.id}>{milestoneLabel(x.milestone)} · {new Date(x.created_at).toLocaleDateString()} · {x.family_ref ?? "family"} / {x.caregiver_ref ?? "caregiver"}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {stories.length === 0 && <p className="text-sm text-muted-foreground">No milestones recorded yet. They appear when families or caregivers record what happened on a match card.</p>}
+              {storyData && (!storyData.need || !storyData.cg) && <p className="text-sm text-muted-foreground">{!storyData.need ? "The family" : "The caregiver"} has not opted in to anonymous reels or is not listed right now, so their side shows general wording only.</p>}
+            </div>
+          )}
 
           {kind === "screening" && (
             <div className="grid gap-3 sm:grid-cols-2">

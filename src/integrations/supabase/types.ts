@@ -8213,6 +8213,16 @@ export type Database = {
           request_ref: string
         }[]
       }
+      list_reel_match_stories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          caregiver_ref: string
+          created_at: string
+          family_ref: string
+          id: string
+          milestone: string
+        }[]
+      }
       propose_first_visit: {
         Args: {
           p_caregiver: string
