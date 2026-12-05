@@ -19,9 +19,11 @@ import { JourneyVisualSummary } from "@/components/admin/JourneyVisualSummary";
 import { FamilyJourneyProgressPanel } from "@/components/admin/FamilyJourneyProgressPanel";
 import { ActiveCaregiverMatchesPanel } from "@/components/admin/ActiveCaregiverMatchesPanel";
 import { JourneyCommandCenter } from "@/components/admin/JourneyCommandCenter";
+import { JourneyUserPicker } from "@/components/admin/JourneyUserPicker";
 
 const UserJourneyPage = () => {
-  const [userId, setUserId] = useState<string>("");
+  const [userIdInput, setUserId] = useState<string>("");
+  const userId = userIdInput;
   const [journeyData, setJourneyData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -68,8 +70,11 @@ const UserJourneyPage = () => {
     checkAdminRole();
   }, [user?.id]);
 
-  const fetchUserJourneyData = async () => {
-    if (!userId.trim()) {
+  const [resolvedId, setResolvedId] = useState<string | null>(null);
+
+  const fetchUserJourneyData = async (idArg?: string) => {
+    const userId = (idArg ?? userIdInput).trim();
+    if (!userId) {
       toast.error("Please enter a user ID");
       return;
     }
@@ -95,6 +100,7 @@ const UserJourneyPage = () => {
 
       setJourneyData(journeyResult.data || []);
       setLookedUpProfile(profileResult.data || null);
+      setResolvedId(userId);
 
       if (journeyResult.data?.length === 0) {
         toast.info("No journey data found for this user");
@@ -188,7 +194,18 @@ const UserJourneyPage = () => {
             <CardTitle className="font-mono text-sm uppercase tracking-widest text-hud-cyan">User Lookup</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row gap-4">
+            <JourneyUserPicker
+              selectedId={resolvedId}
+              onPick={(u) => { setUserId(u.id); fetchUserJourneyData(u.id); }}
+            />
+            {lookedUpProfile && resolvedId && (
+              <p className="mt-3 font-mono text-xs text-hud-dim">
+                Showing: <span className="text-hud-cyan">{lookedUpProfile.full_name || "Unnamed account"}</span> ({lookedUpProfile.role})
+              </p>
+            )}
+            <details className="mt-4">
+              <summary className="cursor-pointer font-mono text-xs text-hud-dim">Look up by exact ID instead</summary>
+            <div className="mt-3 flex flex-col sm:flex-row gap-4">
               <div className="flex-1">
                 <Input
                   placeholder="Enter User ID"
@@ -198,7 +215,7 @@ const UserJourneyPage = () => {
                 />
               </div>
               <Button 
-                onClick={fetchUserJourneyData} 
+                onClick={() => fetchUserJourneyData()} 
                 disabled={isLoading}
                 className="flex items-center gap-2"
               >
@@ -221,25 +238,26 @@ const UserJourneyPage = () => {
                 Add Test Record
               </Button>
             </div>
+            </details>
           </CardContent>
         </Card>
 
-        {journeyData.length > 0 && (
+        {resolvedId && lookedUpProfile?.role === 'family' && (
           <>
-            <JourneyVisualSummary journeyData={journeyData} userProfile={lookedUpProfile} userId={userId} />
+            <FamilyJourneyProgressPanel userId={resolvedId} />
+            <ActiveCaregiverMatchesPanel userId={resolvedId} />
+          </>
+        )}
 
-            {lookedUpProfile?.role === 'family' && (
-              <>
-                <FamilyJourneyProgressPanel userId={userId} />
-                <ActiveCaregiverMatchesPanel userId={userId} />
-              </>
-            )}
+        {resolvedId && journeyData.length > 0 && (
+          <>
+            <JourneyVisualSummary journeyData={journeyData} userProfile={lookedUpProfile} userId={resolvedId} />
 
             <JourneyCommandCenter events={journeyData} labels={EVENT_LABELS} />
           </>
         )}
 
-        {journeyData.length === 0 && !isLoading && userId && (
+        {journeyData.length === 0 && !isLoading && resolvedId && (
           <div className="text-center py-12">
             <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-medium text-gray-600">No Journey Data Found</h3>
