@@ -226,7 +226,7 @@ const UserJourneyPage = () => {
 
         {journeyData.length > 0 && (
           <>
-            <JourneyVisualSummary journeyData={journeyData} userProfile={lookedUpProfile} />
+            <JourneyVisualSummary journeyData={journeyData} userProfile={lookedUpProfile} userId={userId} />
 
             {lookedUpProfile?.role === 'family' && (
               <>

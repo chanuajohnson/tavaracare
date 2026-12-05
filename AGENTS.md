@@ -27,3 +27,5 @@
 - First visits (src/lib/family/firstVisit.ts + first_visit_plans) are family-led and RPC-only (propose/update/list_my_first_visits); sending needs every SAFETY_CHECKS item, because families invite strangers into their homes.
 - Match chat uses get_match_chat_access for paid-access checks or caregiver-initiated, admin-approved contact trials; contact trials never alter Open profile or private-record gates, because trial contact and document release must stay separate.
 - Contact trial status is shared through useContactTrial and ContactTrialOffer for families and caregivers; requests await approval, and admin_start_contact_trial supports direct activation from Manage, because one-time contact trials must remain separate from paid-plan and private-record gates.
+- Match milestones (match_milestones table + src/lib/matching/milestones.ts): families/caregivers self-record outcomes per match on match cards; admins see them on User Journey, because chat outcomes happen off-platform on WhatsApp.
+- Low hours overlap (shift_compatibility_score < LOW_SCHEDULE_OVERLAP) shows a warning on match cards and never hides the match, because the owner chose warn-not-hide.

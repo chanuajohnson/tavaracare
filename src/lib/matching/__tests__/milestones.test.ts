@@ -1,3 +1,4 @@
+// @ts-ignore bun test runner types
 import { describe, expect, it } from "bun:test";
 import { hoursMayNotMatch, milestoneLabel } from "../milestones";
 describe("match milestones", () => {

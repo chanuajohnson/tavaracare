@@ -1,10 +1,14 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { milestoneLabel } from "@/lib/matching/milestones";
+import { Trophy } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserPlus, Eye, MousePointerClick, MessageCircle, Lock, Search, Compass, Smartphone, Monitor, AlertTriangle } from "lucide-react";
 
 interface UserProfile { full_name: string | null; role: string | null; avatar_url: string | null }
 interface JourneyEvent { action_type: string; created_at: string; additional_data: any }
-interface Props { journeyData: JourneyEvent[]; userProfile: UserProfile | null }
+interface Props { journeyData: JourneyEvent[]; userProfile: UserProfile | null; userId?: string }
 
 type Kind = "signup" | "matches" | "detail" | "chat_tap" | "chat_open" | "chat_locked" | "browse" | "other";
 
@@ -37,7 +41,15 @@ const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/P
 const deviceOf = (e: JourneyEvent) => e.additional_data ? `${e.additional_data.os ?? "?"} · ${e.additional_data.browser ?? "?"}` : "unknown";
 const initials = (n: string | null) => (n ? n.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) : "?");
 
-export const JourneyVisualSummary = ({ journeyData, userProfile }: Props) => {
+export const JourneyVisualSummary = ({ journeyData, userProfile, userId }: Props) => {
+  const milestones = useQuery({
+    queryKey: ["admin-match-milestones", userId], enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("match_milestones").select("id,milestone,note,created_at,other_id").eq("user_id", userId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as { id: string; milestone: string; note: string | null; created_at: string; other_id: string | null }[];
+    },
+  });
   const s = useMemo(() => {
     const sorted = [...journeyData].sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
     if (!sorted.length) return null;
@@ -124,6 +136,21 @@ export const JourneyVisualSummary = ({ journeyData, userProfile }: Props) => {
             ))}
           </div>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <h3 className="mb-2 flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.2em] text-hud-green"><Trophy className="h-3.5 w-3.5" />Match milestones</h3>
+        {milestones.data?.length ? (
+          <ul className="space-y-1">
+            {milestones.data.map(m => (
+              <li key={m.id} className="rounded border border-hud-green/40 bg-hud-green/10 p-2 text-sm">
+                <span className="font-semibold text-hud-green">{milestoneLabel(m.milestone)}</span>
+                <span className="ml-2 font-mono text-[11px] text-hud-dim">{tt(new Date(m.created_at), true)}{m.other_id ? ` · match ${m.other_id.slice(0, 8)}` : ""}</span>
+                {m.note && <p className="mt-0.5 text-xs text-hud-text">{m.note}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-xs text-hud-dim">None recorded yet. They can record these on their match cards.</p>}
       </div>
 
       {s.taps.length > 0 && (
