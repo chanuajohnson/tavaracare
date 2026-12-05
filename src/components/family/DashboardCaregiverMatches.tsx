@@ -9,6 +9,7 @@ import { MatchDetailModal } from "./MatchDetailModal";
 import { MatchLoadingState } from "@/components/ui/match-loading-state";
 import { openCaregiverWhatsApp } from "@/utils/whatsapp/openCaregiverWhatsApp";
 import { useMatchChat } from "@/components/matching/useMatchChat";
+import { MatchMilestones } from "@/components/matching/MatchMilestones";
 
 export const DashboardCaregiverMatches = () => {
   const { user } = useAuth();
@@ -222,6 +223,7 @@ export const DashboardCaregiverMatches = () => {
                           <MessageCircle className="h-4 w-4" />
                           Chat on WhatsApp
                         </Button>
+                        {cg?.id && <MatchMilestones otherId={cg.id} />}
 
                         <Button
                           variant="outline"

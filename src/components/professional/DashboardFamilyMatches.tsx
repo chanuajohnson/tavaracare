@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { useFamilyMatches } from "@/hooks/useFamilyMatches";
 import { openFamilyWhatsApp } from '@/utils/whatsapp/openFamilyWhatsApp';
 import { useMatchChat } from '@/components/matching/useMatchChat';
+import { MatchMilestones } from '@/components/matching/MatchMilestones';
+import { hoursMayNotMatch } from '@/lib/matching/milestones';
 import { useContactTrial } from '@/hooks/professional/useContactTrial';
 import { VideoAvailabilityToggle } from "./VideoAvailabilityToggle";
 import { ProfessionalFamilyMatchModal } from "./ProfessionalFamilyMatchModal";
@@ -339,6 +341,12 @@ export const DashboardFamilyMatches = () => {
                         </div>
                       </div>
                       
+                      {hoursMayNotMatch(family.shift_compatibility_score) && (
+                        <div role="alert" className="flex items-start gap-1 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                          <span>Hours may not match yours. Check this family's care hours before you chat.</span>
+                        </div>
+                      )}
                       {/* Schedule Overlap Details */}
                       {family.schedule_overlap_details && (
                         <div className="text-sm">
@@ -397,6 +405,7 @@ export const DashboardFamilyMatches = () => {
                         <MessageCircle className="h-4 w-4" />
                         Chat with Family
                       </Button>
+                      {family.id && <MatchMilestones otherId={family.id} />}
                     </div>
                   </div>
                 </div>

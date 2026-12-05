@@ -4182,6 +4182,37 @@ export type Database = {
           },
         ]
       }
+      match_milestones: {
+        Row: {
+          created_at: string
+          id: string
+          milestone: string
+          note: string | null
+          other_id: string | null
+          recorded_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          milestone: string
+          note?: string | null
+          other_id?: string | null
+          recorded_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          milestone?: string
+          note?: string | null
+          other_id?: string | null
+          recorded_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       match_recalculation_log: {
         Row: {
           assignments_created: number | null
