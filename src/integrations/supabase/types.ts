@@ -8000,6 +8000,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_family_care_area: { Args: { _user_id?: string }; Returns: Json }
       get_family_match_outlook: { Args: { _user_id?: string }; Returns: Json }
       get_family_profiles_for_professional_chat: {
         Args: { professional_user_id: string }
