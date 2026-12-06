@@ -89,3 +89,9 @@
 - [x] Record Kneisha's explicit Maloney exclusion and test exact town matching and unknown-area handling.
 - [x] Verify the reported pair fails server eligibility and run location/security regressions.
 - [ ] Verify signed-in work-area saving and updated match cards on phone/desktop. Blocked: external Supabase cannot provide a sandbox sign-in session.
+
+## Family care-location recommendations
+- [ ] Audit saved care location and hardcoded geographic recommendations.
+- [ ] Resolve care-recipient location first; align outlook and local-first recommendations with expandable search.
+- [ ] Move caregiver matches beneath payment records; preserve active teams and nationwide resources.
+- [ ] Test Central Trinidad, missing locations and expanded search; verify dashboard where access permits.
