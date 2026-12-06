@@ -8,6 +8,8 @@ import { Search, Filter, MapPin, Star } from "lucide-react";
 import { useUnifiedMatches } from "@/hooks/useUnifiedMatches";
 import { SimpleMatchCard } from "./SimpleMatchCard";
 import { MatchLoadingState } from "@/components/ui/match-loading-state";
+import { useFamilyCareArea } from "@/hooks/family/useFamilyCareArea";
+import { prioritiseByCareArea } from "@/lib/family/careLocation";
 
 interface MatchBrowserModalProps {
   open: boolean;
@@ -27,6 +29,8 @@ export const MatchBrowserModal = ({
   const [selectedCareType, setSelectedCareType] = useState<string | null>(null);
   
   const { matches, isLoading: dataLoading } = useUnifiedMatches('family', false);
+  const { data: careArea } = useFamilyCareArea();
+  const [expandedSearch, setExpandedSearch] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -40,7 +44,11 @@ export const MatchBrowserModal = ({
     setIsLoading(false);
   };
 
-  const filteredMatches = matches.filter(match => {
+  const orderedMatches = [
+    ...matches.filter((m) => m.assignment_type === "care_team"),
+    ...prioritiseByCareArea(matches.filter((m) => m.assignment_type !== "care_team"), careArea ?? null, expandedSearch),
+  ];
+  const filteredMatches = orderedMatches.filter(match => {
     const matchesSearch = !searchTerm || 
       match.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       match.care_types?.some(type => type.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -61,7 +69,7 @@ export const MatchBrowserModal = ({
         <DialogHeader className="p-6 pb-0">
           <DialogTitle className="text-2xl font-bold">Browse All Matches</DialogTitle>
           <DialogDescription>
-            Explore all available caregivers in your area
+            {careArea?.community ? `Care location: ${careArea.community}. Care team first, then your community and region.` : "Add your loved one's care location to see local recommendations."}
           </DialogDescription>
         </DialogHeader>
 
@@ -77,6 +85,10 @@ export const MatchBrowserModal = ({
           <div className="flex flex-col h-[70vh]">
             {/* Search and Filter Bar */}
             <div className="p-6 border-b space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant={expandedSearch ? "outline" : "default"} onClick={() => setExpandedSearch(false)}>Community and region</Button>
+                <Button size="sm" variant={expandedSearch ? "default" : "outline"} onClick={() => setExpandedSearch(true)}>Expand across T&T</Button>
+              </div>
               <div className="flex gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -126,7 +138,7 @@ export const MatchBrowserModal = ({
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Star className="h-4 w-4 text-amber-400" />
-                    Sorted by match score
+                    Local first, then match score
                   </div>
                 </div>
                 

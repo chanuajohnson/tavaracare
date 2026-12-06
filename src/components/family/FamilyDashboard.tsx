@@ -12,7 +12,7 @@ import { useFamilyStage } from "@/hooks/useFamilyStage";
 import { FamilyReadinessQuickAccess } from "@/components/family/FamilyReadinessQuickAccess";
 import { readQuizProgress, countAnswered } from "@/data/familyReadinessQuiz";
 import { CaregiverReadinessCard } from "@/components/family/CaregiverReadinessCard";
-import { MatchAccessGate } from "@/components/family/MatchAccessGate";
+import { FamilyLocalSupport } from "@/components/family/FamilyLocalSupport";
 import { FamilyShortcutMenuBar } from "@/components/family/FamilyShortcutMenuBar";
 import { DailyCareQuickView } from "@/components/family/DailyCareQuickView";
 import { SchedulingStatusBanner } from "@/components/family/SchedulingStatusBanner";
@@ -519,9 +519,7 @@ const FamilyDashboard = () => {
           </Card>
         </div>
 
-        <div className="mt-8" id="family-caregiver-matches">
-          <MatchAccessGate />
-        </div>
+        <FamilyLocalSupport />
 
         <div className="mt-8">
           <Card className="bg-white shadow-sm">

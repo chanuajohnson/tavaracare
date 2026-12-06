@@ -27,7 +27,9 @@ export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
   });
   if (isError) return <p className="text-xs text-muted-foreground">Match counts are not available right now. Please refresh in a moment.</p>;
   if (!data) return null;
-  const area = data.region || "your area";
+  const area = kind === "family" && data.community
+    ? `${data.community} and ${data.region || "surrounding communities"}`
+    : data.region || "your area";
   const rows: Row[] = kind === "caregiver"
     ? [
         { label: `families in ${area} are looking for care`, value: data.families_in_area },
@@ -36,7 +38,7 @@ export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
         { label: "families have chosen a paid plan and can contact caregivers", value: data.paid_families },
       ]
     : [
-        { label: `caregivers are available in ${area}`, value: data.caregivers_in_area },
+        { label: `available caregivers list ${area} or are based in that region`, value: data.caregivers_in_area },
         { label: "match your schedule", value: data.schedule_match },
         { label: "have finished screening and references", value: data.screened },
         { label: "have Open profile on, so you can see their contact details right away", value: data.open_profile },
@@ -53,7 +55,8 @@ export function MatchOutlook({ kind }: { kind: "caregiver" | "family" }) {
         ))}
       </ul>
       <BestMatch kind={kind} best={best} />
-      {!data.region && <p className="text-xs text-muted-foreground">Add your town to your profile so we can count people near you.</p>}
+      {kind === "family" && <p className="text-xs text-muted-foreground">Based on your loved one's care location, not your contact address. Confirm travel and hours with each caregiver.</p>}
+      {!data.region && <p className="text-xs text-muted-foreground">Where will your loved one receive care? Add their town to your care assessment.</p>}
       <p className="text-xs text-muted-foreground">These are counts only, with no names. Tavara does not guarantee a match or work. Families and caregivers decide for themselves who to contact.</p>
     </div>
   );

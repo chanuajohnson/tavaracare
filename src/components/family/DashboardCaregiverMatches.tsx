@@ -10,6 +10,9 @@ import { MatchLoadingState } from "@/components/ui/match-loading-state";
 import { openCaregiverWhatsApp } from "@/utils/whatsapp/openCaregiverWhatsApp";
 import { useMatchChat } from "@/components/matching/useMatchChat";
 import { MatchMilestones } from "@/components/matching/MatchMilestones";
+import { useFamilyCareArea } from "@/hooks/family/useFamilyCareArea";
+import { prioritiseByCareArea } from "@/lib/family/careLocation";
+import { Link } from "react-router-dom";
 
 export const DashboardCaregiverMatches = () => {
   const { user } = useAuth();
@@ -19,10 +22,15 @@ export const DashboardCaregiverMatches = () => {
   const [selectedCaregiver, setSelectedCaregiver] = useState<any>(null);
   const [isLoadingComplete, setIsLoadingComplete] = useState(false);
   const matchChat = useMatchChat("family");
+  const { data: careArea, isError: areaError } = useFamilyCareArea();
+  const [expandedSearch, setExpandedSearch] = useState(false);
 
   if (!user) return null;
 
-  const displayMatches = matches.slice(0, 3);
+  const activeTeam = matches.filter((m) => m.assignment_type === "care_team");
+  const recommendations = prioritiseByCareArea(matches.filter((m) => m.assignment_type !== "care_team"), careArea ?? null, expandedSearch);
+  const visibleMatches = [...activeTeam, ...recommendations];
+  const displayMatches = visibleMatches.slice(0, 3);
 
   const initials = (name: string) =>
     name
@@ -89,11 +97,12 @@ export const DashboardCaregiverMatches = () => {
   return (
     <>
       <Card className="mb-8 border-l-4 border-l-primary">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardHeader className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between pb-2">
           <div>
             <CardTitle className="text-xl">Your Caregiver Matches</CardTitle>
             <p className="text-sm text-muted-foreground">
-              {matches.length} caregiver{matches.length === 1 ? "" : "s"} match your care needs and schedule
+              {activeTeam.length ? `${activeTeam.length} care team members. ` : ""}
+              {careArea?.community ? `Care location: ${careArea.community}, ${careArea.region}.` : "Your caregiver recommendations"}
             </p>
           </div>
           <Button variant="outline" onClick={() => setShowBrowserModal(true)}>
@@ -103,6 +112,13 @@ export const DashboardCaregiverMatches = () => {
         </CardHeader>
 
         <CardContent>
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <Button size="sm" variant={!expandedSearch ? "default" : "outline"} onClick={() => setExpandedSearch(false)}>Community and region</Button>
+            <Button size="sm" variant={expandedSearch ? "default" : "outline"} onClick={() => setExpandedSearch(true)}>Expand across T&T</Button>
+            <Button size="sm" variant="ghost" asChild><Link to="/family/care-assessment?mode=edit">Edit care location</Link></Button>
+          </div>
+          {(!careArea?.community || areaError) && <p className="text-sm text-muted-foreground mb-4">{areaError ? "Your care location could not be loaded. Please refresh." : "Which community will your loved one receive care in? Add their town to your care assessment."}</p>}
+          <p className="text-xs text-muted-foreground mb-4">Care team members stay visible regardless of location. New recommendations prioritise the care community, then the region. Confirm each caregiver's travel availability.</p>
           {isLoading || !isLoadingComplete ? (
             <MatchLoadingState duration={1200} onComplete={() => setIsLoadingComplete(true)} />
           ) : displayMatches.length ? (
@@ -248,7 +264,7 @@ export const DashboardCaregiverMatches = () => {
               </Button>
             </div>
           ) : (
-            <div className="text-center py-6 text-muted-foreground">No caregiver matches found</div>
+            <div className="text-center py-6 text-muted-foreground">No matches in this search area yet. Expand across T&T to see other available matches.</div>
           )}
         </CardContent>
       </Card>

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { primaryCareLocation } from '../_shared/careLocation.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -107,7 +108,7 @@ serve(async (req) => {
     console.log('Verifying family user exists...')
     const { data: familyUser, error: familyUserError } = await supabaseClient
       .from('profiles')
-      .select('id, full_name, role, address, care_types')
+      .select('id, full_name, role, location, address, care_types')
       .eq('id', familyUserId)
       .eq('role', 'family')
       .single()
@@ -120,7 +121,17 @@ serve(async (req) => {
       )
     }
 
-    console.log('Family user verified:', familyUser)
+    // Care takes place at the assessment address, which can differ from the contact's home.
+    // Preserve ranking weights and existing assignments; only correct the geographical input.
+    const { data: careAssessment, error: careLocationError } = await (supabaseClient as any)
+      .from('care_needs_family')
+      .select('care_location')
+      .eq('profile_id', familyUserId)
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (careLocationError) throw careLocationError;
+    const careLocation = primaryCareLocation(careAssessment?.care_location, familyUser.location, familyUser.address);
 
     // Get ALL available professional caregivers (ranking happens below)
     console.log('Fetching available professional caregivers...')
@@ -211,8 +222,8 @@ serve(async (req) => {
       return null
     }
 
-    const familyTowns = townsIn(familyUser.address)
-    const familyRegion = regionOf(familyUser.address)
+    const familyTowns = townsIn(careLocation)
+    const familyRegion = regionOf(careLocation)
     const familyCareTypes: string[] = Array.isArray(familyUser.care_types) ? familyUser.care_types : []
 
     const ranked = caregivers

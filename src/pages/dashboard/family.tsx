@@ -10,6 +10,7 @@ import { PlatformPositioningDisclaimer } from "@/components/shared/PlatformPosit
 import { FreePlanReturnBanner } from "@/components/family/dashboard/FreePlanReturnBanner";
 import { LimitedAccessBanner } from "@/components/family/dashboard/LimitedAccessBanner";
 import { PaymentRecordsBanner } from "@/components/family/dashboard/PaymentRecordsBanner";
+import { MatchAccessGate } from "@/components/family/MatchAccessGate";
 
 export default function FamilyDashboardPage() {
   const { user, userRole } = useAuth();
@@ -77,6 +78,7 @@ export default function FamilyDashboardPage() {
       <main className="container mx-auto px-4 pb-8">
         <LimitedAccessBanner />
         <PaymentRecordsBanner />
+        <div id="family-caregiver-matches" className="mt-6"><MatchAccessGate /></div>
         <FreePlanReturnBanner />
         <FamilyDashboard />
         <PlatformPositioningDisclaimer variant="compact" />

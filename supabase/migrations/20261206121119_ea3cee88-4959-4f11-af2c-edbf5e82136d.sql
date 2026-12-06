@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef('public.get_family_match_outlook(uuid)'::regprocedure) INTO d; d:=replace(d,'count(DISTINCT ss.session_type)','count(DISTINCT ss.template_id)'); EXECUTE d; END $$;
