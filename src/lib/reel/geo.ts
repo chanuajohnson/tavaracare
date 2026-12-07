@@ -32,13 +32,14 @@ const REGION_COORDS: Record<string, LonLat> = {
 };
 
 // These are town centres, used only when the privacy rule already allows a town-level label.
-const TOWN_COORDS: [string, LonLat][] = [
+export const TOWN_COORDS: [string, LonLat][] = [
   ["maloney", [-61.278, 10.575]], ["d'abadie", [-61.318, 10.586]], ["arima", [-61.282, 10.637]],
   ["sangre grande", [-61.128, 10.584]], ["toco", [-60.948, 10.835]], ["valencia", [-61.202, 10.653]],
   ["port of spain", [-61.518, 10.66]], ["diego martin", [-61.566, 10.721]], ["st james", [-61.539, 10.67]],
   ["chaguanas", [-61.411, 10.517]], ["couva", [-61.467, 10.422]], ["freeport", [-61.405, 10.453]],
   ["san fernando", [-61.466, 10.283]], ["palmiste", [-61.456, 10.266]], ["princes town", [-61.337, 10.269]],
   ["point fortin", [-61.685, 10.177]], ["penal", [-61.472, 10.166]], ["siparia", [-61.506, 10.145]],
+  ["valsayn", [-61.42, 10.648]], ["maraval", [-61.524, 10.695]], ["tunapuna", [-61.388, 10.652]], ["arouca", [-61.336, 10.629]], ["curepe", [-61.41, 10.643]], ["st augustine", [-61.4, 10.648]], ["trincity", [-61.35, 10.62]], ["san juan", [-61.452, 10.65]], ["cunupia", [-61.37, 10.54]], ["claxton bay", [-61.45, 10.35]], ["gasparillo", [-61.42, 10.32]], ["marabella", [-61.45, 10.31]], ["la brea", [-61.61, 10.24]], ["fyzabad", [-61.54, 10.18]], ["mayaro", [-61.0, 10.29]], ["rio claro", [-61.18, 10.3]], ["charlotteville", [-60.55, 11.32]], ["plymouth", [-60.78, 11.22]],
   ["scarborough", [-60.737, 11.186]], ["crown point", [-60.838, 11.155]], ["roxborough", [-60.586, 11.25]],
 ];
 
