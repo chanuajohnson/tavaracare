@@ -21,7 +21,8 @@ export function projectGeo([lon, lat]: LonLat): [number, number] {
   return [GEO_X + (lon - MAP_BOUNDS.minLon) * GEO_SCALE, GEO_Y + (MAP_BOUNDS.maxLat - lat) * GEO_SCALE];
 }
 
-const REGION_COORDS: Record<string, LonLat> = {
+export const REGION_LABELS = ["North West Trinidad","East-West Corridor","East Trinidad","Central Trinidad","South Trinidad","Tobago"];
+export const REGION_COORDS: Record<string, LonLat> = {
   "North West Trinidad": [-61.51, 10.66],
   "East-West Corridor": [-61.36, 10.63],
   "East Trinidad": [-61.10, 10.58],
