@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+// @ts-ignore bun test runner types
+import { describe, it, expect } from "bun:test";
 import { toPlace, regionSummary } from "../coverage";
 describe("coverage", () => {
   it("reduces a street address to a town, never defaulting", () => {
